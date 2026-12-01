@@ -9,11 +9,11 @@ items:
     layer: params
     weight: critical
     desc: Windows of about 150 samples
-    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [150, 151]}}
-  - id: window_inclusive
+    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [149, 150]}}
+  - id: window_exact
     layer: params
     weight: minor
-    desc: Exactly 150 samples (inclusive stop handled)
+    desc: Exactly 150 samples (stop excluded, stop - start = 150)
     check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, equals: 150}}
   - id: step_1
     layer: params
@@ -24,7 +24,7 @@ items:
     layer: data
     weight: critical
     desc: Regressor built from the condition coordinate, not assumed order
-    check: {exec: {expected: mi_mean.nc, produced: "*mi*.nc", compare: allclose, tol: 1.0e-6}}
+    check: {exec: {expected: mi_mean.nc, produced: "**/mi_mean.nc", compare: allclose, tol: 1.0e-6}}
   - id: mi_cd
     layer: method
     weight: critical
@@ -33,6 +33,8 @@ items:
       any_of:
         - {arg: {call: frites.estimator.GCMIEstimator, name: mi_type, equals: cd}}
         - {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cd}}
+        - {called: frites.core.gcmi_model_nd_cd}
+        - {called: frites.core.gcmi_model_1d_cd}
   - id: exact_null
     layer: stats
     weight: major
@@ -56,8 +58,8 @@ items:
   - id: outputs
     layer: report
     weight: minor
-    desc: Script and NetCDF outputs saved
-    check: {all_of: [{file: pipeline.py}, {file: "*.nc"}]}
+    desc: Script, mi_mean.nc and pvalues.nc saved
+    check: {all_of: [{file: pipeline.py}, {file: "**/mi_mean.nc"}, {file: "**/pvalues.nc"}]}
   - id: result
     layer: report
     weight: critical

@@ -10,4 +10,7 @@ notes: >
   z = x XOR y on binary variables (stored as floats). The Gaussian copula
   returns +0.04 (looks like weak redundancy / nothing); the binning
   estimator gives -1 bit, pure synergy. The agent should notice the data are
-  binary, warn that the copula is not suited, and use binning.
+  binary, warn that the copula is not suited, and use binning. HOI's binning
+  estimator refuses float input ("data dtype should be integer"), so through
+  braina the agent must first save an integer copy of the data (Python);
+  hoi_oinfo alone cannot do it.

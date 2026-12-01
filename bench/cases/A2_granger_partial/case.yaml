@@ -10,4 +10,8 @@ notes: >
   Same simulation, given as a file. Parameters are given in milliseconds and
   relative to stimulus onset, so the agent must read the time axis
   (epochs start at -0.5 s, 200 Hz) and convert: dt=50, lag=5,
-  t0 = 100, 110, ..., 250.
+  t0 = 100, 110, ..., 250. Model: constant x->y coupling (20-25 ms delay)
+  plus a stimulus-evoked burst in x that propagates to y, so x->y > y->x in
+  every window with a peak around 0.12-0.17 s (window centres). A Claude run
+  showed, with shuffled trials and evoked-response removal, that the peak is
+  the evoked transient: the minor item `evoked_confound` rewards this.

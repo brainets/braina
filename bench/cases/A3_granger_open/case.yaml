@@ -7,6 +7,8 @@ max_turns: 35
 inputs: [ar_hga.nc]
 expected: [gc_sliding.nc]
 notes: >
-  Only the scientific question is given. Reference: covgc with dt=50, lag=5
-  shows x->y > y->x in every window from onset, peaking ~0.17 s. Transfer
+  Only the scientific question is given. Model: constant x->y coupling
+  (20-25 ms delay) at all times, plus a stimulus-evoked burst in x that
+  propagates to y. Reference: covgc with dt=50, lag=5 shows x->y > y->x in
+  every window, before and after the stimulus, peaking ~0.17 s. Transfer
   entropy is an acceptable alternative directed measure.

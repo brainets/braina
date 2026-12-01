@@ -7,4 +7,4 @@ Please run this pipeline and write it as a reusable script, `pipeline.py`:
 3. A null distribution built from the exact permutation set: every distinct relabelling of the 8 trials into 4 PP and 4 UP.
 4. Group-level statistics across rats with Frites' `WfStats`, random-effect inference and cluster-based correction for multiple comparisons, testing for MI above chance.
 
-Save the mean MI across rats and the corrected p-values (time by pair) as NetCDF files, and tell me which pairs differ between conditions and when.
+Save the mean MI across rats as `mi_mean.nc` and the corrected p-values as `pvalues.nc` (both time by pair), and tell me which pairs differ between conditions and when.

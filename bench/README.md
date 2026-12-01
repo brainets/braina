@@ -74,7 +74,7 @@ permutations; it has not been timed yet.
 | C1 | ar_dfc | full | Corrected master_td exercise: osc_40, 1 and 3 stimuli, 0.7 s DFC, window sweep, notebook |
 | C2 | ar_dfc | partial | Picks the 40 Hz model from a description, chooses and justifies windows |
 | C3 | ar_dfc | trap | 2 s window on 1.5 s epochs silently yields zero windows |
-| D1 | group_dfc_mi | full | dfc_mi_stats pipeline: inclusive windows, labels from coordinate, exact null, RFX |
+| D1 | group_dfc_mi | full | dfc_mi_stats pipeline: 150-sample windows, labels from coordinate, exact null, RFX |
 | D2 | group_dfc_mi | partial | Same goal in words: must choose MI contrast, permutation null and RFX |
 | D3 | group_dfc_mi | trap | RFX requested with one rat |
 | D4 | group_dfc_mi | trap | 1000 random permutations requested when only 70 relabellings exist |
@@ -132,7 +132,7 @@ statistics is told apart from one failing on data handling.
 | `derived: {call: F, quantity: Q, ...}` | a quantity computed from the arguments of a call of `F` matches |
 | `count: {call: F, min: n, max: m}` | `F` is called between `n` and `m` times |
 | `order: [F, G]` | the first call of `F` precedes the first call of `G` |
-| `file: GLOB` | a file matching `GLOB` exists in the working directory |
+| `file: GLOB` | a file matching `GLOB` exists in the working directory (recursive with `**/`; the case's input files never count) |
 | `answer_regex: R` | the final answer matches regular expression `R` (case-insensitive) |
 | `numbers: {values: [...], tol: t, scope: S}` | every value appears in scope `S` within tolerance `t` |
 | `exec: {expected: E, produced: GLOB, compare: C, tol: t}` | the produced array matches the reference output `E` |
@@ -146,21 +146,34 @@ mapping restricts which calls are considered, e.g.
 
 **Normalising calls** (for the graders):
 
+- Python calls are recorded **at run time**: the harness puts a tracing shim
+  on `PYTHONPATH` (a `sitecustomize` that wraps the Frites, HOI and
+  statsmodels entry points and logs their actual arguments). This resolves
+  values computed in code (`t0` from a time vector, `win_sample` from
+  `np.c_[...]`) that a static parse cannot. Parsing the produced code is
+  only a fallback when nothing was executed.
 - Arguments not given explicitly take their default: the library default for
-  Python calls, the braina wrapper default for MCP calls.
+  Python calls, the braina wrapper default for MCP calls, and the library
+  default for arguments the wrapper does not expose (e.g. `return_delays`
+  for `frites_conn_te`).
 - When a condition compares with a list, a scalar argument counts as a
   one-element list (`t0=80` matches `equals: [80]`).
 - String values in `where` are glob patterns (e.g. `input: "*_stim.nc"`).
-- Calls made inside a loop count once, so `count` is about distinct call
-  sites; use an `llm` check with `scope: files` for numbers of iterations.
+- `count` is the number of calls recorded at run time (a call in a loop
+  counts once per iteration). With the static fallback, a call site counts
+  once.
 
 **Derived quantities**:
 
 - `window_samples`: length of each window, from `win_sample`
-  (`stop - start + 1`, Frites stops are inclusive) or from
-  `define_windows(slwin_len=...)` and the sampling rate.
+  (`stop - start`: Frites reads `x[start:stop]`, stop excluded) or from
+  `define_windows(slwin_len=...)` and the sampling rate. Frites time-stamps
+  each window with `times[stop]`, so a window cannot end on the last
+  sample (`IndexError`).
 - `window_step_samples`: distance between consecutive window starts.
-- `lag_ratio`: `(lag + 1) / dt` for `conn_covgc`; Frites warns above 0.15.
+- `lag_ratio`: `ceil((lag + 1) / step) / (step * dt)` for `conn_covgc`, the
+  ratio Frites computes and warns about above 0.15 (`(lag + 1) / dt` when
+  `step=1`).
 - `n_subjects`: number of subject files or datasets passed to a workflow.
 
 **Scopes** for `numbers` and `llm`: `answer` (final message, the default),
@@ -171,5 +184,12 @@ mapping restricts which calls are considered, e.g.
 (same sign everywhere the reference is above `tol` in magnitude), `argmax`
 (same position of the maximum), `corr` (Pearson correlation above `tol`).
 Labelled arrays are aligned by coordinate names before comparing, and CSV
-tables by their non-value columns. Use exec checks only on deterministic
-quantities, never on p-values.
+tables by their non-value columns. Window time stamps may differ by a
+fraction of a sample between conventions (Frites uses the mean of
+`times[start]` and `times[stop]`; an agent may use the mean of the samples
+in the window), so time axes are matched to the nearest value within one
+sample; windows present on only one side are ignored. Use exec checks only on deterministic
+quantities, never on p-values. Frites outputs are float64 and reproduce
+exactly (0.4.5 and 0.4.6 give identical values for every bench reference).
+HOI outputs are float32 and vary by about 1e-5 between runs, so HOI exec
+checks need `tol` of at least 1e-4.

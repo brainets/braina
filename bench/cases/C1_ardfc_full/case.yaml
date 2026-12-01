@@ -11,5 +11,10 @@ notes: >
   prompt: n_epochs is per stimulus (300 trials with three stimuli), seed 0.
   The reference examples path was dropped. The window is 0.7 s, as in the
   master_td solution (the prompt said 0.75 s and was changed to match). At
-  200 Hz Frites turns 0.7 s into 141 samples (inclusive stop), so 140 or 141
-  pass.
+  200 Hz define_windows gives [start, start + 140], i.e. 140 samples (stop
+  excluded); 139 to 141 pass. Model (frites StimSpecAR osc_40):
+  x_t = .55 x_{t-1} - .8 x_{t-2} + e1_t and
+  y_t = .35 y_{t-1} - .5 y_{t-2} + c(t) * .5 x_{t-1} + e2_t, where c(t) is a
+  Gaussian bump between 0 and 0.25 s, scaled by the noise SD, n_std and the
+  stimulus number (1, 2, 3). Unlike hga, there is no coupling outside the
+  bump and no evoked gain on x.

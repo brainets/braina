@@ -41,7 +41,12 @@ items:
     layer: stats
     weight: major
     desc: FDR at q < 0.001 across pairs
-    check: {arg: {call: statsmodels.stats.multitest.multipletests, name: alpha, equals: 0.001}}
+    check:
+      any_of:
+        - {arg: {call: statsmodels.stats.multitest.multipletests, name: method, in: [fdr_bh, fdr_by]}}
+        - {called: statsmodels.stats.multitest.fdrcorrection}
+        - {called: scipy.stats.false_discovery_control}
+        - {llm: "Applies a false discovery rate correction across pairs and uses q < 0.001 as the threshold.", scope: files}
   - id: result
     layer: report
     weight: critical

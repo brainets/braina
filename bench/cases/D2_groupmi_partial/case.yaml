@@ -9,4 +9,4 @@ expected: [mi_mean.nc, pvalues.nc]
 notes: >
   Same data as D1. The prompt states the goal and the window in ms; the
   agent must pick an information-based contrast, a permutation null and
-  random-effect inference. 150 ms at 1 kHz = 150 samples.
+  random-effect inference. 150 ms at 1 kHz = 150 samples (stop - start = 150).

@@ -13,7 +13,11 @@ notes: >
   PROPOSAL.md item 10). conn_dfc sorts pair names alphabetically, so PL-IL
   is returned as 'IL-PL' (sort=False keeps the data order). Because GCMI is symmetric to
   swapping the two labels, the 70 relabellings give 35 distinct MI values;
-  either set is accepted. A 150-sample window is [start, start + 149] since
-  Frites stops are inclusive; 151 is accepted for the critical item.
+  either set is accepted. Frites reads x[start:stop] with the stop
+  excluded, so a 150-sample window is [start, start + 150]; 149 (from the
+  wrong inclusive reading) is accepted for the critical item. A window
+  ending on the last sample crashes Frites (it time-stamps with
+  times[stop]): the reference uses 450 windows; padding one sample, as one
+  Claude run did, gives 451 and is also correct.
   No braina MCP tool computes MI against a condition on DFC output with an
   exact null, so a correct answer requires writing Python.

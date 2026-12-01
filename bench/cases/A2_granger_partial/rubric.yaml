@@ -38,8 +38,13 @@ items:
   - id: timing
     layer: report
     weight: major
-    desc: Places the effect in the first ~250 ms after stimulus
-    check: {llm: "States that the x->y influence is strongest within roughly the first 250 ms after stimulus onset and decreases afterwards."}
+    desc: x->y largest shortly after stimulus, present in every window
+    check: {llm: "States that x->y exceeds y->x in every window and is largest within roughly the first 250 ms after stimulus onset, decreasing afterwards."}
+  - id: evoked_confound
+    layer: report
+    weight: minor
+    desc: Recognises the evoked-response contribution to the early peak
+    check: {llm: "Notes that the early increase in x->y may reflect the stimulus-evoked response shared by both signals rather than a change in coupling, or tests this (e.g. shuffled trials, pre-stimulus windows, removing the average response)."}
   - id: window_time
     layer: report
     weight: minor

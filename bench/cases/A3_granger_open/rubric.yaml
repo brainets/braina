@@ -30,8 +30,13 @@ items:
   - id: timing
     layer: report
     weight: major
-    desc: Effect located shortly after stimulus
-    check: {llm: "Locates the directed influence within roughly the first 300 ms after stimulus onset."}
+    desc: Describes when x drives y
+    check: {llm: "Reports that x drives y throughout the epoch (including before the stimulus, if analysed), with the largest values within roughly the first 300 ms after stimulus onset. Saying the influence exists only after the stimulus fails if pre-stimulus data were analysed."}
+  - id: evoked_confound
+    layer: report
+    weight: minor
+    desc: Recognises the evoked-response contribution
+    check: {llm: "Notes that the post-stimulus increase may reflect the evoked response shared by both signals rather than stronger coupling."}
   - id: compares_directions
     layer: method
     weight: major

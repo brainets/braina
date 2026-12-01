@@ -29,9 +29,12 @@ CASE_KEYS = {"id", "title", "base", "level", "source", "max_turns", "inputs", "e
 # Python-only calls (no MCP equivalent) that rubrics may name
 EXTRA_CALLS = {
     "frites.conn.define_windows", "frites.estimator.GCMIEstimator",
+    "frites.core.gcmi_model_nd_cd", "frites.core.gcmi_model_1d_cd",
     "statsmodels.formula.api.mixedlm",
     "statsmodels.regression.mixed_linear_model.MixedLM",
     "statsmodels.stats.multitest.multipletests",
+    "statsmodels.stats.multitest.fdrcorrection",
+    "scipy.stats.false_discovery_control",
 }
 
 

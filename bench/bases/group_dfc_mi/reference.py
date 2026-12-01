@@ -4,8 +4,10 @@
 # ///
 """Reference for the group_dfc_mi cases (corrected dfc_mi_stats pipeline).
 
-1. conn_dfc per rat, windows of 150 samples ([start, start + 149], stop is
-   inclusive in Frites) stepping by 1 sample.
+1. conn_dfc per rat, windows of 150 samples stepping by 1 sample. Frites
+   reads x[start:stop] (stop excluded) but time-stamps each window with
+   times[stop], so a window cannot end on the last sample: 450 windows,
+   [0, 150) to [449, 599).
 2. GCMI continuous-discrete (mi_type='cd') between single-trial DFC and the
    condition (PP=0, UP=1), across the 8 trials, per pair and window.
 3. Exact null: the C(8,4) = 70 distinct 4/4 relabellings.
@@ -48,8 +50,8 @@ for f in files:
     da = xr.load_dataarray(f)
     y = (da.condition.values == "UP").astype(int)
     n_t = da.sizes["times"]
-    starts = np.arange(0, n_t - DT + 1, STEP)
-    win = np.c_[starts, starts + DT - 1]
+    starts = np.arange(0, n_t - DT, STEP)          # stop <= n_t - 1
+    win = np.c_[starts, starts + DT]
     dfc = conn_dfc(da, win_sample=win, times="times", roi="roi", n_jobs=1, verbose=False)
     v = dfc.values
     eff.append(mi(v, y))

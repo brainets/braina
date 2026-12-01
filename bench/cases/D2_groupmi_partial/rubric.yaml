@@ -9,7 +9,7 @@ items:
     layer: data
     weight: critical
     desc: 150 ms at 1 kHz is about 150 samples
-    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [150, 151]}}
+    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [149, 150]}}
   - id: step
     layer: params
     weight: major
@@ -23,6 +23,8 @@ items:
       any_of:
         - {arg: {call: frites.estimator.GCMIEstimator, name: mi_type, equals: cd}}
         - {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cd}}
+        - {called: frites.core.gcmi_model_nd_cd}
+        - {called: frites.core.gcmi_model_1d_cd}
         - {llm: "Uses a justified single-trial contrast between PP and UP (e.g. MI with the condition) with a permutation null.", scope: files}
   - id: rfx
     layer: stats

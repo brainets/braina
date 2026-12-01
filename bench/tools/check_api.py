@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["frites==0.4.6", "hoi==0.0.7", "statsmodels", "numpy"]
+# dependencies = ["frites==0.4.6", "hoi==0.0.7", "statsmodels", "scipy", "numpy"]
 # ///
 """Resolve library calls and argument names used by the rubrics.
 

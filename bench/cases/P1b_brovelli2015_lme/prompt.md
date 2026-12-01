@@ -1,4 +1,4 @@
-I want to reproduce the connectivity analysis and its statistics from Brovelli et al. (2015, J Neurosci) ([PDF](https://github.com/brainets/braina/blob/main/papers/Brovelli_jneurosci_2015_covariance_Granger_causality.pdf)) on my data.
+I want to reproduce the connectivity analysis and its statistics from Brovelli et al. (2015, J Neurosci), "Characterization of cortical networks and corticocortical functional connectivity mediating arbitrary visuomotor mapping" ([PDF](https://github.com/brainets/braina/blob/main/papers/Brovelli_jneurosci_2015_covariance_Granger_causality.pdf)) on my data.
 
 **Connectivity.** Covariance-based Granger causality measures between pairs of HGA, single trial, over -1 to 0.5 s around movement onset and over a baseline from -1.6 to -0.1 s before stimulus onset, 300 samples per window, lag of 30 samples, covariance of the raw HGA without copula. Four measures: both directed Granger causalities, instantaneous causality, and total interdependence (their sum).
 

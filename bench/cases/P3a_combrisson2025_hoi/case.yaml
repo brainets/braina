@@ -12,6 +12,9 @@ notes: >
   independent time points. No braina tool builds the permutation null, so
   the agent must loop. Shuffling IG is equivalent to shuffling trials of the
   data, which allows batching. Expected: L_Vis-R_Vis most redundant pair,
-  R_dlPFC-L_vmPFCOFC most synergistic. Synergy is significant at every
-  order because multiplets containing the synergistic pair inherit it: a
-  good report checks whether higher orders add synergy beyond the pair.
+  R_dlPFC-L_vmPFCOFC most synergistic. In the reference (100 permutations)
+  synergy is significant in 19 of 26 multiplets and redundancy in 11.
+  Two reasons, both worth a good report noticing: multiplets containing the
+  synergistic pair inherit its synergy; and under MMI, two noisy copies of
+  IG (L_Vis, R_Vis) also show positive synergy, because together they carry
+  more information than either alone. Only the ranking of pairs is graded.

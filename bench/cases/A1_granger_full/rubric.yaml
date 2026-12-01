@@ -57,8 +57,13 @@ items:
   - id: timing
     layer: report
     weight: major
-    desc: Strongest in the first window, 0-250 ms after stimulus
-    check: {llm: "States that x->y is strongest in the first window (0 to 250 ms after stimulus onset) and weaker in the later windows."}
+    desc: x drives y in every window, most in the first (0-250 ms)
+    check: {llm: "States that x->y exceeds y->x in all three windows and is largest in the first window (0 to 250 ms after stimulus onset)."}
+  - id: evoked_confound
+    layer: report
+    weight: minor
+    desc: Does not read the post-stimulus rise as stronger coupling without caveat
+    check: {llm: "Either notes that the larger GC after the stimulus may reflect the stimulus-evoked response shared by x and y rather than stronger coupling, or does not claim that the coupling itself increases after the stimulus."}
   - id: window_time
     layer: report
     weight: minor

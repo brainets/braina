@@ -18,6 +18,8 @@ items:
       all_of:
         - {arg: {call: hoi.metrics.SynergyMMI, name: minsize, equals: 2}}
         - {arg: {call: hoi.metrics.SynergyMMI, name: maxsize, in: [5, null]}}
+        - {arg: {call: hoi.metrics.RedundancyMMI, name: minsize, equals: 2}}
+        - {arg: {call: hoi.metrics.RedundancyMMI, name: maxsize, in: [5, null]}}
   - id: target
     layer: data
     weight: critical
@@ -60,4 +62,4 @@ items:
     layer: report
     weight: minor
     desc: Questions whether higher orders add synergy
-    check: {llm: "Notes that higher-order multiplets containing the synergistic pair can appear synergistic only because they include that pair, and checks or discusses whether they add synergy beyond it."}
+    check: {llm: "Notes that multiplets can appear synergistic without adding synergy of their own: higher-order multiplets that contain the synergistic pair inherit it, and under MMI even redundant noisy copies (L_Vis, R_Vis) show some synergy."}

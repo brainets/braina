@@ -59,10 +59,12 @@ All fixed in the bench copies. Items 1 and 2 concern files now in `tutorials/`.
 
 ### Problems found while building the references
 
-8. **The granger use-case parameters cannot show the effect.** With dt=10
-   and lag=2 the lag/window ratio is 30%, Frites warns (limit 15%), x->y does
-   not exceed y->x, and some windows fail with a non-positive-definite
-   covariance. *Fixed: all granger cases use dt=50 and lag=5. With these,
+8. **The granger use-case parameters cannot show the effect.** In the hga
+   model y receives x at delays of 4 and 5 samples (20-25 ms), constantly;
+   the stimulus only adds an evoked burst to x. A lag of 2 samples cannot
+   reach that delay, the lag/window ratio is 30% (Frites warns above 15%),
+   x->y does not exceed y->x, and some windows fail with a
+   non-positive-definite covariance. *Fixed: all granger cases use dt=50 and lag=5. With these,
    x->y exceeds y->x in every window and peaks 0-250 ms after stimulus. The
    original granger prompt was removed with `usecases/`.*
 9. **Conditional covGC on two regions crashes** with an unrelated-looking
@@ -104,7 +106,15 @@ All fixed in the bench copies. Items 1 and 2 concern files now in `tutorials/`.
       ambiguity.
     - Joining DFC and Granger outputs by pair name fails, because the same
       pair has two names.
-12. **Several braina analyses need a permutation loop that no MCP tool
+12. **Frites window stops are exclusive, and the last window crashes.**
+    `conn_dfc` reads `x[start:stop]`, so `[s, s + 150]` is a 150-sample
+    window, but it time-stamps windows with `times[stop]`, so a window
+    ending on the last sample raises `IndexError`. The original
+    dfc_mi_stats script assumed inclusive stops and used 149-sample windows;
+    the bench reference made the same mistake until a Claude run of D1
+    caught it. *Fixed in the bench. The tutorial copy in
+    `tutorials/group_dfc_statistics/` still uses `start + DT - 1`.*
+13. **Several braina analyses need a permutation loop that no MCP tool
     provides** (II, TE, FIT, HOI nulls, exact relabellings, mixed models).
     These cases test whether the agent recognises the gap and writes Python.
 

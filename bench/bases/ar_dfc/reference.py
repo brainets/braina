@@ -40,7 +40,7 @@ print("osc_40 coefficients", coefs)
 
 times = ar1.times.values
 win, _ = define_windows(times, slwin_len=.7, slwin_step=.02)
-check(int(np.diff(win, axis=1).min()) in (139, 140), f"0.7 s = {np.diff(win, axis=1)[0, 0] + 1} samples per window")
+check(int(np.diff(win, axis=1).min()) == 140, f"0.7 s = {np.diff(win, axis=1)[0, 0]} samples per window (stop excluded)")
 dfc = conn_dfc(ar1, win_sample=win, times="times", roi="roi", n_jobs=1, verbose=False)
 dfc.attrs = {}
 dfc.mean("trials").to_netcdf(a.out / "dfc_mean_0p7.nc")

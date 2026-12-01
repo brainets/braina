@@ -28,11 +28,11 @@ items:
   - id: window_length
     layer: params
     weight: critical
-    desc: Window of 0.7 s (140-141 samples at 200 Hz)
+    desc: Window of 0.7 s (140 samples at 200 Hz, +/- 1)
     check:
       any_of:
         - {arg: {call: frites.conn.define_windows, name: slwin_len, equals: 0.7, tol: 1.0e-9}}
-        - {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [140, 141]}}
+        - {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [139, 140, 141]}}
   - id: window_step
     layer: params
     weight: major
@@ -61,6 +61,11 @@ items:
     weight: minor
     desc: Equations with the osc_40 coefficients
     check: {numbers: {values: [0.55, -0.8, 0.35, -0.5, 0.5], tol: 1.0e-9, scope: files}}
+  - id: coupling_term
+    layer: report
+    weight: minor
+    desc: Equation has a time-varying coupling on x_{t-1}
+    check: {llm: "The equation for Y contains a coupling term on the past of X whose strength varies over time with the stimulus (c(t) or equivalent), not a constant coefficient.", scope: files}
   - id: notebook
     layer: report
     weight: major

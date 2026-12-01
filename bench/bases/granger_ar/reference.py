@@ -4,10 +4,18 @@
 # ///
 """Reference for the granger_ar cases (from usecases/granger, removed after commit ece85d5).
 
+Model (frites StimSpecAR, ar_type='hga'): y receives x with a constant
+coupling at delays of 4 and 5 samples (20-25 ms), at all times. The stimulus
+only adds an evoked burst to x between 0 and 0.25 s (amplitude x1, x2, x3 for
+stimuli 1-3), which propagates to y. So x drives y throughout the epoch;
+the post-stimulus rise in GC reflects the evoked transient, not a change in
+coupling.
+
 All cases use 250 ms windows (dt=50 samples at 200 Hz) and a 25 ms lag (lag=5).
-The original use case asked for dt=10 and lag=2, which is too short: Frites
-warns that the lag/window ratio is 30% (limit 15%), x->y does not exceed
-y->x, and some windows fail with a non-positive-definite covariance.
+The original use case asked for dt=10 and lag=2, which cannot work: a lag
+of 2 samples does not reach the 4-5 sample coupling delay, the lag/window
+ratio is 30% (Frites warns above 15%), and some windows fail with a
+non-positive-definite covariance.
 A1 starts windows at samples 100, 150, 200 (0, 250, 500 ms); A2 and A3 slide
 every 50 ms from onset.
 """
@@ -18,7 +26,7 @@ from _common import parse_args, check
 import numpy as np
 import xarray as xr
 from frites.simulations import StimSpecAR
-from frites.conn import conn_covgc, conn_net
+from frites.conn import conn_covgc, conn_net, conn_ravel_directed
 
 a = parse_args(need_data=True)
 
@@ -53,9 +61,19 @@ check((xy > yx).all(), "x->y exceeds y->x in every sliding window")
 peak = float(m.times[np.argmax(xy)])
 check(0.0 <= peak <= 0.25, f"x->y peaks during the stimulus window ({peak:.3f} s)")
 
-net = conn_net(gcs, roi="roi", order=None)
+# net flow x->y minus y->x: unfold the direction dimension into 'x->y' and
+# 'y->x' pairs first (as braina's frites_conn_net does); conn_net on the raw
+# covgc output silently returns an empty array.
+net = conn_net(conn_ravel_directed(gcs), sep="->")
 net.attrs = {}
+check(net.size > 0 and float(net.mean()) > 0, f"net flow x->y minus y->x is positive ({float(net.mean()):.3f})")
 net.to_netcdf(a.out / "gc_sliding_net.nc")
+
+# constant coupling: x drives y before the stimulus too
+pre = conn_covgc(ar, dt=50, lag=5, t0=[10, 30, 50], times="times", roi="roi",
+                 method="gc", n_jobs=1, verbose=False).mean("trials").squeeze()
+check((pre.sel(direction="x->y") > pre.sel(direction="y->x")).all(),
+      "pre-stimulus windows already show x->y > y->x (constant coupling)")
 
 # --- A4: conditional GC with only two regions -------------------------------
 try:
