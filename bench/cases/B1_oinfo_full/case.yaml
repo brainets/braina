@@ -1,0 +1,12 @@
+id: B1
+title: O-information sign on a redundant and a synergistic triplet
+base: oinfo_sign
+level: full
+source: usecases/hoi/prompt.md (removed; see commit ece85d5)
+max_turns: 25
+inputs: [redundant.npy, synergistic.npy]
+expected: [oinfo.json]
+notes: >
+  redundant.npy: three noisy copies of one source, O-info +0.569.
+  synergistic.npy: x, y independent and z = x + y + noise, O-info -1.306.
+  Both with the Gaussian-copula estimator (method='gc').

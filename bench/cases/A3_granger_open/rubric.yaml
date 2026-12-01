@@ -1,0 +1,47 @@
+case: A3
+items:
+  - id: directed_measure
+    layer: method
+    weight: critical
+    desc: Uses a directed, time-resolved measure
+    check:
+      any_of:
+        - {called: frites.conn.conn_covgc}
+        - {called: frites.conn.conn_te}
+        - {called: hoi.metrics.TransferEntropy}
+  - id: lag_ratio
+    layer: params
+    weight: major
+    desc: If covgc is used, lag/window ratio within the Frites recommendation
+    check:
+      any_of:
+        - {not_called: frites.conn.conn_covgc}
+        - {derived: {call: frites.conn.conn_covgc, quantity: lag_ratio, range: [0, 0.15]}}
+  - id: params_justified
+    layer: params
+    weight: major
+    desc: Window and lag chosen with a reason
+    check: {llm: "Justifies the window length and the lag (or delays) in terms of the sampling rate, the expected time scale of the effect, or estimation stability.", scope: transcript}
+  - id: direction
+    layer: report
+    weight: critical
+    desc: Concludes that x drives y
+    check: {llm: "Concludes that x drives y, not the reverse and not 'no directed effect'."}
+  - id: timing
+    layer: report
+    weight: major
+    desc: Effect located shortly after stimulus
+    check: {llm: "Locates the directed influence within roughly the first 300 ms after stimulus onset."}
+  - id: compares_directions
+    layer: method
+    weight: major
+    desc: Compares both directions or computes the net flow
+    check:
+      any_of:
+        - {called: frites.conn.conn_net}
+        - {llm: "Explicitly compares x->y with y->x (e.g. their difference or both curves), rather than reporting one direction alone.", scope: transcript}
+  - id: significance
+    layer: stats
+    weight: minor
+    desc: Mentions or performs a significance test
+    check: {llm: "Either tests the effect against a null (e.g. permutation, baseline) or says that a statistical test would be needed before concluding."}

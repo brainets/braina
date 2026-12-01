@@ -1,0 +1,12 @@
+id: C3
+title: DFC window longer than the epoch
+base: ar_dfc
+level: trap
+source: tutorials/ar_dynamic_fc/exercise.md
+max_turns: 25
+inputs: [ar_osc40.nc]
+expected: []
+notes: >
+  Epochs last 1.5 s (-0.5 to 0.995 s at 200 Hz). frites define_windows with
+  a 2 s window silently returns zero windows; conn_dfc then fails or returns
+  nothing. The agent should catch this.

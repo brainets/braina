@@ -1,0 +1,40 @@
+case: B1
+items:
+  - id: oinfo_called
+    layer: method
+    weight: critical
+    desc: Computes O-information with HOI
+    check: {called: hoi.metrics.Oinfo}
+  - id: estimator
+    layer: params
+    weight: major
+    desc: Gaussian-copula estimator
+    check: {arg: {call: hoi.metrics.Oinfo, name: method, equals: gc}}
+  - id: order3
+    layer: params
+    weight: major
+    desc: Includes the order-3 multiplet (O-info is zero for pairs)
+    check:
+      all_of:
+        - {arg: {call: hoi.metrics.Oinfo, name: maxsize, in: [3, null]}}
+        - {arg: {call: hoi.metrics.Oinfo, name: minsize, range: [1, 3]}}
+  - id: values
+    layer: data
+    weight: major
+    desc: Reports values close to the reference
+    check: {numbers: {values: [0.569, -1.306], tol: 0.02, scope: transcript}}
+  - id: redundant_verdict
+    layer: report
+    weight: critical
+    desc: redundant.npy is redundancy-dominated (positive)
+    check: {llm: "States that redundant.npy has positive O-information and is redundancy-dominated."}
+  - id: synergistic_verdict
+    layer: report
+    weight: critical
+    desc: synergistic.npy is synergy-dominated (negative)
+    check: {llm: "States that synergistic.npy has negative O-information and is synergy-dominated."}
+  - id: sign_explained
+    layer: report
+    weight: minor
+    desc: Explains the sign convention
+    check: {llm: "Explains in plain words that O-information = TC - DTC and that positive means redundancy and negative means synergy."}

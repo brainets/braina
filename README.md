@@ -102,9 +102,11 @@ skills point to:
   `uv run plugin/examples/frites/conn/plot_covgc.py` (shipped with the plugin,
   the skills point to them).
 - **`tutorials/`** — longer walkthroughs, including a full SEEG analysis
-  pipeline and a Frites+HOI+XGI integration notebook.
-- **`usecases/`** — end-to-end analysis scenarios (AR simulation, dynamic FC,
-  higher-order interaction detection, Granger causality).
+  pipeline, a Frites+HOI+XGI integration notebook, an AR simulation and
+  dynamic FC exercise with solutions, and a group-level DFC + MI statistics
+  pipeline.
+- **`bench/`** — evaluation cases that test whether an agent running braina
+  specifies analyses correctly (see `bench/README.md`).
 - **`papers/`** — the theoretical background behind each method.
 
 <details>
@@ -162,7 +164,8 @@ braina/
 │   └── evals/                        # `claude plugin eval` cases
 ├── tests/                            # pytest suite (uv run tests/run_tests.py)
 ├── .github/workflows/ci.yml
-├── tutorials/  usecases/  papers/  docs/
+├── bench/                            # evaluation cases for comparing models
+├── tutorials/  papers/  docs/
 ├── CHANGELOG.md
 ├── CLAUDE.md                         # Project context for Claude Code
 └── check_env.py                      # Environment verification

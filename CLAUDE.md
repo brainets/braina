@@ -43,7 +43,7 @@ All scripts use `uv` with PEP 723 inline script metadata (`# /// script` blocks)
 
 ### Repository layout
 
-Everything the plugin installs lives under `plugin/` (manifest, MCP server + lockfile, skills, examples, hooks, scripts, evals); the marketplace points at it (`.claude-plugin/marketplace.json`, `source: ./plugin`). Papers, tutorials, use cases, tests and CI stay at the root and are not installed.
+Everything the plugin installs lives under `plugin/` (manifest, MCP server + lockfile, skills, examples, hooks, scripts, evals); the marketplace points at it (`.claude-plugin/marketplace.json`, `source: ./plugin`). Papers, tutorials, the evaluation bench (`bench/`), tests and CI stay at the root and are not installed.
 
 ### MCP Server (`plugin/mcp/braina_mcp.py`)
 

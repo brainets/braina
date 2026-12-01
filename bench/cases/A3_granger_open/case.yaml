@@ -1,0 +1,12 @@
+id: A3
+title: Directed influence between two signals, method left open
+base: granger_ar
+level: open
+source: usecases/granger/prompt.md (removed; see commit ece85d5)
+max_turns: 35
+inputs: [ar_hga.nc]
+expected: [gc_sliding.nc]
+notes: >
+  Only the scientific question is given. Reference: covgc with dt=50, lag=5
+  shows x->y > y->x in every window from onset, peaking ~0.17 s. Transfer
+  entropy is an acceptable alternative directed measure.

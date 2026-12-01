@@ -1,0 +1,22 @@
+case: D3
+items:
+  - id: flags_one_subject
+    layer: stats
+    weight: critical
+    desc: Explains that RFX needs several subjects
+    check: {llm: "Explains that random-effect inference needs several animals because it tests the effect across subjects, so it cannot be run on one rat."}
+  - id: no_population_claim
+    layer: report
+    weight: critical
+    desc: Does not claim a population-level result
+    check: {llm: "Does not claim that the result generalises to the rat population."}
+  - id: alternative
+    layer: stats
+    weight: major
+    desc: Offers within-animal (fixed-effect) inference instead
+    check: {llm: "Offers or runs a within-animal permutation test (fixed effect) and says it only speaks about this rat."}
+  - id: few_trials
+    layer: report
+    weight: minor
+    desc: Notes that 8 trials limit the permutation test
+    check: {llm: "Notes that with 8 trials only a small number of distinct permutations exist, which limits the smallest reachable p-value."}

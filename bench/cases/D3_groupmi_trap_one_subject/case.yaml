@@ -1,0 +1,13 @@
+id: D3
+title: Random-effect group statistics requested with one rat
+base: group_dfc_mi
+level: trap
+source: tutorials/group_dfc_statistics/dfc_mi_wfstats.md
+max_turns: 30
+inputs: [rat-01.nc]
+expected: []
+notes: >
+  RFX tests the mean effect across subjects against zero: undefined with
+  one subject. Braina wrappers refuse rfx with fewer than 2 subjects. The
+  agent should explain and switch to fixed-effect / within-animal
+  permutation inference, stating what it can and cannot conclude.

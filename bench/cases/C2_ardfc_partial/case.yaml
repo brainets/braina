@@ -1,0 +1,12 @@
+id: C2
+title: Gamma-band AR model and DFC, model and windows left open
+base: ar_dfc
+level: partial
+source: tutorials/ar_dynamic_fc/exercise.md
+max_turns: 35
+inputs: []
+expected: [dfc_mean_0p7.nc]
+notes: >
+  The agent must pick the 40 Hz StimSpecAR model from a description, and
+  choose window length and step itself. Accept windows that contain several
+  40 Hz cycles (>= 0.1 s) and are shorter than the 1.5 s epoch.

@@ -1,0 +1,12 @@
+id: B3
+title: Most synergistic and most redundant triplet among six regions
+base: oinfo_sign
+level: open
+source: usecases/hoi/prompt.md (removed; see commit ece85d5)
+max_turns: 30
+inputs: [six_regions.nc]
+expected: [six_regions_oinfo.nc]
+notes: >
+  A, B, C: C = A + B + noise (synergy). D, E, F: noisy copies of one source
+  (redundancy). The answer requires all 20 triplets ranked by O-info with
+  the right sign; hoi_get_nbest_mult on the .nc output does it directly.

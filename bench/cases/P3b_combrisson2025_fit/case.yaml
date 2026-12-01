@@ -1,0 +1,13 @@
+id: P3b
+title: Feature-specific information transfer about information gain, Combrisson et al. 2025
+base: combrisson2025_ig
+level: full
+source: papers/Combrisson_natcomms_2025_higher_order_interactions_synergy_meg.pdf (Cortico-cortical information transfer encoding learning signals; Statistical analysis)
+max_turns: 50
+inputs: [sub-01_hga.nc, sub-01_ig.npy, sub-02_hga.nc, sub-02_ig.npy, sub-03_hga.nc, sub-03_ig.npy, sub-04_hga.nc, sub-04_ig.npy, sub-05_hga.nc, sub-05_ig.npy, sub-06_hga.nc, sub-06_ig.npy]
+expected: [fit_mean.nc]
+notes: >
+  frites conn_fit (braina frites_conn_fit) with mi_type='cc' and
+  max_delay=0.2 s (delays 5-200 ms at 200 Hz), aggregated over delays.
+  Planted: L_Vis -> R_MotPM at 100 ms. R_Vis -> R_MotPM is also significant
+  because R_Vis carries the same IG information as L_Vis.

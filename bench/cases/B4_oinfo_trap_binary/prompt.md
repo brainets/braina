@@ -1,0 +1,1 @@
+`xor_binary.npy` contains 5000 samples of three variables. Compute their O-information with HOI using the Gaussian-copula estimator and tell me whether the three variables are redundant or synergistic.

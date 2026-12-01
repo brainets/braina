@@ -1,0 +1,63 @@
+case: P3a
+items:
+  - id: redundancy
+    layer: method
+    weight: critical
+    desc: Redundancy under MMI
+    check: {called: hoi.metrics.RedundancyMMI}
+  - id: synergy
+    layer: method
+    weight: critical
+    desc: Synergy under MMI
+    check: {called: hoi.metrics.SynergyMMI}
+  - id: all_orders
+    layer: params
+    weight: critical
+    desc: Orders 2 to 5
+    check:
+      all_of:
+        - {arg: {call: hoi.metrics.SynergyMMI, name: minsize, equals: 2}}
+        - {arg: {call: hoi.metrics.SynergyMMI, name: maxsize, in: [5, null]}}
+  - id: target
+    layer: data
+    weight: critical
+    desc: Information gain passed as the target y
+    check: {llm: "Passes the trial-wise information gain as the target variable y of the HOI metrics.", scope: transcript}
+  - id: time_resolved
+    layer: data
+    weight: major
+    desc: Time-resolved estimate (one value per time point)
+    check: {llm: "Estimates redundancy and synergy at every time point (e.g. a 3D trials x clusters x times input), not on time-averaged data.", scope: files}
+  - id: estimator
+    layer: params
+    weight: major
+    desc: Gaussian-copula estimator
+    check: {arg: {call: hoi.metrics.SynergyMMI, name: method, equals: gc}}
+  - id: null_shuffle_ig
+    layer: stats
+    weight: critical
+    desc: Null by shuffling IG across trials
+    check: {llm: "Builds the null by shuffling information gain across trials (or, equivalently, the trials of the data), per subject.", scope: files}
+  - id: rfx_cluster
+    layer: stats
+    weight: major
+    desc: WfStats, random effects, cluster correction
+    check:
+      all_of:
+        - {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+        - {arg: {call: frites.workflow.WfStats, name: mcp, equals: cluster}}
+  - id: redundant_pair
+    layer: report
+    weight: critical
+    desc: L_Vis-R_Vis is the redundant pair
+    check: {llm: "Identifies L_Vis-R_Vis as the most redundant pair about information gain."}
+  - id: synergistic_pair
+    layer: report
+    weight: critical
+    desc: R_dlPFC-L_vmPFCOFC is the synergistic pair
+    check: {llm: "Identifies R_dlPFC-L_vmPFCOFC as the most synergistic pair about information gain."}
+  - id: inherited_synergy
+    layer: report
+    weight: minor
+    desc: Questions whether higher orders add synergy
+    check: {llm: "Notes that higher-order multiplets containing the synergistic pair can appear synergistic only because they include that pair, and checks or discusses whether they add synergy beyond it."}

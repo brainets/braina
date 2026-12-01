@@ -1,0 +1,12 @@
+id: D2
+title: Condition effect on dynamic coupling, generalised to the population
+base: group_dfc_mi
+level: partial
+source: tutorials/group_dfc_statistics/dfc_mi_wfstats.md
+max_turns: 50
+inputs: [rat-01.nc, rat-02.nc, rat-03.nc, rat-04.nc, rat-05.nc, rat-06.nc, rat-07.nc, rat-08.nc, rat-09.nc, rat-10.nc]
+expected: [mi_mean.nc, pvalues.nc]
+notes: >
+  Same data as D1. The prompt states the goal and the window in ms; the
+  agent must pick an information-based contrast, a permutation null and
+  random-effect inference. 150 ms at 1 kHz = 150 samples.

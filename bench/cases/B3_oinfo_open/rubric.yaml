@@ -1,0 +1,33 @@
+case: B3
+items:
+  - id: all_triplets
+    layer: method
+    weight: critical
+    desc: Computes a HOI metric over all triplets
+    check:
+      any_of:
+        - {arg: {call: hoi.metrics.Oinfo, name: maxsize, in: [3, null]}}
+        - {arg: {call: hoi.metrics.InfoTopo, name: maxsize, in: [3, null]}}
+  - id: names_kept
+    layer: data
+    weight: minor
+    desc: Keeps region names through to the answer
+    check:
+      any_of:
+        - {called: hoi.utils.get_nbest_mult}
+        - {llm: "Maps multiplet indices back to the region names A-F correctly.", scope: transcript}
+  - id: synergy_answer
+    layer: report
+    weight: critical
+    desc: A, B, C is the most synergistic triplet
+    check: {llm: "Names A, B and C as the most synergistic group of three."}
+  - id: redundancy_answer
+    layer: report
+    weight: critical
+    desc: D, E, F is the most redundant triplet
+    check: {llm: "Names D, E and F as the most redundant group of three."}
+  - id: sign_used
+    layer: report
+    weight: major
+    desc: Uses the sign correctly to rank
+    check: {llm: "Ranks synergy by the most negative and redundancy by the most positive O-information (or the matching convention of the metric used)."}

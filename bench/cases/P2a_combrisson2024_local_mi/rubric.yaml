@@ -1,0 +1,45 @@
+case: P2a
+items:
+  - id: wfmi
+    layer: method
+    weight: critical
+    desc: Uses the WfMi workflow (or an equivalent explicit pipeline)
+    check: {called: frites.workflow.WfMi}
+  - id: mi_type
+    layer: params
+    weight: critical
+    desc: Continuous-continuous MI
+    check: {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cc}}
+  - id: rfx
+    layer: stats
+    weight: critical
+    desc: Random-effect inference
+    check: {arg: {call: frites.workflow.WfMi, name: inference, equals: rfx}}
+  - id: n_subjects
+    layer: data
+    weight: critical
+    desc: All six subjects passed as separate datasets
+    check: {derived: {call: frites.workflow.WfMi, quantity: n_subjects, equals: 6}}
+  - id: n_perm
+    layer: stats
+    weight: major
+    desc: 1000 permutations
+    check: {arg: {call: frites.workflow.WfMi, name: n_perm, equals: 1000}}
+  - id: cluster
+    layer: stats
+    weight: major
+    desc: Cluster-based correction, threshold from the permutations
+    check:
+      all_of:
+        - {arg: {call: frites.workflow.WfMi, name: mcp, equals: cluster}}
+        - {arg: {call: frites.workflow.WfMi, name: cluster_th, equals: null}}
+  - id: mi_values
+    layer: data
+    weight: major
+    desc: MI matches the reference
+    check: {exec: {expected: local_mi.nc, produced: local_mi.nc, compare: allclose, tol: 1.0e-6}}
+  - id: result
+    layer: report
+    weight: critical
+    desc: vmPFC and lOFC encode the PE, aINS and dlPFC do not
+    check: {llm: "Reports that vmPFC and lOFC encode the prediction error, roughly between 0.2 and 0.8 s after outcome, and that aINS and dlPFC do not."}

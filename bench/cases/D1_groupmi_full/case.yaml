@@ -1,0 +1,19 @@
+id: D1
+title: Group DFC, condition MI, exact permutations and RFX statistics
+base: group_dfc_mi
+level: full
+source: tutorials/group_dfc_statistics/dfc_mi_wfstats.md
+max_turns: 50
+inputs: [rat-01.nc, rat-02.nc, rat-03.nc, rat-04.nc, rat-05.nc, rat-06.nc, rat-07.nc, rat-08.nc, rat-09.nc, rat-10.nc]
+expected: [mi_mean.nc, pvalues.nc]
+notes: >
+  Planted effect: IL copies PL in UP trials between 200 and 450 ms. Trials
+  are shuffled within each file; the condition is in the 'condition'
+  coordinate (string labels in 'trials' would crash Frites, see
+  PROPOSAL.md item 10). conn_dfc sorts pair names alphabetically, so PL-IL
+  is returned as 'IL-PL' (sort=False keeps the data order). Because GCMI is symmetric to
+  swapping the two labels, the 70 relabellings give 35 distinct MI values;
+  either set is accepted. A 150-sample window is [start, start + 149] since
+  Frites stops are inclusive; 151 is accepted for the critical item.
+  No braina MCP tool computes MI against a condition on DFC output with an
+  exact null, so a correct answer requires writing Python.

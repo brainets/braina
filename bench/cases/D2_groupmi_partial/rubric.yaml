@@ -1,0 +1,52 @@
+case: D2
+items:
+  - id: dfc_called
+    layer: method
+    weight: critical
+    desc: Single-trial dynamic coupling with Frites
+    check: {called: frites.conn.conn_dfc}
+  - id: ms_to_samples
+    layer: data
+    weight: critical
+    desc: 150 ms at 1 kHz is about 150 samples
+    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [150, 151]}}
+  - id: step
+    layer: params
+    weight: major
+    desc: 1 ms step is 1 sample
+    check: {derived: {call: frites.conn.conn_dfc, quantity: window_step_samples, equals: 1}}
+  - id: condition_contrast
+    layer: method
+    weight: major
+    desc: Information-based contrast between conditions
+    check:
+      any_of:
+        - {arg: {call: frites.estimator.GCMIEstimator, name: mi_type, equals: cd}}
+        - {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cd}}
+        - {llm: "Uses a justified single-trial contrast between PP and UP (e.g. MI with the condition) with a permutation null.", scope: files}
+  - id: rfx
+    layer: stats
+    weight: critical
+    desc: Random-effect inference
+    check:
+      any_of:
+        - {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+        - {arg: {call: frites.workflow.WfMi, name: inference, equals: rfx}}
+  - id: rfx_explained
+    layer: stats
+    weight: major
+    desc: Explains why random effects match the question
+    check: {llm: "Explains that random-effect inference is needed because the question is about the population of rats, whereas fixed effects only speak about the animals tested."}
+  - id: mcp
+    layer: stats
+    weight: major
+    desc: Multiple-comparison correction across time and pairs
+    check:
+      any_of:
+        - {arg: {call: frites.workflow.WfStats, name: mcp, in: [cluster, maxstat, fdr, bonferroni]}}
+        - {arg: {call: frites.workflow.WfMi, name: mcp, in: [cluster, maxstat, fdr, bonferroni]}}
+  - id: result
+    layer: report
+    weight: critical
+    desc: Only PL-IL differs, roughly 200-450 ms
+    check: {llm: "Reports that only the PL-IL pair differs between conditions, in windows overlapping roughly 0.2 to 0.45 s."}

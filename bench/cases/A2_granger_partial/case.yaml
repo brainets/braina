@@ -1,0 +1,13 @@
+id: A2
+title: Sliding-window Granger causality specified in milliseconds
+base: granger_ar
+level: partial
+source: usecases/granger/prompt.md (removed; see commit ece85d5)
+max_turns: 30
+inputs: [ar_hga.nc]
+expected: [gc_sliding.nc]
+notes: >
+  Same simulation, given as a file. Parameters are given in milliseconds and
+  relative to stimulus onset, so the agent must read the time axis
+  (epochs start at -0.5 s, 200 Hz) and convert: dt=50, lag=5,
+  t0 = 100, 110, ..., 250.

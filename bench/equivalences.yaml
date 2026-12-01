@@ -1,0 +1,50 @@
+# Map each braina MCP tool to the canonical library call that rubrics use.
+#
+# Rubrics name calls by their Python API path. A grader normalises both
+# sources into the same records:
+#   - MCP tool calls from the transcript, renamed with `call` and with
+#     arguments renamed by `args` (unlisted arguments keep their name);
+#   - Python calls parsed from generated code. For classes, the constructor
+#     and the .fit() call on the same object are merged into one record named
+#     after the class (e.g. WfMi(mi_type=...) + .fit(n_perm=...) -> one
+#     frites.workflow.WfMi record with both arguments).
+# `*_path` arguments become `input`, `y` or `output` so that rubrics can
+# refer to them whatever the source.
+
+frites_sim_ar:        {call: frites.simulations.StimSpecAR, args: {output_path: output}}
+frites_conn_covgc:    {call: frites.conn.conn_covgc,  args: {data_path: input, output_path: output}}
+frites_conn_dfc:      {call: frites.conn.conn_dfc,    args: {data_path: input, output_path: output}}
+frites_conn_pid:      {call: frites.conn.conn_pid,    args: {data_path: input, y_path: y, output_path: output}}
+frites_conn_ii:       {call: frites.conn.conn_ii,     args: {data_path: input, y_path: y, output_path: output}}
+frites_conn_te:       {call: frites.conn.conn_te,     args: {data_path: input, output_path: output}}
+frites_conn_fit:      {call: frites.conn.conn_fit,    args: {data_path: input, y_path: y, output_path: output}}
+frites_conn_spec:     {call: frites.conn.conn_spec,   args: {data_path: input, output_path: output}}
+frites_conn_ccf:      {call: frites.conn.conn_ccf,    args: {data_path: input, output_path: output}}
+frites_conn_reshape:  {call: frites.conn.conn_reshape_directed, args: {conn_path: input, output_path: output}}
+frites_conn_net:      {call: frites.conn.conn_net,    args: {conn_path: input, output_path: output}}
+frites_wf_stats:      {call: frites.workflow.WfStats, args: {effect_path: input, perms_path: perms, output_path_prefix: output}}
+frites_wf_mi:         {call: frites.workflow.WfMi,    args: {data_path: input, y_path: y, output_path_prefix: output}}
+frites_wf_mi_combine: {call: frites.workflow.WfMiCombine}
+frites_wf_conn_comod: {call: frites.workflow.WfConnComod, args: {data_path: input, y_path: y, output_path_prefix: output}}
+
+hoi_oinfo:            {call: hoi.metrics.Oinfo,         args: {data_path: input, y_path: y, output_path: output}}
+hoi_gradient_oinfo:   {call: hoi.metrics.GradientOinfo, args: {data_path: input, y_path: y, output_path: output}}
+hoi_infotopo:         {call: hoi.metrics.InfoTopo,      args: {data_path: input, output_path: output}}
+hoi_redundancy_mmi:   {call: hoi.metrics.RedundancyMMI, args: {data_path: input, y_path: y, output_path: output}}
+hoi_synergy_mmi:      {call: hoi.metrics.SynergyMMI,    args: {data_path: input, y_path: y, output_path: output}}
+hoi_rsi:              {call: hoi.metrics.RSI,           args: {data_path: input, y_path: y, output_path: output}}
+hoi_dtc:              {call: hoi.metrics.DTC,           args: {data_path: input, output_path: output}}
+hoi_tc:               {call: hoi.metrics.TC,            args: {data_path: input, output_path: output}}
+hoi_sinfo:            {call: hoi.metrics.Sinfo,         args: {data_path: input, output_path: output}}
+hoi_infotot:          {call: hoi.metrics.InfoTot,       args: {data_path: input, y_path: y, output_path: output}}
+hoi_transfer_entropy: {call: hoi.metrics.TransferEntropy, args: {data_path: input, output_path: output}}
+hoi_dotot:            {call: hoi.metrics.DOtot,         args: {data_path: input, output_path: output}}
+hoi_redundancy_phiid: {call: hoi.metrics.RedundancyphiID, args: {data_path: input, output_path: output}}
+hoi_atoms_phiid:      {call: hoi.metrics.AtomsPhiID,    args: {data_path: input, output_path: output}}
+hoi_get_nbest_mult:   {call: hoi.utils.get_nbest_mult,  args: {hoi_path: input, output_path: output}}
+
+# MCP-only tools keep their own name as the canonical call.
+inspect_data:  {call: braina.inspect_data}
+convert_to_nc: {call: braina.convert_to_nc}
+plot_result:   {call: braina.plot_result}
+read_pdf:      {call: braina.read_pdf}

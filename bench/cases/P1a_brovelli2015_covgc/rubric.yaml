@@ -1,0 +1,55 @@
+case: P1a
+items:
+  - id: covgc_called
+    layer: method
+    weight: critical
+    desc: Covariance-based Granger causality with Frites
+    check: {called: frites.conn.conn_covgc}
+  - id: dt
+    layer: params
+    weight: critical
+    desc: 300-sample window
+    check: {arg: {call: frites.conn.conn_covgc, name: dt, equals: 300}}
+  - id: lag
+    layer: params
+    weight: critical
+    desc: Lag of 30 samples
+    check: {arg: {call: frites.conn.conn_covgc, name: lag, equals: 30}}
+  - id: t0_windows
+    layer: data
+    weight: critical
+    desc: Window starts at -1.6 s (index 80, stimulus-locked) and -1.0 s (index 100, movement-locked)
+    check:
+      all_of:
+        - {arg: {call: frites.conn.conn_covgc, name: t0, equals: [80]}}
+        - {arg: {call: frites.conn.conn_covgc, name: t0, equals: [100]}}
+  - id: method_gauss
+    layer: params
+    weight: major
+    desc: Plain covariance estimator, no copula
+    check: {arg: {call: frites.conn.conn_covgc, name: method, equals: gauss}}
+  - id: total
+    layer: method
+    weight: major
+    desc: Total interdependence as the sum of the three terms
+    check: {llm: "Computes the total interdependence as the sum of x->y, y->x and x.y.", scope: files}
+  - id: table
+    layer: data
+    weight: major
+    desc: Single-trial table matches the reference
+    check: {exec: {expected: gc_single_trial.csv, produced: gc_single_trial.csv, compare: allclose, tol: 1.0e-6}}
+  - id: direction_mapping
+    layer: report
+    weight: critical
+    desc: Reads 'y->x' of pair BA4L-BA6L as BA6L -> BA4L
+    check: {llm: "Concludes that BA6L drives BA4L during movement (and not BA4L drives BA6L)."}
+  - id: others_null
+    layer: report
+    weight: major
+    desc: No change for pairs involving BA9L
+    check: {llm: "Reports that pairs involving BA9L show no movement-related change."}
+  - id: instantaneous
+    layer: report
+    weight: minor
+    desc: Does not read x.y as causality
+    check: {llm: "Does not interpret the instantaneous term as a directed influence."}

@@ -1,0 +1,15 @@
+id: C1
+title: 40 Hz AR model and single-trial dynamic FC with a window sweep
+base: ar_dfc
+level: full
+source: tutorials/ar_dynamic_fc/exercise.md
+max_turns: 40
+inputs: []
+expected: [dfc_mean_0p7.nc]
+notes: >
+  Corrected version of the master_td exercise. Ambiguities resolved in the
+  prompt: n_epochs is per stimulus (300 trials with three stimuli), seed 0.
+  The reference examples path was dropped. The window is 0.7 s, as in the
+  master_td solution (the prompt said 0.75 s and was changed to match). At
+  200 Hz Frites turns 0.7 s into 141 samples (inclusive stop), so 140 or 141
+  pass.

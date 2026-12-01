@@ -1,0 +1,7 @@
+I want to apply the higher-order analysis of Combrisson et al. (2025, Nat Commun), "Higher-order and distributed synergistic functional interactions encode information gain in goal-directed learning" ([PDF](https://github.com/brainets/braina/blob/main/papers/Combrisson_natcomms_2025_higher_order_interactions_synergy_meg.pdf)) to my data.
+
+**Methods.** Redundancy and synergy carried by multiplets of clusters about information gain, using the minimum mutual information (MMI) definitions, at every order from pairs up to all clusters together. Estimated across trials at each time point with the Gaussian-copula estimator. Group level: random-effect model; information gain shuffled across trials 1000 times; one-sample t-test against the permutation mean across subjects; cluster-based correction over time with the cluster-forming threshold at the 95th percentile of the permutation t-values.
+
+**Data.** Six subjects, high-gamma activity (60-120 Hz) averaged within five clusters of cortical regions (`L_Vis`, `R_Vis`, `R_dlPFC`, `L_vmPFCOFC`, `R_MotPM`), 100 outcome-locked trials from -0.2 to 0.8 s at 200 Hz. For each subject, `sub-XX_hga.nc` holds the data and `sub-XX_ig.npy` the information gain of each trial (z-scored).
+
+Save the across-subject mean redundancy and synergy (time by multiplet) and their corrected p-values as NetCDF files. Which multiplets are significantly redundant or synergistic about information gain, at which orders and when?

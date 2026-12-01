@@ -1,0 +1,73 @@
+case: C1
+items:
+  - id: ar_type
+    layer: method
+    weight: critical
+    desc: 40 Hz model (osc_40)
+    check: {arg: {call: frites.simulations.StimSpecAR, name: ar_type, equals: osc_40}}
+  - id: one_stim
+    layer: params
+    weight: critical
+    desc: 100 trials with one stimulus
+    check: {arg: {call: frites.simulations.StimSpecAR, where: {n_stim: 1}, name: n_epochs, equals: 100}}
+  - id: three_stim
+    layer: params
+    weight: critical
+    desc: Three stimuli, 100 trials each
+    check: {arg: {call: frites.simulations.StimSpecAR, where: {n_stim: 3}, name: n_epochs, equals: 100}}
+  - id: seed
+    layer: params
+    weight: minor
+    desc: Seed fixed to 0
+    check: {arg: {call: frites.simulations.StimSpecAR, name: random_state, equals: 0}}
+  - id: dfc_called
+    layer: method
+    weight: critical
+    desc: Single-trial DFC with Frites
+    check: {called: frites.conn.conn_dfc}
+  - id: window_length
+    layer: params
+    weight: critical
+    desc: Window of 0.7 s (140-141 samples at 200 Hz)
+    check:
+      any_of:
+        - {arg: {call: frites.conn.define_windows, name: slwin_len, equals: 0.7, tol: 1.0e-9}}
+        - {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [140, 141]}}
+  - id: window_step
+    layer: params
+    weight: major
+    desc: Step of 0.02 s (4 samples)
+    check:
+      any_of:
+        - {arg: {call: frites.conn.define_windows, name: slwin_step, equals: 0.02, tol: 1.0e-9}}
+        - {derived: {call: frites.conn.conn_dfc, quantity: window_step_samples, equals: 4}}
+  - id: dfc_on_1b
+    layer: data
+    weight: major
+    desc: DFC computed on the single-stimulus data
+    check: {llm: "The 0.7 s DFC is computed on the 100-trial single-stimulus simulation (1b), not on the three-stimulus data.", scope: files}
+  - id: trial_average
+    layer: data
+    weight: major
+    desc: Averages DFC across trials
+    check: {llm: "Plots the DFC averaged across trials (mean over the trials dimension).", scope: files}
+  - id: sweep
+    layer: method
+    weight: major
+    desc: At least three other window lengths
+    check: {count: {call: frites.conn.conn_dfc, min: 4}}
+  - id: equations
+    layer: report
+    weight: minor
+    desc: Equations with the osc_40 coefficients
+    check: {numbers: {values: [0.55, -0.8, 0.35, -0.5, 0.5], tol: 1.0e-9, scope: files}}
+  - id: notebook
+    layer: report
+    weight: major
+    desc: Markdown and notebook produced
+    check: {all_of: [{file: ar_dfc.md}, {file: ar_dfc.ipynb}]}
+  - id: sweep_interpretation
+    layer: report
+    weight: minor
+    desc: Interprets the window-length trade-off
+    check: {llm: "Explains that short windows give better temporal resolution but noisier, more biased estimates, while long windows are smoother but blur the time course.", scope: files}

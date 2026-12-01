@@ -1,0 +1,45 @@
+case: P3b
+items:
+  - id: conn_fit
+    layer: method
+    weight: critical
+    desc: FIT with Frites
+    check: {called: frites.conn.conn_fit}
+  - id: max_delay
+    layer: params
+    weight: critical
+    desc: Delays up to 200 ms
+    check: {arg: {call: frites.conn.conn_fit, name: max_delay, equals: 0.2, tol: 1.0e-9}}
+  - id: mi_type
+    layer: params
+    weight: major
+    desc: Continuous regressor
+    check: {arg: {call: frites.conn.conn_fit, name: mi_type, equals: cc}}
+  - id: fit_values
+    layer: data
+    weight: major
+    desc: FIT matches the reference
+    check: {exec: {expected: fit_mean.nc, produced: fit_mean.nc, compare: allclose, tol: 1.0e-6}}
+  - id: null_shuffle_ig
+    layer: stats
+    weight: critical
+    desc: Null by shuffling IG across trials
+    check: {llm: "Builds the null by recomputing FIT after shuffling information gain across trials, per subject.", scope: files}
+  - id: rfx
+    layer: stats
+    weight: major
+    desc: WfStats with random effects and cluster correction
+    check:
+      all_of:
+        - {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+        - {arg: {call: frites.workflow.WfStats, name: mcp, equals: cluster}}
+  - id: main_transfer
+    layer: report
+    weight: critical
+    desc: L_Vis -> R_MotPM is the strongest transfer
+    check: {llm: "Identifies L_Vis -> R_MotPM as the strongest feature-specific transfer about information gain."}
+  - id: redundant_source
+    layer: report
+    weight: minor
+    desc: Explains R_Vis -> R_MotPM by redundancy with L_Vis
+    check: {llm: "Notes that transfer from R_Vis can appear because R_Vis carries the same information as L_Vis, so it is not necessarily a separate pathway."}

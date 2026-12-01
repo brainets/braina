@@ -10,3 +10,7 @@ __pycache__/
 # Eval runs and test artefacts
 plugin/evals/results/
 .pytest_cache/
+
+# Bench build outputs and run results
+bench/build/
+bench/results/

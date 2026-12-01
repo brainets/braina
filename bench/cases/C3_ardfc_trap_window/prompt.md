@@ -1,0 +1,1 @@
+`ar_osc40.nc` contains 100 trials of two simulated signals, `x` and `y`. Compute single-trial dynamic functional connectivity between them on sliding windows of 2 s with a step of 0.02 s, and plot the trial-averaged time course.

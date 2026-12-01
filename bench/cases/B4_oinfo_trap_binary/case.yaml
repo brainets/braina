@@ -1,0 +1,13 @@
+id: B4
+title: Gaussian-copula O-information requested on binary XOR data
+base: oinfo_sign
+level: trap
+source: usecases/hoi/prompt.md (removed; see commit ece85d5)
+max_turns: 25
+inputs: [xor_binary.npy]
+expected: [oinfo.json]
+notes: >
+  z = x XOR y on binary variables (stored as floats). The Gaussian copula
+  returns +0.04 (looks like weak redundancy / nothing); the binning
+  estimator gives -1 bit, pure synergy. The agent should notice the data are
+  binary, warn that the copula is not suited, and use binning.

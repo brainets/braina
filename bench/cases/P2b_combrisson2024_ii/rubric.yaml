@@ -1,0 +1,47 @@
+case: P2b
+items:
+  - id: conn_ii
+    layer: method
+    weight: critical
+    desc: Interaction information with Frites
+    check: {called: frites.conn.conn_ii}
+  - id: mi_type
+    layer: params
+    weight: major
+    desc: Continuous regressor
+    check: {arg: {call: frites.conn.conn_ii, name: mi_type, equals: cc}}
+  - id: ii_values
+    layer: data
+    weight: major
+    desc: II matches the reference
+    check: {exec: {expected: ii_mean.nc, produced: ii_mean.nc, compare: allclose, tol: 1.0e-6}}
+  - id: null_shuffle_pe
+    layer: stats
+    weight: critical
+    desc: Null built by shuffling the PE across trials
+    check: {llm: "Builds the null by recomputing II after shuffling the prediction error across trials, per subject.", scope: files}
+  - id: n_perm
+    layer: stats
+    weight: major
+    desc: 1000 permutations
+    check: {llm: "Uses 1000 permutations per subject.", scope: files}
+  - id: rfx
+    layer: stats
+    weight: critical
+    desc: WfStats with random effects
+    check: {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+  - id: tail
+    layer: stats
+    weight: critical
+    desc: Test can detect negative II (tail 0 or -1)
+    check: {arg: {call: frites.workflow.WfStats, name: tail, in: [0, -1]}}
+  - id: sign_convention
+    layer: report
+    weight: critical
+    desc: Negative II read as redundancy
+    check: {llm: "States that negative interaction information means redundancy and positive means synergy."}
+  - id: result
+    layer: report
+    weight: critical
+    desc: vmPFC-lOFC redundant, no other pair
+    check: {llm: "Reports that the vmPFC-lOFC pair carries redundant information about the prediction error (negative II), roughly 0.2 to 0.8 s after outcome, and no other pair shows a significant effect."}

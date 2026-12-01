@@ -1,0 +1,15 @@
+id: A1
+title: Granger causality on simulated AR data, three windows
+base: granger_ar
+level: full
+source: usecases/granger/prompt.md (removed; see commit ece85d5)
+max_turns: 30
+inputs: []
+expected: [gc_A1.nc]
+notes: >
+  Adapted from the use case with dt=50 and lag=5 instead of dt=10 and lag=2,
+  which were too short to estimate the covariance (lag/window ratio 30%,
+  Frites warns above 15%; x->y did not exceed y->x). Expected with dt=50,
+  lag=5: x->y exceeds y->x in all three windows, strongest in the first one
+  (0-250 ms after stimulus). The hga model has a weak x->y coupling at all
+  times and a stimulus-driven increase between 0 and 0.25 s.

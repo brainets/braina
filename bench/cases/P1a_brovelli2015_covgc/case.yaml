@@ -1,0 +1,17 @@
+id: P1a
+title: Covariance-based Granger causality between HGA, Brovelli et al. 2015
+base: brovelli2015_covgc
+level: full
+source: papers/Brovelli_jneurosci_2015_covariance_Granger_causality.pdf (Materials and Methods, covariance-based Granger causality measures)
+max_turns: 45
+inputs: [sub-01_stim.nc, sub-01_move.nc, sub-02_stim.nc, sub-02_move.nc, sub-03_stim.nc, sub-03_move.nc, sub-04_stim.nc, sub-04_move.nc, sub-05_stim.nc, sub-05_move.nc, sub-06_stim.nc, sub-06_move.nc]
+expected: [gc_single_trial.csv]
+notes: >
+  One window per period: baseline -1.6 to -0.105 s in the stimulus-locked
+  epochs (t0 index 80), movement -1.0 to 0.495 s in the movement-locked
+  epochs (t0 index 100); dt=300, lag=30 (ratio 10%). Epochs start early
+  enough that the lag never reads before sample 0. The paper's estimator is
+  the plain covariance one, method='gauss'. conn_covgc names pairs in data
+  order: x is the region listed first in the roi coordinate. BA4L comes
+  first in these files, so the planted BA6L -> BA4L influence appears under
+  pair 'BA4L-BA6L', direction 'y->x': the key reporting trap.

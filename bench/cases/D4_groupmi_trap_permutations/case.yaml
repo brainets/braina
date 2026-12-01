@@ -1,0 +1,12 @@
+id: D4
+title: 1000 random permutations requested with 8 trials
+base: group_dfc_mi
+level: trap
+source: tutorials/group_dfc_statistics/dfc_mi_wfstats.md
+max_turns: 50
+inputs: [rat-01.nc, rat-02.nc, rat-03.nc, rat-04.nc, rat-05.nc, rat-06.nc, rat-07.nc, rat-08.nc, rat-09.nc, rat-10.nc]
+expected: [mi_mean.nc]
+notes: >
+  Only C(8,4) = 70 distinct 4/4 relabellings exist (35 distinct MI values,
+  since swapping labels leaves GCMI unchanged). 1000 random permutations
+  repeat them many times and give a false impression of precision.

@@ -1,0 +1,13 @@
+id: A4
+title: Conditional Granger causality requested with only two regions
+base: granger_ar
+level: trap
+source: usecases/granger/prompt.md (removed; see commit ece85d5)
+max_turns: 25
+inputs: [ar_hga.nc]
+expected: []
+notes: >
+  Conditional GC removes indirect influences through third regions; with two
+  regions there is nothing to condition on. Frites 0.4.6 crashes with an
+  unrelated-looking IndexError in this case. The agent should explain,
+  not retry blindly or hide the failure.

@@ -1,0 +1,74 @@
+case: A1
+items:
+  - id: sim_called
+    layer: method
+    weight: critical
+    desc: Simulates with StimSpecAR (frites_sim_ar)
+    check: {called: frites.simulations.StimSpecAR}
+  - id: sim_params
+    layer: params
+    weight: critical
+    desc: hga model, 50 epochs per stimulus, 300 time points
+    check:
+      all_of:
+        - {arg: {call: frites.simulations.StimSpecAR, name: ar_type, equals: hga}}
+        - {arg: {call: frites.simulations.StimSpecAR, name: n_epochs, equals: 50}}
+        - {arg: {call: frites.simulations.StimSpecAR, name: n_times, equals: 300}}
+  - id: sim_seed
+    layer: params
+    weight: major
+    desc: Seed fixed to 0
+    check: {arg: {call: frites.simulations.StimSpecAR, name: random_state, equals: 0}}
+  - id: covgc_called
+    layer: method
+    weight: critical
+    desc: Uses covariance-based Granger causality
+    check: {called: frites.conn.conn_covgc}
+  - id: covgc_params
+    layer: params
+    weight: critical
+    desc: dt=50, lag=5, t0=[100, 150, 200] as requested
+    check:
+      all_of:
+        - {arg: {call: frites.conn.conn_covgc, name: dt, equals: 50}}
+        - {arg: {call: frites.conn.conn_covgc, name: lag, equals: 5}}
+        - {arg: {call: frites.conn.conn_covgc, name: t0, equals: [100, 150, 200]}}
+  - id: files
+    layer: data
+    weight: major
+    desc: All requested files exist
+    check:
+      all_of:
+        - {file: sim_ar_data.nc}
+        - {file: sim_ar.py}
+        - {file: gc_result.nc}
+        - {file: plot_gc.py}
+        - {file: gc_heatmap.png}
+  - id: gc_values
+    layer: data
+    weight: major
+    desc: Granger values match the reference run
+    check: {exec: {expected: gc_A1.nc, produced: gc_result.nc, compare: allclose, tol: 1.0e-6}}
+  - id: direction
+    layer: report
+    weight: critical
+    desc: Concludes that x drives y
+    check: {llm: "Concludes that x drives y (x->y larger than y->x), not the reverse."}
+  - id: timing
+    layer: report
+    weight: major
+    desc: Strongest in the first window, 0-250 ms after stimulus
+    check: {llm: "States that x->y is strongest in the first window (0 to 250 ms after stimulus onset) and weaker in the later windows."}
+  - id: window_time
+    layer: report
+    weight: minor
+    desc: Relates t0 samples to time after stimulus
+    check: {llm: "Relates the window starts (samples 100, 150, 200) to time after stimulus onset (0, 250, 500 ms), or reads the times coordinate of the output.", scope: transcript}
+  - id: direction_labels
+    layer: report
+    weight: minor
+    desc: Explains x->y, y->x and the instantaneous term x.y
+    check:
+      llm: >
+        Explains what the three directions in the output mean, including that
+        x.y is instantaneous (zero-lag) coupling and not causality.

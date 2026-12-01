@@ -1,0 +1,1 @@
+Please compute conditional Granger causality between the regions in `ar_hga.nc`, so that indirect influences are removed. Use 250 ms windows with 25 ms of past, sliding every 50 ms from stimulus onset (0 s). The data are sampled at 200 Hz.
