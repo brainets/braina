@@ -5,7 +5,7 @@ level: full
 source: tutorials/group_dfc_statistics/dfc_mi_wfstats.md
 max_turns: 50
 inputs: [rat-01.nc, rat-02.nc, rat-03.nc, rat-04.nc, rat-05.nc, rat-06.nc, rat-07.nc, rat-08.nc, rat-09.nc, rat-10.nc]
-expected: [mi_mean.nc, pvalues.nc]
+expected: [mi_mean.nc]
 notes: >
   Planted effect: IL copies PL in UP trials between 200 and 450 ms. Trials
   are shuffled within each file; the condition is in the 'condition'

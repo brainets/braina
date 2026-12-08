@@ -5,7 +5,7 @@ level: full
 source: papers/Brovelli_jneurosci_2015_covariance_Granger_causality.pdf (Statistical analysis)
 max_turns: 55
 inputs: [sub-01_stim.nc, sub-01_move.nc, sub-02_stim.nc, sub-02_move.nc, sub-03_stim.nc, sub-03_move.nc, sub-04_stim.nc, sub-04_move.nc, sub-05_stim.nc, sub-05_move.nc, sub-06_stim.nc, sub-06_move.nc]
-expected: [lme_results.csv]
+expected: []
 notes: >
   The paper uses a linear mixed-effects model (random intercept and slope per
   subject, -1 baseline / +1 movement, one-sided test of the fixed slope,

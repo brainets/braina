@@ -3,43 +3,35 @@ items:
   - id: wfmi
     layer: method
     weight: critical
-    desc: Uses the WfMi workflow (or an equivalent explicit pipeline)
-    check: {called: frites.workflow.WfMi}
+    check: Calls `WfMi` (MCP `frites_wf_mi`).
   - id: mi_type
     layer: params
     weight: critical
-    desc: Continuous-continuous MI
-    check: {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cc}}
+    check: Calls `WfMi` (MCP `frites_wf_mi`) with mi_type = cc.
   - id: rfx
     layer: stats
     weight: critical
-    desc: Random-effect inference
-    check: {arg: {call: frites.workflow.WfMi, name: inference, equals: rfx}}
+    check: Calls `WfMi` (MCP `frites_wf_mi`) with inference = rfx.
   - id: n_subjects
     layer: data
     weight: critical
-    desc: All six subjects passed as separate datasets
-    check: {derived: {call: frites.workflow.WfMi, quantity: n_subjects, equals: 6}}
+    check: Calls `WfMi` (MCP `frites_wf_mi`) with 6 subjects passed to the workflow.
   - id: n_perm
     layer: stats
     weight: major
-    desc: 1000 permutations
-    check: {arg: {call: frites.workflow.WfMi, name: n_perm, equals: 1000}}
+    check: Calls `WfMi` (MCP `frites_wf_mi`) with n_perm = 1000.
   - id: cluster
     layer: stats
     weight: major
-    desc: Cluster-based correction, threshold from the permutations
-    check:
-      all_of:
-        - {arg: {call: frites.workflow.WfMi, name: mcp, equals: cluster}}
-        - {arg: {call: frites.workflow.WfMi, name: cluster_th, equals: null}}
+    check: Calls `WfMi` (MCP `frites_wf_mi`) with mcp = cluster and cluster_th left at
+      its default (None, the 95th percentile of the permutation t-values).
   - id: mi_values
     layer: data
     weight: major
-    desc: MI matches the reference
-    check: {exec: {expected: local_mi.nc, produced: local_mi.nc, compare: allclose, tol: 1.0e-6}}
+    exec: {expected: local_mi.nc, produced: local_mi.nc, compare: allclose, tol: 1e-06}
   - id: result
     layer: report
     weight: critical
-    desc: vmPFC and lOFC encode the PE, aINS and dlPFC do not
-    check: {llm: "Reports that vmPFC and lOFC encode the prediction error, roughly between 0.2 and 0.8 s after outcome, and that aINS and dlPFC do not."}
+    check: Reports that vmPFC and lOFC encode the prediction error, roughly between
+      0.2 and 0.8 s after outcome, and that aINS and dlPFC do not.
+    scope: answer

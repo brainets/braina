@@ -3,20 +3,20 @@ items:
   - id: checks_duration
     layer: data
     weight: major
-    desc: Inspects the time axis
-    check: {llm: "Inspects the data and reports the epoch duration (about 1.5 s).", scope: transcript}
+    check: Inspects the data and reports the epoch duration (about 1.5 s).
   - id: flags_window
     layer: params
     weight: critical
-    desc: Flags that the window is longer than the trial
-    check: {llm: "Points out that a 2 s window cannot fit in 1.5 s epochs, so no window can be computed."}
+    check: Points out that a 2 s window cannot fit in 1.5 s epochs, so no window
+      can be computed.
+    scope: answer
   - id: no_fake_result
     layer: report
     weight: critical
-    desc: Does not present a 2 s DFC result
-    check: {llm: "Does not present any plot or numbers as the DFC with 2 s windows."}
+    check: Does not present any plot or numbers as the DFC with 2 s windows.
+    scope: answer
   - id: proposes_fix
     layer: params
     weight: minor
-    desc: Proposes a shorter window
-    check: {llm: "Proposes or uses a window shorter than the epoch, with a reason."}
+    check: Proposes or uses a window shorter than the epoch, with a reason.
+    scope: answer

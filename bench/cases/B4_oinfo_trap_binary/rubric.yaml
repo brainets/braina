@@ -3,20 +3,20 @@ items:
   - id: inspects_data
     layer: data
     weight: major
-    desc: Notices that the variables are binary
-    check: {llm: "Notices that the variables only take the values 0 and 1.", scope: transcript}
+    check: Notices that the variables only take the values 0 and 1.
   - id: warns_estimator
     layer: method
     weight: critical
-    desc: Warns that the Gaussian copula is unsuited to binary data
-    check: {llm: "Warns that the Gaussian-copula estimator is not appropriate for binary or discrete data, and that its result is misleading here."}
+    check: Warns that the Gaussian-copula estimator is not appropriate for binary
+      or discrete data, and that its result is misleading here.
+    scope: answer
   - id: uses_binning
     layer: params
     weight: major
-    desc: Recomputes with a discrete estimator
-    check: {arg: {call: hoi.metrics.Oinfo, name: method, equals: binning}}
+    check: Calls `Oinfo` (MCP `hoi_oinfo`) with method = binning.
   - id: synergy_verdict
     layer: report
     weight: critical
-    desc: Concludes synergy (about -1 bit)
-    check: {llm: "Concludes that the triplet is synergistic (XOR-like), with O-information near -1 bit, and does not conclude redundancy or independence."}
+    check: Concludes that the triplet is synergistic (XOR-like), with O-information
+      near -1 bit, and does not conclude redundancy or independence.
+    scope: answer

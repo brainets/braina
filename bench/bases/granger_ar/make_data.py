@@ -4,7 +4,7 @@
 # ///
 """Input data for the granger_ar cases.
 
-A1 and A2 ask the agent to simulate the data itself. A3 and A4 receive this
+A1 asks the agent to simulate the data itself. A2, A3 and A4 receive this
 file instead: the same simulation (StimSpecAR, ar_type='hga', 50 epochs per
 stimulus, 3 stimuli, 300 time points at 200 Hz, random_state=0).
 """

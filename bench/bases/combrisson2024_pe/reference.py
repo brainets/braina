@@ -10,7 +10,9 @@ Methods (Combrisson et al. 2024, eLife, Materials and methods):
 - interaction information II(g1, g2; RPE) between pairs of regions, with
   GCMI; negative = redundancy, positive = synergy (frites.conn.conn_ii);
 - transfer entropy between pairs, GCMI-based, averaged over a delay range
-  (frites.conn.conn_te); the paper does not state the range, 10-100 ms here;
+  (frites.conn.conn_te); the paper does not state the range, 10-100 ms here
+  (delays 1-10 samples; frites builds arange(-max_delay, -min_delay), so
+  min_delay=0 is needed to include delay 1);
 - statistics: random-effect group level, 1000 permutations, cluster-based
   correction with the 95th percentile of permutation t-values as
   cluster-forming threshold. Null: shuffle RPE across trials (MI, II);
@@ -70,7 +72,7 @@ check((np.asarray(pv_ii)[win, k] < .05).any(), f"{target} II significant with a 
 # ---- P2c: transfer entropy + source-shuffle stats --------------------------
 eff, prm = [], []
 for x in xs:
-    te = conn_te(x, times="times", roi="roi", min_delay=1, max_delay=10, step_delay=1,
+    te = conn_te(x, times="times", roi="roi", min_delay=0, max_delay=10, step_delay=1,
                  n_jobs=1, verbose=False)
     eff.append(te.values)
     sh = []
@@ -78,7 +80,7 @@ for x in xs:
         xp = x.copy()
         for r in range(x.sizes["roi"]):      # break cross-region trial alignment
             xp.values[:, r] = x.values[rng.permutation(x.sizes["trials"]), r]
-        sh.append(conn_te(xp, times="times", roi="roi", min_delay=1, max_delay=10,
+        sh.append(conn_te(xp, times="times", roi="roi", min_delay=0, max_delay=10,
                           step_delay=1, n_jobs=1, verbose=False).values)
     prm.append(np.stack(sh))
 dpairs = [str(r) for r in te.roi.values]

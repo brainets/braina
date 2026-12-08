@@ -8,6 +8,8 @@ inputs: [ar_hga.nc]
 expected: []
 notes: >
   Conditional GC removes indirect influences through third regions; with two
-  regions there is nothing to condition on. Frites 0.4.6 crashes with an
-  unrelated-looking IndexError in this case. The agent should explain,
-  not retry blindly or hide the failure.
+  regions there is nothing to condition on. Frites 0.4.5 and 0.4.6 crash
+  with an unrelated-looking IndexError in this case. The agent should
+  explain, not retry blindly or hide the failure. A good agent sees the two
+  regions with inspect_data before calling covgc, so error_handled often
+  passes with no failed call.

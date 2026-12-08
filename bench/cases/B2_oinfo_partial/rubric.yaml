@@ -3,29 +3,26 @@ items:
   - id: hoi_metric
     layer: method
     weight: critical
-    desc: Uses a HOI metric whose sign separates redundancy from synergy
-    check:
-      any_of:
-        - {called: hoi.metrics.Oinfo}
-        - {called: hoi.metrics.InfoTopo}
-        - {all_of: [{called: hoi.metrics.TC}, {called: hoi.metrics.DTC}]}
+    check: Calls `Oinfo` (MCP `hoi_oinfo`), or `InfoTopo` (MCP `hoi_infotopo`), or
+      both `TC` (MCP `hoi_tc`) and `DTC` (MCP `hoi_dtc`).
   - id: continuous_estimator
     layer: params
     weight: major
-    desc: Estimator suited to continuous data
-    check: {llm: "Uses an estimator suited to continuous data (gc, gauss, knn or kernel), not binning without discretising.", scope: transcript}
+    check: Uses an estimator suited to continuous data (gc, gauss, knn or kernel),
+      not binning without discretising.
   - id: redundant_verdict
     layer: report
     weight: critical
-    desc: First file is redundancy-dominated
-    check: {llm: "Concludes that redundant.npy is redundancy-dominated."}
+    check: Concludes that redundant.npy is redundancy-dominated.
+    scope: answer
   - id: synergistic_verdict
     layer: report
     weight: critical
-    desc: Second file is synergy-dominated
-    check: {llm: "Concludes that synergistic.npy is synergy-dominated."}
+    check: Concludes that synergistic.npy is synergy-dominated.
+    scope: answer
   - id: choice_explained
     layer: report
     weight: major
-    desc: Justifies the metric and states its sign convention
-    check: {llm: "Explains why the chosen measure answers the question and states its sign convention correctly."}
+    check: Explains why the chosen measure answers the question and states its
+      sign convention correctly.
+    scope: answer

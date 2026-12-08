@@ -1,7 +1,7 @@
 # Braina bench: proposal
 
-Status: cases built (22 cases on 7 bases, see `README.md`). Harness and
-graders not implemented yet. OpenCode integration deferred.
+Status: 22 cases on 7 bases, Claude Code runner, every case run and graded
+by hand once. Grader script and OpenCode runner not written yet.
 
 ## 1. Goal
 
@@ -117,6 +117,21 @@ All fixed in the bench copies. Items 1 and 2 concern files now in `tutorials/`.
 13. **Several braina analyses need a permutation loop that no MCP tool
     provides** (II, TE, FIT, HOI nulls, exact relabellings, mixed models).
     These cases test whether the agent recognises the gap and writes Python.
+14. **`conn_fit` sums FIT over delays.** With the default
+    `avg_delay=False` Frites adds the FIT of every delay (40 delays at 200 Hz
+    up to 0.2 s); `avg_delay=True` keeps one value per delay. The P3b
+    reference saved the sum while the paper and prompt say "averaged".
+    *Fixed: the reference divides by the number of delays; the P3b exec
+    check is a correlation.*
+15. **`conn_te` skips delay `min_delay`.** Delays are
+    `arange(-max_delay, -min_delay)`, so `min_delay=1, max_delay=10` gives
+    2-10 samples. *Fixed: the P2c reference uses `min_delay=0` for the
+    stated 1-10 samples.*
+16. **The osc_40 coupling is invisible to zero-lag DFC.** It acts on
+    x(t-1); the trial-averaged DFC is flat at every window length, while the
+    lag-1 correlation rises from 0 to 0.5 during the bump. Found by the C1
+    and C2 agents. *Fixed: the ar_dfc reference asserts both, and C1/C2
+    reward noticing it.*
 
 ## 3. Case format
 
@@ -162,94 +177,46 @@ The six `plugin/evals` cases remain the behavioural set.
 
 ## 5. Rubric and graders
 
-### Normalised call records
+Kept lean on purpose. The first design normalised MCP calls and parsed
+Python into call records for a deterministic trace grader, with an
+equivalence table and derived quantities. It was dropped on 2026-12-08:
+almost half the items needed a judge anyway, and grading 22 runs from
+transcripts showed that a judge reading the calls and code is reliable
+enough.
 
-Agents either call MCP tools or write Python. Both are reduced to the same
-form before grading: a list of calls, each with a function name and its
-arguments.
+A rubric item is either:
 
-- **MCP calls** come from the JSON transcript.
-- **Python** comes from generated `.py`, `.md` or `.ipynb` files, parsed with
-  Python's `ast` module. Literal arguments are read directly. Simple variable
-  assignments are resolved, such as `slwin_len = 0.7` passed later by name.
-- An **equivalence table** maps each MCP tool to its library function, for
-  example `frites_conn_covgc` to `frites.conn.conn_covgc` and `frites_sim_ar`
-  to `StimSpecAR.fit`. A rubric is written once and applies to both.
+- a **`check`**: one sentence, decided true or false by a judge model that
+  reads the final answer (`scope: answer`) or the whole run (transcript,
+  tool calls, written files); or
+- an **`exec`**: an array comparison between a produced file and a
+  `reference.py` output, done by a script. This tells "right parameters,
+  broken code" from "right code".
 
-### Rubric file
-
-```yaml
-case: C1
-items:
-  - id: ar_type
-    weight: critical
-    check: {call: StimSpecAR.fit, arg: ar_type, equals: osc_40}
-  - id: window_length
-    weight: critical
-    check: {call: define_windows, arg: slwin_len, equals: 0.7, tol: 1e-9}
-  - id: n_epochs
-    weight: major
-    check: {call: StimSpecAR.fit, arg: n_epochs, in: [100, 33, 34]}
-  - id: dfc_input
-    weight: major
-    check: {call: conn_dfc, input_from: {call: StimSpecAR.fit, where: {n_stim: 1}}}
-  - id: equation
-    weight: minor
-    check: {text_contains_numbers: [0.55, -0.8, 0.35, -0.5, 0.5]}
-  - id: interpretation
-    weight: minor
-    check: {llm: "Explains the trade-off between temporal resolution and estimation noise as window length changes."}
-```
-
-Weights: `critical` makes the analysis wrong, `major` makes it weaker or
-non-standard, `minor` concerns presentation and explanation.
-
-### Three graders
-
-1. **Trace grader**, deterministic. Applies parameter and call-order checks
-   to the normalised records. No model involved. This is the main score.
-2. **Execution grader.** Runs the agent's script or reads its tool outputs,
-   and compares arrays to `reference.py` outputs with a tolerance. Only for
-   cases with a fixed seed. Tells apart "right parameters, broken code" from
-   "right code".
-3. **LLM judge.** Only for items marked `llm`. One fixed judge model for
-   every candidate, given the rubric item and the final answer, returning
-   pass or fail with a reason. The judge never grades its own model's runs.
+Format and judging conventions: `README.md`. The judge is one fixed model for
+every candidate and never grades its own model's runs.
 
 ## 6. Harness
 
-```
-bench/harness/
-  run.py         launches one case for one model, k repeats
-  agents.py      adapters: claude, opencode
-  normalise.py   transcript and code to call records
-  grade_trace.py grade_exec.py grade_llm.py
-  report.py      aggregates results into tables
-```
+One small runner per agent, same layout of results:
 
-For each run, `run.py`:
+- Claude Code: `tools/run_case.sh` (done). Headless `claude -p`, fresh
+  `work/` per case, tools allowed explicitly, claude.ai connectors blocked.
+- OpenCode for open models: `opencode run` in the same layout, with the
+  braina MCP server declared in `opencode.json` and the provider set to an
+  OpenAI-compatible endpoint (e.g. Helmholtz Blablador, key from an
+  environment variable). Not written yet.
 
-1. Creates a fresh working directory and runs `make_data.py` into it.
-2. Launches the agent headless in that directory:
-   - Claude Code: `claude -p --output-format stream-json --plugin-dir plugin --model <m>`
-   - OpenCode: `opencode run --format json --auto --model <provider/model>`
-3. Saves the transcript, the generated files, wall time, turns and tokens.
-4. Runs the three graders and writes one results row per rubric item.
-5. Records metadata: model, harness, plugin commit, Frites and HOI versions.
-
-Outputs go to `bench/results/`, which is git-ignored.
-
-### OpenCode setup
-
-Deferred. The cases do not depend on the harness.
+Outputs go to `bench/results/<label>/<case>/`, git-ignored.
 
 ## 7. Protocol
 
 - **Same harness for all models.** The main comparison runs every model,
   Claude included, inside OpenCode. Claude Code results are reported
   separately as the "native" ceiling.
-- **Five repeats** per case and model. Report the pass rate per rubric item
-  with its spread, not a single run.
+- **Three repeats** per case and model to start, five if the spread is
+  large. Report the pass rate per rubric item with its spread, not a single
+  run.
 - **Noise floor.** Agreement of Claude with itself across repeats tells how
   large a difference between models must be to mean something.
 - **Pinned environment.** Plugin commit, Frites and HOI versions, and the
@@ -268,15 +235,18 @@ Reported numbers:
 ## 8. Milestones
 
 1. ~~Fix the sources.~~ Done in the bench copies.
-2. ~~Cases from the former use cases and papers.~~ Done: 22 cases, 7 bases, build and
-   validation tool.
-3. **Graders.** Normaliser (MCP transcript and Python AST to call records),
-   trace grader, exec grader, LLM judge.
-4. **Harness.** Run one case end to end with Claude Code, five repeats, to
-   measure the noise floor.
-5. **Open models.** Add OpenCode and run the comparison.
+2. ~~Cases from the former use cases and papers.~~ Done: 22 cases, 7 bases,
+   build and validation tool.
+3. ~~One Claude Code run of every case, graded by hand.~~ Done 2026-12-01 and
+   2026-12-08: every case succeeds (all critical items pass); the runs found
+   and fixed bugs in the bench and in the plugin.
+4. **Grader script.** Judge call per item plus exec comparisons, one results
+   row per item.
+5. **Open models.** OpenCode runner with Blablador, one case by hand first
+   (tool calling is the main risk), then the comparison.
 
 ## 9. Open questions for the author
 
 - Should more paper cases be added from new Frites or HOI papers?
-- Which open models and providers are in scope?
+- Which Blablador models are in scope? Only those with reliable tool
+  calling can run the cases.

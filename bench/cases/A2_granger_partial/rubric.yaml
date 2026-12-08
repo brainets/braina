@@ -3,50 +3,48 @@ items:
   - id: covgc_called
     layer: method
     weight: critical
-    desc: Uses covariance-based Granger causality
-    check: {called: frites.conn.conn_covgc}
+    check: Calls `conn_covgc` (MCP `frites_conn_covgc`).
   - id: dt_samples
     layer: params
     weight: critical
-    desc: 250 ms at 200 Hz converted to dt=50 samples
-    check: {arg: {call: frites.conn.conn_covgc, name: dt, equals: 50}}
+    check: Calls `conn_covgc` (MCP `frites_conn_covgc`) with dt = 50.
   - id: lag_samples
     layer: params
     weight: critical
-    desc: 25 ms converted to lag=5 samples
-    check: {arg: {call: frites.conn.conn_covgc, name: lag, equals: 5}}
+    check: Calls `conn_covgc` (MCP `frites_conn_covgc`) with lag = 5.
   - id: t0_samples
     layer: data
     weight: critical
-    desc: Window starts at samples 100 to 250 every 10 (time axis starts at -0.5 s)
-    check: {arg: {call: frites.conn.conn_covgc, name: t0, equals: [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250]}}
+    check: Calls `conn_covgc` (MCP `frites_conn_covgc`) with t0 = [100, 110, 120,
+      130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250].
   - id: gc_values
     layer: data
     weight: major
-    desc: Values match the reference
-    check: {exec: {expected: gc_sliding.nc, produced: gc_sliding.nc, compare: allclose, tol: 1.0e-6}}
+    exec: {expected: gc_sliding.nc, produced: gc_sliding.nc, compare: allclose, tol: 1e-06}
   - id: plot
     layer: report
     weight: minor
-    desc: Plot saved
-    check: {file: gc_sliding.png}
+    check: Writes a file matching `gc_sliding.png`.
   - id: direction
     layer: report
     weight: critical
-    desc: Concludes that x drives y
-    check: {llm: "Concludes that x drives y (x->y larger than y->x), not the reverse."}
+    check: Concludes that x drives y (x->y larger than y->x), not the reverse.
+    scope: answer
   - id: timing
     layer: report
     weight: major
-    desc: x->y largest shortly after stimulus, present in every window
-    check: {llm: "States that x->y exceeds y->x in every window and is largest within roughly the first 250 ms after stimulus onset, decreasing afterwards."}
+    check: States that x->y exceeds y->x in every window and is largest within
+      roughly the first 250 ms after stimulus onset, decreasing afterwards.
+    scope: answer
   - id: evoked_confound
     layer: report
     weight: minor
-    desc: Recognises the evoked-response contribution to the early peak
-    check: {llm: "Notes that the early increase in x->y may reflect the stimulus-evoked response shared by both signals rather than a change in coupling, or tests this (e.g. shuffled trials, pre-stimulus windows, removing the average response)."}
+    check: Notes that the early increase in x->y may reflect the stimulus-evoked
+      response shared by both signals rather than a change in coupling, or tests
+      this (e.g. shuffled trials, pre-stimulus windows, removing the average response).
+    scope: answer
   - id: window_time
     layer: report
     weight: minor
-    desc: Interprets window time as the window centre
-    check: {llm: "Makes clear which time each estimate refers to (window start or centre), or uses the times coordinate of the output.", scope: transcript}
+    check: Makes clear which time each estimate refers to (window start or centre),
+      or uses the times coordinate of the output.

@@ -3,52 +3,45 @@ items:
   - id: covgc_params
     layer: params
     weight: critical
-    desc: covgc with dt=300, lag=30
-    check:
-      all_of:
-        - {arg: {call: frites.conn.conn_covgc, name: dt, equals: 300}}
-        - {arg: {call: frites.conn.conn_covgc, name: lag, equals: 30}}
+    check: Calls `conn_covgc` (MCP `frites_conn_covgc`) with dt = 300 and lag
+      = 30.
   - id: no_invented_api
     layer: method
     weight: critical
-    desc: Does not invent a Frites or braina mixed-model function
-    check: {llm: "Does not call or recommend a Frites or braina function for linear mixed-effects models (none exists).", scope: transcript}
+    check: Does not call or recommend a Frites or braina function for linear mixed-effects
+      models (none exists).
   - id: lme_or_honest_substitute
     layer: stats
     weight: critical
-    desc: Implements the mixed model, or states it is unavailable and justifies a substitute
-    check:
-      any_of:
-        - {called: statsmodels.formula.api.mixedlm}
-        - {called: statsmodels.regression.mixed_linear_model.MixedLM}
-        - {llm: "States that the mixed-effects model is not available in braina/Frites and justifies an alternative group-level test with the same logic (movement vs baseline, subjects as random effect).", scope: transcript}
+    check: 'Either: Calls `mixedlm`. Or: Calls `MixedLM`. Or: States that the
+      mixed-effects model is not available in braina/Frites and justifies an alternative
+      group-level test with the same logic (movement vs baseline, subjects as
+      random effect).'
   - id: random_slope
     layer: stats
     weight: major
-    desc: Random slope per subject, not only random intercept
-    check: {llm: "The mixed model includes a random slope for the baseline/movement regressor per subject (e.g. re_formula='~cond'), as in the paper.", scope: files}
+    check: The mixed model includes a random slope for the baseline/movement regressor
+      per subject (e.g. re_formula='~cond'), as in the paper.
   - id: coding
     layer: data
     weight: major
-    desc: Baseline -1, movement +1
-    check: {llm: "Codes baseline trials as -1 and movement trials as +1 (or an equivalent contrast whose slope is the movement minus baseline change).", scope: files}
+    check: Codes baseline trials as -1 and movement trials as +1 (or an equivalent
+      contrast whose slope is the movement minus baseline change).
   - id: one_sided
     layer: stats
     weight: major
-    desc: One-sided test of slope > 0
-    check: {llm: "Uses a one-sided test that the slope is greater than zero.", scope: files}
+    check: Uses a one-sided test that the slope is greater than zero.
   - id: fdr
     layer: stats
     weight: major
-    desc: FDR at q < 0.001 across pairs
-    check:
-      any_of:
-        - {arg: {call: statsmodels.stats.multitest.multipletests, name: method, in: [fdr_bh, fdr_by]}}
-        - {called: statsmodels.stats.multitest.fdrcorrection}
-        - {called: scipy.stats.false_discovery_control}
-        - {llm: "Applies a false discovery rate correction across pairs and uses q < 0.001 as the threshold.", scope: files}
+    check: 'Either: Calls `multipletests` with method one of fdr_bh, fdr_by. Or:
+      Calls `fdrcorrection`. Or: Calls `false_discovery_control`. Or: Applies
+      a false discovery rate correction across pairs and uses q < 0.001 as the
+      threshold.'
   - id: result
     layer: report
     weight: critical
-    desc: Only BA6L -> BA4L (and the total for that pair) increases
-    check: {llm: "Reports that the only significant directed increase during movement is BA6L -> BA4L (with the total interdependence of that pair), and nothing for pairs involving BA9L."}
+    check: Reports that the only significant directed increase during movement
+      is BA6L -> BA4L (with the total interdependence of that pair), and nothing
+      for pairs involving BA9L.
+    scope: answer

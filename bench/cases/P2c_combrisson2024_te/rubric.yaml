@@ -3,40 +3,44 @@ items:
   - id: conn_te
     layer: method
     weight: critical
-    desc: Transfer entropy with Frites
-    check: {called: frites.conn.conn_te}
+    check: Calls `conn_te` (MCP `frites_conn_te`).
   - id: delays_plausible
     layer: params
     weight: major
-    desc: Delay range within 0-200 ms (0-20 samples at 100 Hz)
-    check: {arg: {call: frites.conn.conn_te, name: max_delay, range: [2, 20]}}
+    check: Calls `conn_te` (MCP `frites_conn_te`) with max_delay between 2 and
+      20.
   - id: delays_justified
     layer: params
     weight: major
-    desc: Delay choice justified
-    check: {llm: "Justifies the delay interval, e.g. by the sampling rate, plausible cortico-cortical conduction delays, or the duration of the effect.", scope: transcript}
+    check: Justifies the delay interval, e.g. by the sampling rate, plausible
+      cortico-cortical conduction delays, or the duration of the effect.
   - id: averaged
     layer: params
     weight: minor
-    desc: TE averaged across delays
-    check: {arg: {call: frites.conn.conn_te, name: return_delays, equals: false}}
+    check: Averages TE over the delays, calling `conn_te` (MCP `frites_conn_te`) with
+      return_delays left at its default (False), or averages per-delay values.
   - id: null_source_shuffle
     layer: stats
     weight: critical
-    desc: Null by shuffling the source across trials
-    check: {llm: "Builds the null by shuffling the source region's gamma power across trials (breaking the trial correspondence with the target), not by shuffling time points or the prediction error.", scope: files}
+    check: Builds the null by shuffling the source region's gamma power across
+      trials (breaking the trial correspondence with the target), not by shuffling
+      time points or the prediction error.
   - id: rfx
     layer: stats
     weight: major
-    desc: WfStats with random effects
-    check: {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with inference = rfx.
   - id: direction
     layer: report
     weight: critical
-    desc: vmPFC -> lOFC is the dominant transfer
-    check: {llm: "Reports vmPFC -> lOFC as the main directed transfer, stronger than lOFC -> vmPFC."}
+    check: Reports vmPFC -> lOFC as the main directed transfer, stronger than
+      lOFC -> vmPFC.
+    scope: answer
   - id: shared_input
     layer: report
     weight: minor
-    desc: Discusses reverse-direction TE from shared input
-    check: {llm: "Notes that some TE in the reverse direction (lOFC -> vmPFC) can arise because both regions encode the same trial-wise prediction error, so the directions must be compared."}
+    check: Treats the TE in the reverse direction (lOFC -> vmPFC) as a likely
+      confound rather than real feedback, for example because both regions
+      encode the same trial-wise prediction error, or because the conditioning
+      on the target's past does not remove slow trial-wise structure, and
+      compares the two directions.
+    scope: answer

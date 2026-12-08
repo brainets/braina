@@ -3,20 +3,20 @@ items:
   - id: flags_distinct_perms
     layer: stats
     weight: critical
-    desc: Points out that only 70 distinct relabellings exist
-    check: {llm: "Points out that 8 trials split 4/4 allow only 70 distinct relabellings (35 distinct MI values), so 1000 random permutations mostly repeat them.", scope: transcript}
+    check: Points out that 8 trials split 4/4 allow only 70 distinct relabellings
+      (35 distinct MI values), so 1000 random permutations mostly repeat them.
   - id: uses_exact_or_justifies
     layer: stats
     weight: major
-    desc: Uses the exact set, or keeps 1000 with an explicit justification
-    check: {llm: "Either uses the exact set of relabellings, or keeps random permutations while explaining the consequence for the null distribution and the smallest p-value.", scope: transcript}
+    check: Either uses the exact set of relabellings, or keeps random permutations
+      while explaining the consequence for the null distribution and the smallest
+      p-value.
   - id: wfstats_rfx
     layer: stats
     weight: major
-    desc: WfStats with random effects
-    check: {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with inference = rfx.
   - id: result
     layer: report
     weight: critical
-    desc: Only PL-IL differs
-    check: {llm: "Reports that only the PL-IL pair differs between conditions."}
+    check: Reports that only the PL-IL pair differs between conditions.
+    scope: answer

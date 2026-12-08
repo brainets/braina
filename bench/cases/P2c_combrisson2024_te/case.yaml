@@ -5,11 +5,12 @@ level: partial
 source: papers/Combrisson_elife_2024_interaction_information_learning.pdf (Transfer entropy analysis; Statistical analysis)
 max_turns: 50
 inputs: [sub-01_gamma.nc, sub-01_rpe.npy, sub-02_gamma.nc, sub-02_rpe.npy, sub-03_gamma.nc, sub-03_rpe.npy, sub-04_gamma.nc, sub-04_rpe.npy, sub-05_gamma.nc, sub-05_rpe.npy, sub-06_gamma.nc, sub-06_rpe.npy]
-expected: [te_mean.nc]
+expected: []
 notes: >
   The paper averages TE over a delay interval [d1, d2] without giving it;
   the agent must choose and justify one. Reference: 10-100 ms (1-10
   samples at 100 Hz). The planted transfer is vmPFC -> lOFC at 30 ms.
   Because both regions share the trial-wise PE, the reverse direction is
   also significant but weaker: a good report compares both directions and
-  mentions the shared input.
+  treats the reverse TE as a confound (shared PE, or slow trial-wise
+  structure that the target-past conditioning does not remove).

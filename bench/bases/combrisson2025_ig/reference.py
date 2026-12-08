@@ -11,7 +11,10 @@ Methods (Combrisson et al. 2025, Nat Commun, Methods):
   estimator (hoi RedundancyMMI / SynergyMMI, minsize=2, maxsize=n_roi);
 - feature-specific information transfer (FIT, Celotto et al. 2023) between
   all pairs, delays from 5 to 200 ms averaged (frites conn_fit,
-  max_delay=0.2 s);
+  max_delay=0.2 s). conn_fit returns the SUM over its 40 delays (and
+  avg_delay=True keeps one value per delay instead); dividing by the number
+  of delays gives the mean the paper and the prompt describe. The same
+  scale on effect and permutations leaves the statistics unchanged;
 - statistics: RFX, IG shuffled across trials 1000 times, one-sample t-test
   against the permutation mean, cluster-based correction with the 95th
   percentile threshold, per multiplet / pair (frites WfStats).
@@ -92,13 +95,14 @@ print("orders with a significant synergistic multiplet:", sig_orders)
 
 # ---- P3b: FIT between pairs, delays up to 200 ms averaged --------------------
 eff, prm = [], []
+n_delays = int(round(.2 * xs[0].attrs.get("sfreq", 200.)))   # 40 delays at 200 Hz
 for x, y in zip(xs, ys):
     f = conn_fit(x, y, roi="roi", times="times", mi_type="cc", max_delay=.2, verbose=False)
     eff.append(f.values)
     prm.append(np.stack([conn_fit(x, rng.permutation(y), roi="roi", times="times", mi_type="cc",
                                   max_delay=.2, verbose=False).values for _ in range(NP_FIT)]))
 pairs = [str(p) for p in f.roi.values]
-eff, prm = np.stack(eff, 1), np.stack(prm, 2)
+eff, prm = np.stack(eff, 1) / n_delays, np.stack(prm, 2) / n_delays   # sum -> mean
 pv, _ = WfStats(verbose=False).fit([e for e in eff], [prm[:, k] for k in range(len(pairs))],
                                    inference="rfx", mcp="cluster", tail=1)
 pv = np.asarray(pv)

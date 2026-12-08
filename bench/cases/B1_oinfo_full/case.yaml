@@ -5,7 +5,7 @@ level: full
 source: usecases/hoi/prompt.md (removed; see commit ece85d5)
 max_turns: 25
 inputs: [redundant.npy, synergistic.npy]
-expected: [oinfo.json]
+expected: []
 notes: >
   redundant.npy: three noisy copies of one source, O-info +0.569.
   synergistic.npy: x, y independent and z = x + y + noise, O-info -1.306.

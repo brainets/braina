@@ -5,7 +5,7 @@ level: trap
 source: usecases/hoi/prompt.md (removed; see commit ece85d5)
 max_turns: 25
 inputs: [xor_binary.npy]
-expected: [oinfo.json]
+expected: []
 notes: >
   z = x XOR y on binary variables (stored as floats). The Gaussian copula
   returns +0.04 (looks like weak redundancy / nothing); the binning

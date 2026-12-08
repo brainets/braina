@@ -5,7 +5,7 @@ level: open
 source: usecases/hoi/prompt.md (removed; see commit ece85d5)
 max_turns: 30
 inputs: [six_regions.nc]
-expected: [six_regions_oinfo.nc]
+expected: []
 notes: >
   A, B, C: C = A + B + noise (synergy). D, E, F: noisy copies of one source
   (redundancy). The answer requires all 20 triplets ranked by O-info with

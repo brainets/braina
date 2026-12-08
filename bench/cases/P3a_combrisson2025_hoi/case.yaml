@@ -5,7 +5,7 @@ level: full
 source: papers/Combrisson_natcomms_2025_higher_order_interactions_synergy_meg.pdf (Higher-order cortico-cortical interactions encoding learning; Statistical analysis)
 max_turns: 60
 inputs: [sub-01_hga.nc, sub-01_ig.npy, sub-02_hga.nc, sub-02_ig.npy, sub-03_hga.nc, sub-03_ig.npy, sub-04_hga.nc, sub-04_ig.npy, sub-05_hga.nc, sub-05_ig.npy, sub-06_hga.nc, sub-06_ig.npy]
-expected: [RedundancyMMI_mean.nc, SynergyMMI_mean.nc]
+expected: []
 notes: >
   hoi RedundancyMMI / SynergyMMI with y = IG, minsize=2, maxsize=5 (all 26
   multiplets), on (trials, clusters, times): HOI treats the last axis as

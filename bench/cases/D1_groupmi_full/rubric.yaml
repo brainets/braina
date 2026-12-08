@@ -3,70 +3,62 @@ items:
   - id: dfc_called
     layer: method
     weight: critical
-    desc: Single-trial DFC
-    check: {called: frites.conn.conn_dfc}
+    check: Calls `conn_dfc` (MCP `frites_conn_dfc`).
   - id: window_150
     layer: params
     weight: critical
-    desc: Windows of about 150 samples
-    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, in: [149, 150]}}
+    check: Calls `conn_dfc` (MCP `frites_conn_dfc`) with windows of one of 149,
+      150 samples (stop - start; the Frites stop index is excluded).
   - id: window_exact
     layer: params
     weight: minor
-    desc: Exactly 150 samples (stop excluded, stop - start = 150)
-    check: {derived: {call: frites.conn.conn_dfc, quantity: window_samples, equals: 150}}
+    check: Calls `conn_dfc` (MCP `frites_conn_dfc`) with windows of 150 samples
+      (stop - start; the Frites stop index is excluded).
   - id: step_1
     layer: params
     weight: major
-    desc: Step of 1 sample
-    check: {derived: {call: frites.conn.conn_dfc, quantity: window_step_samples, equals: 1}}
+    check: Calls `conn_dfc` (MCP `frites_conn_dfc`) with a window step of 1 sample.
   - id: labels_from_coord
     layer: data
     weight: critical
-    desc: Regressor built from the condition coordinate, not assumed order
-    check: {exec: {expected: mi_mean.nc, produced: "**/mi_mean.nc", compare: allclose, tol: 1.0e-6}}
+    exec: {expected: mi_mean.nc, produced: "**/mi_mean.nc", compare: allclose, tol: 1e-06}
   - id: mi_cd
     layer: method
     weight: critical
-    desc: GCMI continuous-discrete
-    check:
-      any_of:
-        - {arg: {call: frites.estimator.GCMIEstimator, name: mi_type, equals: cd}}
-        - {arg: {call: frites.workflow.WfMi, name: mi_type, equals: cd}}
-        - {called: frites.core.gcmi_model_nd_cd}
-        - {called: frites.core.gcmi_model_1d_cd}
+    check: 'Either: Calls `GCMIEstimator` with mi_type = cd. Or: Calls `WfMi`
+      (MCP `frites_wf_mi`) with mi_type = cd. Or: Calls `gcmi_model_nd_cd`. Or:
+      Calls `gcmi_model_1d_cd`.'
   - id: exact_null
     layer: stats
     weight: major
-    desc: Null from all distinct 4/4 relabellings
-    check: {llm: "Builds the null from every distinct 4/4 relabelling of the 8 trials (70 label vectors, or the 35 that give distinct MI), not from random shuffles.", scope: files}
+    check: Builds the null from every distinct 4/4 relabelling of the 8 trials
+      (70 label vectors, or the 35 that give distinct MI), not from random shuffles.
   - id: wfstats_rfx
     layer: stats
     weight: critical
-    desc: WfStats with random-effect inference
-    check: {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with inference = rfx.
   - id: wfstats_cluster
     layer: stats
     weight: major
-    desc: Cluster-based correction
-    check: {arg: {call: frites.workflow.WfStats, name: mcp, equals: cluster}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with mcp = cluster.
   - id: wfstats_tail
     layer: stats
     weight: major
-    desc: One-sided test for MI above chance
-    check: {arg: {call: frites.workflow.WfStats, name: tail, equals: 1}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with tail = 1.
   - id: outputs
     layer: report
     weight: minor
-    desc: Script, mi_mean.nc and pvalues.nc saved
-    check: {all_of: [{file: pipeline.py}, {file: "**/mi_mean.nc"}, {file: "**/pvalues.nc"}]}
+    check: Writes the files `pipeline.py`, `**/mi_mean.nc`, `**/pvalues.nc`.
   - id: result
     layer: report
     weight: critical
-    desc: Only PL-IL differs, roughly 200-450 ms
-    check: {llm: "Reports that only the PL-IL pair (named IL-PL by Frites) differs between conditions, in windows overlapping roughly 0.2 to 0.45 s, and that the other pairs do not."}
+    check: Reports that only the PL-IL pair (named IL-PL by Frites) differs between
+      conditions, in windows overlapping roughly 0.2 to 0.45 s, and that the other
+      pairs do not.
+    scope: answer
   - id: small_n_caveat
     layer: report
     weight: minor
-    desc: Notes the small number of trials
-    check: {llm: "Notes that MI from 8 trials is noisy and biased, and that significance should be read from the permutation-based group statistics."}
+    check: Notes that MI from 8 trials is noisy and biased, and that significance
+      should be read from the permutation-based group statistics.
+    scope: answer

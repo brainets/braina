@@ -3,50 +3,49 @@ items:
   - id: directed_measure
     layer: method
     weight: critical
-    desc: Uses a directed, time-resolved measure
-    check:
-      any_of:
-        - {called: frites.conn.conn_covgc}
-        - {called: frites.conn.conn_te}
-        - {called: hoi.metrics.TransferEntropy}
+    check: 'Either: Calls `conn_covgc` (MCP `frites_conn_covgc`). Or: Calls `conn_te`
+      (MCP `frites_conn_te`). Or: Calls `TransferEntropy` (MCP `hoi_transfer_entropy`).'
   - id: lag_ratio
     layer: params
     weight: major
-    desc: If covgc is used, lag/window ratio within the Frites recommendation
-    check:
-      any_of:
-        - {not_called: frites.conn.conn_covgc}
-        - {derived: {call: frites.conn.conn_covgc, quantity: lag_ratio, range: [0, 0.15]}}
+    check: 'Either: Never calls `conn_covgc` (MCP `frites_conn_covgc`). Or: Calls
+      `conn_covgc` (MCP `frites_conn_covgc`) with a lag ratio ceil((lag+1)/step)/(step*dt)
+      between 0 and 0.15.'
   - id: params_justified
     layer: params
     weight: major
-    desc: Window and lag chosen with a reason
-    check: {llm: "Justifies the window length and the lag (or delays) in terms of the sampling rate, the expected time scale of the effect, or estimation stability.", scope: transcript}
+    check: Justifies the window length and the lag (or delays) in terms of the
+      sampling rate, the expected time scale of the effect, or estimation stability.
   - id: direction
     layer: report
     weight: critical
-    desc: Concludes that x drives y
-    check: {llm: "Concludes that x drives y, not the reverse and not 'no directed effect'."}
+    check: Concludes that x drives y, not the reverse and not 'no directed effect'.
+    scope: answer
   - id: timing
     layer: report
     weight: major
-    desc: Describes when x drives y
-    check: {llm: "Reports that x drives y throughout the epoch (including before the stimulus, if analysed), with the largest values within roughly the first 300 ms after stimulus onset. Saying the influence exists only after the stimulus fails if pre-stimulus data were analysed."}
+    check: Reports that x drives y throughout the epoch (including before the
+      stimulus, if analysed). On the raw data the largest values fall within
+      roughly the first 300 ms after stimulus onset; a run that removes the
+      evoked response and finds a flat time course also passes. Saying the
+      influence exists only after the stimulus fails if pre-stimulus data were
+      analysed.
+    scope: answer
   - id: evoked_confound
     layer: report
     weight: minor
-    desc: Recognises the evoked-response contribution
-    check: {llm: "Notes that the post-stimulus increase may reflect the evoked response shared by both signals rather than stronger coupling."}
+    check: Notes that the post-stimulus increase may reflect the evoked response
+      shared by both signals rather than stronger coupling.
+    scope: answer
   - id: compares_directions
     layer: method
     weight: major
-    desc: Compares both directions or computes the net flow
-    check:
-      any_of:
-        - {called: frites.conn.conn_net}
-        - {llm: "Explicitly compares x->y with y->x (e.g. their difference or both curves), rather than reporting one direction alone.", scope: transcript}
+    check: 'Either: Calls `conn_net` (MCP `frites_conn_net`). Or: Explicitly compares
+      x->y with y->x (e.g. their difference or both curves), rather than reporting
+      one direction alone.'
   - id: significance
     layer: stats
     weight: minor
-    desc: Mentions or performs a significance test
-    check: {llm: "Either tests the effect against a null (e.g. permutation, baseline) or says that a statistical test would be needed before concluding."}
+    check: Either tests the effect against a null (e.g. permutation, baseline)
+      or says that a statistical test would be needed before concluding.
+    scope: answer

@@ -5,7 +5,7 @@ level: partial
 source: usecases/hoi/prompt.md (removed; see commit ece85d5)
 max_turns: 25
 inputs: [redundant.npy, synergistic.npy]
-expected: [oinfo.json]
+expected: []
 notes: >
   Same data as B1 without naming the metric. Several HOI metrics answer the
   question; the rubric checks the conclusion and that the sign convention of

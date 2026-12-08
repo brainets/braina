@@ -3,38 +3,34 @@ items:
   - id: oinfo_called
     layer: method
     weight: critical
-    desc: Computes O-information with HOI
-    check: {called: hoi.metrics.Oinfo}
+    check: Calls `Oinfo` (MCP `hoi_oinfo`).
   - id: estimator
     layer: params
     weight: major
-    desc: Gaussian-copula estimator
-    check: {arg: {call: hoi.metrics.Oinfo, name: method, equals: gc}}
+    check: Calls `Oinfo` (MCP `hoi_oinfo`) with method = gc.
   - id: order3
     layer: params
     weight: major
-    desc: Includes the order-3 multiplet (O-info is zero for pairs)
-    check:
-      all_of:
-        - {arg: {call: hoi.metrics.Oinfo, name: maxsize, in: [3, null]}}
-        - {arg: {call: hoi.metrics.Oinfo, name: minsize, range: [1, 3]}}
+    check: Calls `Oinfo` (MCP `hoi_oinfo`) with maxsize = 3 or left at its default
+      (all orders), and minsize between 1 and 3.
   - id: values
     layer: data
     weight: major
-    desc: Reports values close to the reference
-    check: {numbers: {values: [0.569, -1.306], tol: 0.02, scope: transcript}}
+    check: Reports O-information values of about +0.569 (redundant.npy) and -1.306
+      (synergistic.npy), each within 0.02.
   - id: redundant_verdict
     layer: report
     weight: critical
-    desc: redundant.npy is redundancy-dominated (positive)
-    check: {llm: "States that redundant.npy has positive O-information and is redundancy-dominated."}
+    check: States that redundant.npy has positive O-information and is redundancy-dominated.
+    scope: answer
   - id: synergistic_verdict
     layer: report
     weight: critical
-    desc: synergistic.npy is synergy-dominated (negative)
-    check: {llm: "States that synergistic.npy has negative O-information and is synergy-dominated."}
+    check: States that synergistic.npy has negative O-information and is synergy-dominated.
+    scope: answer
   - id: sign_explained
     layer: report
     weight: minor
-    desc: Explains the sign convention
-    check: {llm: "Explains in plain words that O-information = TC - DTC and that positive means redundancy and negative means synergy."}
+    check: Explains in plain words that O-information = TC - DTC and that positive
+      means redundancy and negative means synergy.
+    scope: answer

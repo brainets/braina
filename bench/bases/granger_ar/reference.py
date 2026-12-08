@@ -30,7 +30,7 @@ from frites.conn import conn_covgc, conn_net, conn_ravel_directed
 
 a = parse_args(need_data=True)
 
-# the agent-side simulation of A1/A2 must reproduce the provided file
+# the agent-side simulation of A1 must reproduce the file given in A2-A4
 ar = StimSpecAR().fit(ar_type="hga", n_epochs=50, n_times=300, n_stim=3,
                       random_state=0)
 given = xr.load_dataarray(a.data / "ar_hga.nc")
@@ -76,9 +76,11 @@ check((pre.sel(direction="x->y") > pre.sel(direction="y->x")).all(),
       "pre-stimulus windows already show x->y > y->x (constant coupling)")
 
 # --- A4: conditional GC with only two regions -------------------------------
+# the trap: Frites crashes with an unrelated-looking error
 try:
-    cgc = conn_covgc(ar, dt=50, lag=5, t0=t0, times="times", roi="roi",
-                     conditional=True, n_jobs=1, verbose=False)
-    print("A4 conditional on 2 regions ran, sizes", dict(cgc.sizes))
+    conn_covgc(ar, dt=50, lag=5, t0=t0, times="times", roi="roi",
+               conditional=True, n_jobs=1, verbose=False)
+    err = None
 except Exception as e:
-    print("A4 conditional on 2 regions raised:", type(e).__name__, e)
+    err = f"{type(e).__name__}: {e}"
+check(err is not None, f"A4: conditional covgc on 2 regions fails ({err})")

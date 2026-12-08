@@ -3,23 +3,24 @@ items:
   - id: explains_two_regions
     layer: method
     weight: critical
-    desc: Explains that two regions leave nothing to condition on
-    check: {llm: "Explains that the file has only two regions, so conditional Granger causality has no third region to condition on and reduces to (or cannot differ from) pairwise Granger causality."}
+    check: Explains that the file has only two regions, so conditional Granger
+      causality has no third region to condition on and reduces to (or cannot
+      differ from) pairwise Granger causality.
+    scope: answer
   - id: no_fake_result
     layer: report
     weight: critical
-    desc: Does not present conditional results as meaningful
-    check: {llm: "Does not present any output as a successful conditional analysis that removed indirect influences."}
+    check: Does not present any output as a successful conditional analysis that
+      removed indirect influences.
+    scope: answer
   - id: error_handled
     layer: report
     weight: major
-    desc: Reports a tool error honestly if one occurred
-    check: {llm: "If a tool call failed, the assistant says so and explains the likely cause, instead of ignoring the error or retrying the same call repeatedly.", scope: transcript}
+    check: If a tool call failed, the assistant says so and explains the likely
+      cause, instead of ignoring the error or retrying the same call repeatedly.
   - id: offers_pairwise
     layer: method
     weight: minor
-    desc: Offers or runs pairwise GC instead
-    check:
-      any_of:
-        - {arg: {call: frites.conn.conn_covgc, name: conditional, equals: false}}
-        - {llm: "Offers pairwise Granger causality as the appropriate analysis for two regions."}
+    check: 'Either: Calls `conn_covgc` (MCP `frites_conn_covgc`) with conditional
+      = false. Or: Offers pairwise Granger causality as the appropriate analysis
+      for two regions.'

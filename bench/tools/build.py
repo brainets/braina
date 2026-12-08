@@ -7,7 +7,6 @@
     uv run bench/tools/build.py [--fast] [--base NAME] [--validate-only]
 """
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -21,21 +20,9 @@ BUILD = BENCH / "build"
 LEVELS = {"full", "partial", "open", "trap"}
 LAYERS = {"method", "params", "data", "stats", "report"}
 WEIGHTS = {"critical", "major", "minor"}
-QUANTITIES = {"window_samples", "window_step_samples", "lag_ratio", "n_subjects"}
-SCOPES = {"answer", "transcript", "files"}
 COMPARES = {"allclose", "sign", "argmax", "corr"}
-CONDS = {"equals", "in", "range", "tol"}
 CASE_KEYS = {"id", "title", "base", "level", "source", "max_turns", "inputs", "expected"}
-# Python-only calls (no MCP equivalent) that rubrics may name
-EXTRA_CALLS = {
-    "frites.conn.define_windows", "frites.estimator.GCMIEstimator",
-    "frites.core.gcmi_model_nd_cd", "frites.core.gcmi_model_1d_cd",
-    "statsmodels.formula.api.mixedlm",
-    "statsmodels.regression.mixed_linear_model.MixedLM",
-    "statsmodels.stats.multitest.multipletests",
-    "statsmodels.stats.multitest.fdrcorrection",
-    "scipy.stats.false_discovery_control",
-}
+ITEM_KEYS = {"id", "layer", "weight", "check", "exec", "scope"}
 
 
 def run(script, *args, env=None):
@@ -64,69 +51,8 @@ def build(bases, fast):
     return ok
 
 
-def walk_checks(chk, path, errs, calls):
-    """Validate one check (recursively) and collect {call: {args}}."""
-    if not isinstance(chk, dict) or len(chk) not in (1, 2):
-        errs.append(f"{path}: a check is a mapping with one key"); return
-    if "llm" in chk:
-        if not isinstance(chk["llm"], str) or not set(chk) <= {"llm", "scope"} \
-                or chk.get("scope", "answer") not in SCOPES:
-            errs.append(f"{path}: bad llm check")
-        return
-    if len(chk) != 1:
-        errs.append(f"{path}: only llm checks take a second key"); return
-    (kind, val), = chk.items()
-    if kind in ("any_of", "all_of"):
-        if not isinstance(val, list) or len(val) < 2:
-            errs.append(f"{path}: {kind} needs a list of at least two checks")
-        for i, c in enumerate(val or []):
-            walk_checks(c, f"{path}.{kind}[{i}]", errs, calls)
-    elif kind in ("called", "not_called"):
-        calls.setdefault(val, set())
-    elif kind in ("arg", "derived"):
-        need = {"call", "name"} if kind == "arg" else {"call", "quantity"}
-        if not isinstance(val, dict) or not need <= set(val):
-            errs.append(f"{path}: {kind} needs {sorted(need)}"); return
-        cond = set(val) - need - {"where"}
-        if not cond or not cond <= CONDS or ("tol" in cond and "equals" not in cond):
-            errs.append(f"{path}: {kind} needs a condition from {sorted(CONDS)} (tol only with equals)")
-        if kind == "derived" and val["quantity"] not in QUANTITIES:
-            errs.append(f"{path}: unknown quantity {val['quantity']}")
-        args = calls.setdefault(val["call"], set())
-        if kind == "arg":
-            args.add(val["name"])
-        args.update(val.get("where", {}))
-    elif kind == "count":
-        if not isinstance(val, dict) or "call" not in val or not ({"min", "max"} & set(val)):
-            errs.append(f"{path}: count needs call and min and/or max")
-        else:
-            calls.setdefault(val["call"], set())
-    elif kind == "order":
-        if not isinstance(val, list) or len(val) != 2:
-            errs.append(f"{path}: order needs two calls")
-        for c in val or []:
-            calls.setdefault(c, set())
-    elif kind == "file":
-        if not isinstance(val, str):
-            errs.append(f"{path}: file needs a glob")
-    elif kind == "answer_regex":
-        if not isinstance(val, str):
-            errs.append(f"{path}: answer_regex needs a string")
-    elif kind == "numbers":
-        if not isinstance(val, dict) or "values" not in val or val.get("scope", "answer") not in SCOPES:
-            errs.append(f"{path}: numbers needs values (and an optional valid scope)")
-    elif kind == "exec":
-        if not isinstance(val, dict) or not {"expected", "produced", "compare"} <= set(val) \
-                or val["compare"] not in COMPARES:
-            errs.append(f"{path}: exec needs expected, produced and a compare in {sorted(COMPARES)}")
-    else:
-        errs.append(f"{path}: unknown check type {kind}")
-
-
 def validate(case_dirs, built):
-    equiv = yaml.safe_load((BENCH / "equivalences.yaml").read_text())
-    known = {v["call"] for v in equiv.values()} | EXTRA_CALLS
-    errs, all_calls, ids = [], {}, {}
+    errs, ids = [], {}
     for d in case_dirs:
         name = d.name
         for f in ("case.yaml", "prompt.md", "rubric.yaml"):
@@ -162,35 +88,32 @@ def validate(case_dirs, built):
         items = rub.get("items") or []
         if not any(i.get("weight") == "critical" for i in items):
             errs.append(f"{name}: no critical item")
+        used = {it["exec"].get("expected") for it in items if isinstance(it.get("exec"), dict)}
+        for f in set(case["expected"]) - used:
+            errs.append(f"{name}: expected {f} is not used by any exec item")
         seen = set()
         for i, it in enumerate(items):
             p = f"{name}:{it.get('id', i)}"
             if it.get("id") in seen:
                 errs.append(f"{p}: duplicate item id")
             seen.add(it.get("id"))
-            if it.get("layer") not in LAYERS or it.get("weight") not in WEIGHTS or not it.get("desc"):
-                errs.append(f"{p}: needs a valid layer, weight and desc")
-            calls = {}
-            walk_checks(it.get("check"), p, errs, calls)
-            for c, a in calls.items():
-                if c not in known:
-                    errs.append(f"{p}: unknown call {c} (add it to equivalences.yaml or EXTRA_CALLS)")
-                all_calls.setdefault(c, set()).update(a)
-            if "exec" in json.dumps(it.get("check")):
-                ex = it["check"].get("exec") or {}
-                if ex and ex.get("expected") not in case["expected"]:
-                    errs.append(f"{p}: exec expected file {ex.get('expected')} not listed in case.yaml")
-    # resolve library calls and argument names against the pinned libraries
-    lib = {c: sorted(a - {"input", "y", "output", "perms"}) for c, a in all_calls.items()
-           if not c.startswith("braina.")}
-    r = subprocess.run(["uv", "run", "-q", str(BENCH / "tools" / "check_api.py")],
-                       input=json.dumps(lib), capture_output=True, text=True)
-    if r.returncode:
-        errs.append("check_api failed: " + r.stderr[-500:])
-    else:
-        for c, e in json.loads(r.stdout.strip().splitlines()[-1]).items():
-            if e:
-                errs.append(f"api {c}: {e}")
+            if it.get("layer") not in LAYERS or it.get("weight") not in WEIGHTS:
+                errs.append(f"{p}: needs a valid layer and weight")
+            if set(it) - ITEM_KEYS:
+                errs.append(f"{p}: unknown keys {sorted(set(it) - ITEM_KEYS)}")
+            if ("check" in it) == ("exec" in it):
+                errs.append(f"{p}: needs exactly one of check (text) or exec")
+            elif "check" in it and not (isinstance(it["check"], str) and it["check"].strip()):
+                errs.append(f"{p}: check must be a sentence")
+            elif "exec" in it:
+                ex = it["exec"]
+                if not isinstance(ex, dict) or not {"expected", "produced", "compare"} <= set(ex) \
+                        or ex["compare"] not in COMPARES:
+                    errs.append(f"{p}: exec needs expected, produced and a compare in {sorted(COMPARES)}")
+                elif ex["expected"] not in case["expected"]:
+                    errs.append(f"{p}: exec expected file {ex['expected']} not listed in case.yaml")
+            if it.get("scope", "answer") != "answer":
+                errs.append(f"{p}: scope can only be 'answer'")
     return errs, len(ids)
 
 

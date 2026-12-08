@@ -5,10 +5,12 @@ level: open
 source: usecases/granger/prompt.md (removed; see commit ece85d5)
 max_turns: 35
 inputs: [ar_hga.nc]
-expected: [gc_sliding.nc]
+expected: []
 notes: >
   Only the scientific question is given. Model: constant x->y coupling
   (20-25 ms delay) at all times, plus a stimulus-evoked burst in x that
   propagates to y. Reference: covgc with dt=50, lag=5 shows x->y > y->x in
-  every window, before and after the stimulus, peaking ~0.17 s. Transfer
-  entropy is an acceptable alternative directed measure.
+  every window, before and after the stimulus, peaking ~0.17 s. The peak is
+  the evoked transient: after removing the average evoked response the
+  x->y time course is flat, and the timing item accepts either account.
+  Transfer entropy is an acceptable alternative directed measure.

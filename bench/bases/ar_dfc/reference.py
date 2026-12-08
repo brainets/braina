@@ -8,6 +8,12 @@ Choices with respect to tutorials/ar_dynamic_fc:
 - window length 0.7 s, as in the solution (the prompt said 0.75 s and was
   changed to 0.7 s to match);
 - 'three stimuli' means n_stim=3 with n_epochs=100 per stimulus (300 trials).
+
+The osc_40 coupling acts on x(t-1). Zero-lag DFC (GCMI between x(t) and y(t)
+in a window) does not see it: its trial average is flat at every window
+length. The coupling shows up in the lag-1 correlation between x(t-1) and
+y(t) across trials. The reference asserts both, so the C cases reward an
+agent that notices the flat DFC rather than one that reports a bump.
 """
 import sys
 from pathlib import Path
@@ -53,9 +59,27 @@ for L in (.1, .25, .5, 1.):
     sweep[L] = d
     print(f"  window {L:.2f} s: {d.sizes['times']} windows, mean DFC {float(d.mean()):.4f}, temporal sd {float(d.std()):.4f}")
 
+# zero-lag DFC is blind to the lag-1 coupling; lag-1 correlation is not
+t_bump, t_base = slice(.05, .2), slice(-.4, -.1)
+for L, d in sweep.items():
+    if d.sel(times=t_base).size == 0:
+        continue   # long windows have no centre in the baseline
+    r = float(d.sel(times=t_bump).mean() / d.sel(times=t_base).mean())
+    check(abs(r - 1) < .25, f"window {L:.2f} s: zero-lag DFC coupling/baseline ratio {r:.2f} (flat)")
+xv, yv = ar1.sel(roi="x").values, ar1.sel(roi="y").values
+
+
+def lag1_r(t):
+    return np.corrcoef(xv[:, t - 1], yv[:, t])[0, 1]
+
+
+it = {k: np.where((times >= s.start) & (times <= s.stop))[0] for k, s in
+      (("bump", t_bump), ("base", t_base))}
+r_bump = np.mean([lag1_r(t) for t in it["bump"]])
+r_base = np.mean([lag1_r(t) for t in it["base"]])
+check(r_bump > .3 and abs(r_base) < .1,
+      f"lag-1 correlation x(t-1)->y(t): {r_bump:.2f} during coupling, {r_base:.2f} at baseline")
+
 # C3 trap: a window longer than the 1.5 s epoch
-try:
-    w, _ = define_windows(times, slwin_len=2., slwin_step=.02)
-    print("C3: 2 s window on 1.5 s epochs gives", len(w), "windows:", w[:2].tolist())
-except Exception as e:
-    print("C3: 2 s window raised", type(e).__name__, e)
+w, _ = define_windows(times, slwin_len=2., slwin_step=.02)
+check(len(w) == 0, f"C3: a 2 s window on 1.5 s epochs gives {len(w)} windows (silently)")

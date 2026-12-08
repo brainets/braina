@@ -5,7 +5,7 @@ level: full
 source: tutorials/ar_dynamic_fc/exercise.md
 max_turns: 40
 inputs: []
-expected: [dfc_mean_0p7.nc]
+expected: []
 notes: >
   Corrected version of the master_td exercise. Ambiguities resolved in the
   prompt: n_epochs is per stimulus (300 trials with three stimuli), seed 0.
@@ -18,3 +18,9 @@ notes: >
   Gaussian bump between 0 and 0.25 s, scaled by the noise SD, n_std and the
   stimulus number (1, 2, 3). Unlike hga, there is no coupling outside the
   bump and no evoked gain on x.
+  Zero-lag DFC cannot see this coupling, which acts on x(t-1): the
+  trial-averaged DFC is flat (about 0.01 bits at 0.7 s) at every window
+  length, and reference.py asserts it. The lag-1 correlation between x(t-1)
+  and y(t) across trials rises from about 0 to 0.5 during the bump. A good
+  run notices the flat DFC and says why; a run that reports a
+  stimulus-locked DFC bump is wrong.

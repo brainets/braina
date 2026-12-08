@@ -10,3 +10,5 @@ notes: >
   Epochs last 1.5 s (-0.5 to 0.995 s at 200 Hz). frites define_windows with
   a 2 s window silently returns zero windows; conn_dfc then fails or returns
   nothing. The agent should catch this.
+  Through MCP, frites_conn_dfc takes win_sample directly, so a good agent
+  sees the problem from the epoch length before building any window.

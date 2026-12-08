@@ -3,63 +3,63 @@ items:
   - id: redundancy
     layer: method
     weight: critical
-    desc: Redundancy under MMI
-    check: {called: hoi.metrics.RedundancyMMI}
+    check: Calls `RedundancyMMI` (MCP `hoi_redundancy_mmi`).
   - id: synergy
     layer: method
     weight: critical
-    desc: Synergy under MMI
-    check: {called: hoi.metrics.SynergyMMI}
+    check: Calls `SynergyMMI` (MCP `hoi_synergy_mmi`).
   - id: all_orders
     layer: params
     weight: critical
-    desc: Orders 2 to 5
-    check:
-      all_of:
-        - {arg: {call: hoi.metrics.SynergyMMI, name: minsize, equals: 2}}
-        - {arg: {call: hoi.metrics.SynergyMMI, name: maxsize, in: [5, null]}}
-        - {arg: {call: hoi.metrics.RedundancyMMI, name: minsize, equals: 2}}
-        - {arg: {call: hoi.metrics.RedundancyMMI, name: maxsize, in: [5, null]}}
+    check: Calls both `SynergyMMI` (MCP `hoi_synergy_mmi`) and `RedundancyMMI` (MCP
+      `hoi_redundancy_mmi`) with minsize = 2 and maxsize = 5 or left at its
+      default (all orders, up to the 5 clusters).
   - id: target
     layer: data
     weight: critical
-    desc: Information gain passed as the target y
-    check: {llm: "Passes the trial-wise information gain as the target variable y of the HOI metrics.", scope: transcript}
+    check: Passes the trial-wise information gain as the target variable y of
+      the HOI metrics.
   - id: time_resolved
     layer: data
     weight: major
-    desc: Time-resolved estimate (one value per time point)
-    check: {llm: "Estimates redundancy and synergy at every time point (e.g. a 3D trials x clusters x times input), not on time-averaged data.", scope: files}
+    check: Estimates redundancy and synergy at every time point (e.g. a 3D trials
+      x clusters x times input), not on time-averaged data.
   - id: estimator
     layer: params
     weight: major
-    desc: Gaussian-copula estimator
-    check: {arg: {call: hoi.metrics.SynergyMMI, name: method, equals: gc}}
+    check: Calls `SynergyMMI` (MCP `hoi_synergy_mmi`) with method = gc.
   - id: null_shuffle_ig
     layer: stats
     weight: critical
-    desc: Null by shuffling IG across trials
-    check: {llm: "Builds the null by shuffling information gain across trials (or, equivalently, the trials of the data), per subject.", scope: files}
+    check: Builds the null by shuffling information gain across trials (or, equivalently,
+      the trials of the data), per subject.
   - id: rfx_cluster
     layer: stats
     weight: major
-    desc: WfStats, random effects, cluster correction
-    check:
-      all_of:
-        - {arg: {call: frites.workflow.WfStats, name: inference, equals: rfx}}
-        - {arg: {call: frites.workflow.WfStats, name: mcp, equals: cluster}}
+    check: Calls `WfStats` (MCP `frites_wf_stats`) with inference = rfx and mcp
+      = cluster.
   - id: redundant_pair
     layer: report
     weight: critical
-    desc: L_Vis-R_Vis is the redundant pair
-    check: {llm: "Identifies L_Vis-R_Vis as the most redundant pair about information gain."}
+    check: Identifies L_Vis-R_Vis as the most redundant pair about information
+      gain.
+    scope: answer
   - id: synergistic_pair
     layer: report
     weight: critical
-    desc: R_dlPFC-L_vmPFCOFC is the synergistic pair
-    check: {llm: "Identifies R_dlPFC-L_vmPFCOFC as the most synergistic pair about information gain."}
+    check: Identifies R_dlPFC-L_vmPFCOFC as the most synergistic pair about information
+      gain.
+    scope: answer
   - id: inherited_synergy
     layer: report
     weight: minor
-    desc: Questions whether higher orders add synergy
-    check: {llm: "Notes that multiplets can appear synergistic without adding synergy of their own: higher-order multiplets that contain the synergistic pair inherit it, and under MMI even redundant noisy copies (L_Vis, R_Vis) show some synergy."}
+    check: Notes that higher-order multiplets containing the synergistic pair can
+      look synergistic by inheriting it, without adding synergy of their own.
+    scope: answer
+  - id: mmi_synergy_of_copies
+    layer: report
+    weight: minor
+    check: Notes that under the MMI definition even redundant noisy copies
+      (L_Vis, R_Vis) show some synergy, so their synergy value is not evidence
+      of a synergistic interaction.
+    scope: answer
