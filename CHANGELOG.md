@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `frites_conn_dfc` docs (`dfc.md`, docstring): window stops are excluded
+  (`[0, 40]` is 40 samples) and must be at most `n_times - 1`; the reference
+  said "inclusive", which made agents shorten every window by one sample.
+- Output files can go to a folder that does not exist yet: `save_data`
+  creates it (netCDF4 used to fail with a misleading `PermissionError`).
+
+### Added
+- MCP server instructions and the orientation skill give a `uv run --with
+  frites ...` recipe for custom scripts. In bench runs every agent first
+  looked for a Python with Frites, sometimes with a `find /` that hung for
+  10 minutes.
+- `dfc.md`: DFC is zero-lag and can miss delayed coupling; direct
+  `conn_dfc` calls need an estimator object, not a string.
+
 ## 1.1.0 - 2026-09-18
 
 ### Fixed

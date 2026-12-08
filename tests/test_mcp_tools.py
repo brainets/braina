@@ -77,6 +77,16 @@ def test_tools_registered(m):
     assert "anyOf" in wf.inputSchema["properties"]["data_path"]  # str | list[str]
 
 
+def test_server_instructions_give_uv_recipe(m):
+    assert "uv run --with" in m.server.instructions
+
+
+def test_save_data_creates_parent_dirs(m, d):
+    out = d / "new" / "sub" / "x.nc"
+    m.save_data(np.zeros((2, 3)), str(out))
+    assert out.exists()
+
+
 def test_errors_are_returned_not_raised(m, d):
     out = m.frites_conn_ccf(str(d / "missing.nc"), str(d / "o.nc"))
     assert out.startswith("Error in frites_conn_ccf: FileNotFoundError")

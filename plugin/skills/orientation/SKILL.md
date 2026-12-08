@@ -24,6 +24,10 @@ tool: `references/examples.md` next to this file.
   data with known directed interactions to sanity-check a pipeline.
 - After any tool: `plot_result` writes a PNG; look at it before
   interpreting numbers.
+- No tool fits (permutation loop, custom statistics, post-processing)?
+  Write a script and run it with
+  `uv run --with "frites>=0.4.5" --with hoi --with xarray --with netcdf4 --with matplotlib python script.py`;
+  a bare `python` may be missing or lack the libraries.
 
 ## Step 1 - how many signals are asked about, jointly?
 

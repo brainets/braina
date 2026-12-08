@@ -38,7 +38,22 @@ import fitz  # PyMuPDF
 # Initialize FastMCP server. Named `server` (not `mcp`) so that tool
 # parameters called `mcp` (Frites' multiple-comparisons-correction argument)
 # never shadow it.
-server = FastMCP("braina_mcp")
+INSTRUCTIONS = """\
+Braina wraps Frites (connectivity, workflows) and HOI (higher-order
+interactions). Tools read and write .npy/.nc files; give absolute paths or
+paths relative to the working directory.
+
+When no tool fits (permutation loops, custom statistics, post-processing),
+write a Python script and run it with uv, which installs the libraries on
+the fly; a bare `python` may not exist or may lack them:
+
+    uv run --with "frites>=0.4.5" --with hoi --with xarray --with netcdf4 \\
+        --with matplotlib python script.py
+
+Do not search the filesystem for an interpreter.
+"""
+
+server = FastMCP("braina_mcp", instructions=INSTRUCTIONS)
 
 # --- Helper Functions for I/O ---
 
@@ -78,7 +93,8 @@ def _clean_attrs(attrs: dict) -> dict:
 
 
 def save_data(data, path: str):
-    """Saves data to .npy or .nc files."""
+    """Saves data to .npy or .nc files, creating the parent folder if needed."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     if path.endswith('.npy'):
         if isinstance(data, xr.DataArray):
             np.save(path, data.values)
@@ -277,7 +293,10 @@ def frites_conn_dfc(data_path: str, output_path: str, win_sample: list[list[int]
     output_path : str
         Path to save the output data. Use .nc extension to preserve metadata (ROI names, times).
     win_sample : list | None
-        List of [start, stop] indices for windows. If None, uses entire time.
+        List of [start, stop] sample indices for windows. Frites reads
+        x[start:stop], so stop is excluded ([0, 40] is 40 samples), and stop
+        must be at most n_times - 1 (the window is time-stamped with
+        times[stop]). If None, uses entire time.
     agg_ch : bool | False
         In case there are multiple electrodes, channels, contacts or sources
         inside a brain region, specify how the data has to be aggregated.
