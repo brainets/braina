@@ -7,9 +7,9 @@ independent checks, and a reference script that produces the expected
 numbers. See `PROPOSAL.md` for the rationale.
 
 Not installed with the plugin. `tools/run_case.sh` runs a case with Claude
-Code (the reference) or with OpenCode for open models on Blablador; grading
-is done by a judge model reading `transcript.md` (by hand so far) plus
-array comparisons.
+Code (the reference) or with OpenCode for open models (Blablador, Albert);
+`tools/grade.py` grades it with a judge model reading `transcript.md` plus
+array comparisons; `tools/report.py` makes tables and figures.
 
 ## Layout
 
@@ -25,6 +25,8 @@ bench/
   tools/build.py              build data + references, validate every case
   tools/run_case.sh           run one case headless (Claude Code or OpenCode)
   tools/transcript.py         transcript.jsonl -> transcript.md for the judge
+  tools/grade.py              rubric grades -> grades.json per run
+  tools/report.py             tables and figures over graded runs
   build/                      generated, git-ignored
   results/<label>/<case>/     transcripts, work dirs and grades, git-ignored
 ```
@@ -63,8 +65,25 @@ ls bench/cases | xargs -P 5 -I{} bench/tools/run_case.sh bench/cases/{} my-run
 ```
 
 A Claude model id (default `claude-opus-5-5`) runs Claude Code, the
-reference. `provider/model` runs OpenCode, used for open models through the
-`opencode-blablador` plugin (`opencode models blablador` lists them).
+reference. `provider/model` runs OpenCode, used for open models: Blablador
+through the `opencode-blablador` plugin, Albert as an OpenAI-compatible
+provider in `~/.config/opencode/opencode.json` (`opencode models` lists
+both).
+
+Two provider pitfalls, both seen in the first full run:
+
+- **Image input.** OpenCode's read tool returns a PNG as an image. A
+  text-only model then gets a 400 error and the run ends. Declare each
+  model's inputs in the provider config, `"capabilities": {"input":
+  ["text"]}` (or `["text", "image"]`); the model is then told it cannot see
+  the image. The Blablador plugin does this itself; for Albert, DeepSeek
+  V4 Flash and gpt-oss-120b are text-only.
+- **Albert daily quotas** are per model and count cached prompt tokens:
+  about 1.3-2.5 M tokens a day for Gemma 4, gpt-oss and Ministral, which is
+  15-20 bench runs; DeepSeek has none. `GET /v1/me` lists the limits and
+  `GET /v1/me/usage?start_time=..&end_time=..` the day's use. A run that
+  hits the quota ends with status `error: Token limit per day exceeded.`
+  and must be rerun.
 
 The agent works in `~/.cache/braina-bench/<label>/<case>/work` (override
 with `BENCH_RUN_ROOT`), outside the repo, so it never reads braina's
@@ -166,13 +185,18 @@ statistics is told apart from one failing on data handling.
 ### Judging `check` items
 
 One fixed judge model grades every candidate, and never its own model's
-runs. For each item it gets the sentence and returns pass or fail with one
-line of evidence (an argument value, a quote, a number). It sees:
+runs. `tools/grade.py` makes one judge call per run (`claude -p`, no tools,
+default `claude-opus-5-5`): the prompt, every `check` sentence and the whole
+`transcript.md` (every tool call with its arguments, every command, the
+files the agent wrote, the final answer). For each item the judge returns
+pass or fail with one line of evidence. An item with `scope: answer` must
+hold in the final answer: claims about the result must be in what the
+user reads.
 
-- the final answer, and nothing else when the item has `scope: answer`
-  (claims about the result must be in what the user reads);
-- otherwise also the whole transcript (every tool call with its arguments,
-  every command) and the files the agent wrote.
+```bash
+uv run bench/tools/grade.py bench/results/<label>/*/     # writes grades.json, skips graded runs
+uv run bench/tools/report.py OUT_DIR bench/results/<label> [...]
+```
 
 Conventions the judge applies:
 
@@ -188,7 +212,8 @@ Conventions the judge applies:
 
 `expected` is a file written by `reference.py` and listed in `case.yaml`;
 `produced` a glob over the agent's files. Comparisons: `allclose`
-(element-wise, tolerance `tol`), `sign` (same sign wherever the reference
+(largest absolute difference at most `tol` times the reference's largest
+magnitude), `sign` (same sign wherever the reference
 exceeds `tol` in magnitude), `argmax` (same position of the maximum), `corr`
 (Pearson correlation above `tol`).
 
