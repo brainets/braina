@@ -7,8 +7,9 @@ independent checks, and a reference script that produces the expected
 numbers. See `PROPOSAL.md` for the rationale.
 
 Not installed with the plugin. `tools/run_case.sh` runs a case with Claude
-Code; grading is done by a judge model (by hand so far) plus array
-comparisons. An OpenCode runner for open models is the next step.
+Code (the reference) or with OpenCode for open models on Blablador; grading
+is done by a judge model reading `transcript.md` (by hand so far) plus
+array comparisons.
 
 ## Layout
 
@@ -22,7 +23,8 @@ bench/
   cases/<case>/prompt.md      text given to the agent
   cases/<case>/rubric.yaml    checks, see below
   tools/build.py              build data + references, validate every case
-  tools/run_case.sh           run one case headless with Claude Code
+  tools/run_case.sh           run one case headless (Claude Code or OpenCode)
+  tools/transcript.py         transcript.jsonl -> transcript.md for the judge
   build/                      generated, git-ignored
   results/<label>/<case>/     transcripts, work dirs and grades, git-ignored
 ```
@@ -56,19 +58,35 @@ permutations; it has not been timed yet.
 
 ```bash
 bench/tools/run_case.sh bench/cases/B1_oinfo_full [label] [model]
+bench/tools/run_case.sh bench/cases/B1_oinfo_full my-run blablador/alias-large
 ls bench/cases | xargs -P 5 -I{} bench/tools/run_case.sh bench/cases/{} my-run
 ```
 
-The script copies the case's `inputs` into
-`results/<label>/<case>/work/`, starts `claude -p` there with the prompt,
-and saves the stream-json transcript. It appends one fixed sentence to every
-prompt asking the agent to keep all its files in the working directory. It
-allows Bash, file tools, skills and the braina MCP tools, and blocks the
-claude.ai connectors.
+A Claude model id (default `claude-opus-5-5`) runs Claude Code, the
+reference. `provider/model` runs OpenCode, used for open models through the
+`opencode-blablador` plugin (`opencode models blablador` lists them).
 
-The cost of a run is `total_cost_usd` of the **last** `result` event (the
-value is cumulative). Use its `duration_ms` for time: a background command
-left by the agent can keep `claude -p` alive after the answer.
+The agent works in `~/.cache/braina-bench/<label>/<case>/work` (override
+with `BENCH_RUN_ROOT`), outside the repo, so it never reads braina's
+`CLAUDE.md`. It gets the case's `inputs` and the prompt plus one fixed
+sentence asking it to keep all its files in that folder. Both agents get
+the braina MCP server and the five braina skills; Claude Code through the
+installed plugin, OpenCode through a generated `.opencode/opencode.json`
+(MCP tools exposed directly, other skills denied, `steps` = `max_turns`).
+
+Results go to `bench/results/<label>/<case>/`:
+
+| File | Content |
+|---|---|
+| `transcript.jsonl` | raw stream (Claude stream-json or OpenCode NDJSON) |
+| `transcript.md` | readable log for the judge: run facts, final answer, every message and tool call, files written (`tools/transcript.py`) |
+| `meta.json` | agent, model, exit code, wall time, plugin commit |
+| `work/` | copy of the working folder |
+
+Claude Code reports cost (`total_cost_usd` of the last result event, which
+is cumulative) and turns; OpenCode reports steps and tokens. Use the
+reported duration rather than wall time: a background command left by the
+agent can keep the process alive after the answer.
 
 ## Cases
 

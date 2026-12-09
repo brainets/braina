@@ -1,7 +1,7 @@
 # Braina bench: proposal
 
-Status: 22 cases on 7 bases, Claude Code runner, every case run and graded
-by hand once. Grader script and OpenCode runner not written yet.
+Status: 22 cases on 7 bases, runner for Claude Code and OpenCode, every case
+run and graded by hand once with Claude. Grader script not written yet.
 
 ## 1. Goal
 
@@ -202,18 +202,26 @@ One small runner per agent, same layout of results:
 
 - Claude Code: `tools/run_case.sh` (done). Headless `claude -p`, fresh
   `work/` per case, tools allowed explicitly, claude.ai connectors blocked.
-- OpenCode for open models: `opencode run` in the same layout, with the
-  braina MCP server declared in `opencode.json` and the provider set to an
-  OpenAI-compatible endpoint (e.g. Helmholtz Blablador, key from an
-  environment variable). Not written yet.
+- OpenCode for open models: same script with a `provider/model` argument
+  (done). `opencode run --standalone --format json --auto` with a generated
+  project config: the braina MCP server, the braina skills only, and
+  `steps` = `max_turns`. Blablador comes from the `opencode-blablador`
+  plugin.
+
+Work folders live outside the repo (`~/.cache/braina-bench`), so agents do
+not read braina's `CLAUDE.md`. `tools/transcript.py` turns either transcript
+format into the same `transcript.md`, which is all the judge needs.
 
 Outputs go to `bench/results/<label>/<case>/`, git-ignored.
 
 ## 7. Protocol
 
-- **Same harness for all models.** The main comparison runs every model,
-  Claude included, inside OpenCode. Claude Code results are reported
-  separately as the "native" ceiling.
+- **Claude Code is the reference.** Claude models run in Claude Code;
+  open models run in OpenCode (Blablador). Both see the same prompts, the
+  same braina MCP server and skills, and the same appended instruction, and
+  are graded from the same transcript-to-text conversion. The agent software
+  differs, so a gap between Claude and an open model mixes model and harness;
+  comparisons among open models are within one harness. Decided 2026-12-08.
 - **Three repeats** per case and model to start, five if the spread is
   large. Report the pass rate per rubric item with its spread, not a single
   run.
@@ -242,8 +250,11 @@ Reported numbers:
    and fixed bugs in the bench and in the plugin.
 4. **Grader script.** Judge call per item plus exec comparisons, one results
    row per item.
-5. **Open models.** OpenCode runner with Blablador, one case by hand first
-   (tool calling is the main risk), then the comparison.
+5. **Open models.** OpenCode runner with Blablador (done). Pilot on B1,
+   A2 and P2b with five models (2026-12-08): all call the braina tools and
+   skills, 14 of 15 runs reach the right critical answers, one timed out
+   at 1 h; runs take 3-50 times longer than Claude. Next: all 22 cases on
+   the models kept, then the comparison.
 
 ## 9. Open questions for the author
 

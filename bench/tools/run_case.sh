@@ -1,35 +1,85 @@
 #!/usr/bin/env bash
-# Run one bench case headless with Claude Code.
+# Run one bench case headless.
 #
 #   bench/tools/run_case.sh bench/cases/B1_oinfo_full [label] [model]
 #
-# Writes bench/results/<label>/<case>/{transcript.jsonl,stderr.log,work/}.
-# The agent starts in work/ with the case's input files. Run a build first.
+# model: a Claude model id (default claude-opus-5-5) runs Claude Code;
+#        provider/model (e.g. blablador/alias-large) runs OpenCode.
+#
+# The agent works in $BENCH_RUN_ROOT/<label>/<case>/work (default
+# ~/.cache/braina-bench), outside the repo, so it does not read braina's
+# CLAUDE.md. The transcript, a readable transcript.md and a copy of work/
+# go to bench/results/<label>/<case>/. Run a build first.
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 case_dir=$(cd "$1" && pwd)
-label=${2:-claude-$(date +%F)}
 model=${3:-claude-opus-5-5}
+case $model in */*) agent=opencode ;; *) agent=claude ;; esac
+label=${2:-$(echo "$model" | tr '/' '_')-$(date +%F)}
 name=$(basename "$case_dir")
 yq() { grep -E "^$1:" "$case_dir/case.yaml" | sed "s/^$1: *//"; }
 base=$(yq base); turns=$(yq max_turns)
 inputs=$(yq inputs | tr -d '[],')
 
+root=${BENCH_RUN_ROOT:-$HOME/.cache/braina-bench}
+mkdir -p "$root"; root=$(cd "$root" && pwd)
+case $root/ in "$REPO"/*) echo "BENCH_RUN_ROOT must be outside the repo" >&2; exit 2 ;; esac
+work=$root/$label/$name/work
 out=$REPO/bench/results/$label/$name
-rm -rf "$out"; mkdir -p "$out/work"
-for f in $inputs; do cp "$REPO/bench/build/$base/data/$f" "$out/work/"; done
-cd "$out/work"
+rm -rf "$work" "$out"; mkdir -p "$work" "$out"
+for f in $inputs; do cp "$REPO/bench/build/$base/data/$f" "$work/"; done
+cd "$work"
 
-# Same sentence for every case and every harness, so that the judge finds
+# Same sentence for every case and every agent, so that the judge finds
 # all scripts and outputs in work/.
 prompt="$(cat "$case_dir/prompt.md")
 
 Work only in the current directory: write every script, figure and output file here, not in parent or temporary folders."
 
 start=$(date +%s)
-timeout 3600 claude -p --output-format stream-json --verbose \
-  --model "$model" --permission-mode acceptEdits --max-turns "$turns" \
-  --allowedTools 'Bash Read Write Edit Glob Grep NotebookEdit Skill mcp__plugin_braina_braina__*' \
-  --disallowedTools 'mcp__claude_ai_*' \
-  <<< "$prompt" > "$out/transcript.jsonl" 2> "$out/stderr.log"
-echo "$name exit=$? secs=$(( $(date +%s) - start ))" | tee -a "$REPO/bench/results/$label/done.log"
+if [ $agent = claude ]; then
+  timeout 3600 claude -p --output-format stream-json --verbose \
+    --model "$model" --permission-mode acceptEdits --max-turns "$turns" \
+    --allowedTools 'Bash Read Write Edit Glob Grep NotebookEdit Skill mcp__plugin_braina_braina__*' \
+    --disallowedTools 'mcp__claude_ai_*' \
+    <<< "$prompt" > "$out/transcript.jsonl" 2> "$out/stderr.log"
+else
+  # Same tools as the Claude Code plugin: the braina MCP server and the five
+  # braina skills only. codemode=false exposes each tool as a direct call.
+  mkdir -p .opencode
+  cat > .opencode/opencode.json <<EOF
+{
+  "\$schema": "https://opencode.ai/config.json",
+  "mcp": {"servers": {"braina": {
+    "type": "local",
+    "command": ["uv", "run", "--script", "$REPO/plugin/mcp/braina_mcp.py"],
+    "codemode": false
+  }}},
+  "skills": ["$REPO/plugin/skills"],
+  "permissions": [
+    {"action": "skill", "resource": "*", "effect": "deny"},
+    {"action": "skill", "resource": "orientation", "effect": "allow"},
+    {"action": "skill", "resource": "frites-connectivity", "effect": "allow"},
+    {"action": "skill", "resource": "hoi-metrics", "effect": "allow"},
+    {"action": "skill", "resource": "workflows", "effect": "allow"},
+    {"action": "skill", "resource": "check", "effect": "allow"}
+  ],
+  "agents": {"build": {"steps": $turns}}
+}
+EOF
+  timeout 3600 opencode run --standalone --format json --auto --archived \
+    --model "$model" --title "bench $label $name" "$prompt" \
+    > "$out/transcript.jsonl" 2> "$out/stderr.log"
+fi
+code=$?
+secs=$(( $(date +%s) - start ))
+
+rsync -a --exclude .opencode --exclude .venv --exclude venv --exclude __pycache__ \
+  --exclude .ipynb_checkpoints "$work/" "$out/work/"
+cat > "$out/meta.json" <<EOF
+{"case": "$name", "label": "$label", "agent": "$agent", "model": "$model",
+ "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",
+ "plugin_commit": "$(git -C "$REPO" rev-parse --short HEAD)"}
+EOF
+uv run -q "$REPO/bench/tools/transcript.py" "$out" > /dev/null || echo "$name: transcript.md failed" >&2
+echo "$name $agent $model exit=$code secs=$secs" | tee -a "$REPO/bench/results/$label/done.log"
