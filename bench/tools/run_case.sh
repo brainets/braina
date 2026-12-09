@@ -74,8 +74,9 @@ fi
 code=$?
 secs=$(( $(date +%s) - start ))
 
-rsync -a --exclude .opencode --exclude .venv --exclude venv --exclude __pycache__ \
-  --exclude .ipynb_checkpoints "$work/" "$out/work/"
+# Agents sometimes install packages in their folder: keep only their own files.
+rsync -a --exclude '.*/' --exclude venv --exclude __pycache__ --exclude site-packages \
+  "$work/" "$out/work/"
 cat > "$out/meta.json" <<EOF
 {"case": "$name", "label": "$label", "agent": "$agent", "model": "$model",
  "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",

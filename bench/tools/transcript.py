@@ -89,11 +89,18 @@ def parse_opencode(events):
     return steps, answer, facts
 
 
+def _env_dirs(work):
+    """Python environments and caches an agent may create in its folder."""
+    return {d.parent for d in work.rglob("pyvenv.cfg")} | \
+        {d for d in work.rglob("*") if d.is_dir() and d.name in ("site-packages", "node_modules")}
+
+
 def files_section(work, inputs):
-    lines = []
+    lines, skip = [], _env_dirs(work)
     for f in sorted(p for p in work.rglob("*") if p.is_file()):
         rel = f.relative_to(work)
-        if str(rel) in inputs:
+        if str(rel) in inputs or any(part.startswith(".") for part in rel.parts[:-1]) \
+                or any(d in f.parents for d in skip):
             continue
         if f.suffix.lower() in TEXT_EXT:
             lines += [f"### {rel}", "```", cut(f.read_text(errors="replace"), MAX_FILE), "```"]
