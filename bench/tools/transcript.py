@@ -61,7 +61,7 @@ def parse_claude(events):
 
 
 def parse_opencode(events):
-    steps, n_steps, tok = [], 0, {"input": 0, "output": 0, "reasoning": 0}
+    steps, errors, n_steps, tok = [], [], 0, {"input": 0, "output": 0, "reasoning": 0}
     t0 = t1 = None
     for e in events:
         p, ts = e.get("part", {}), e.get("timestamp")
@@ -77,13 +77,15 @@ def parse_opencode(events):
             for k in tok:
                 tok[k] += p.get("tokens", {}).get(k, 0)
         elif e["type"] == "error":
-            steps.append(["text", f"[ERROR] {json.dumps(e.get('error', e))[:1000]}"])
+            err = e.get("error", e)
+            errors.append(err.get("message", str(err)) if isinstance(err, dict) else str(err))
+            steps.append(["error", json.dumps(err)[:1000]])
     # final answer: the text after the last tool call
     last_tool = max((i for i, s in enumerate(steps) if s[0] == "tool"), default=-1)
     answer = "\n\n".join(s[1] for s in steps[last_tool + 1:] if s[0] == "text")
+    status = "ok" if answer else (f"error: {errors[-1]}" if errors else "no final answer")
     facts = {"turns": n_steps, "tokens": tok,
-             "duration_s": round((t1 - t0) / 1000) if t0 and t1 else None,
-             "status": "ok" if answer else "no final answer"}
+             "duration_s": round((t1 - t0) / 1000) if t0 and t1 else None, "status": status}
     return steps, answer, facts
 
 
@@ -123,6 +125,8 @@ def main(run):
     for s in steps:
         if s[0] == "text":
             md += ["**assistant:**", "", s[1].strip(), ""]
+        elif s[0] == "error":
+            md += ["**error:**", "```", s[1], "```", ""]
         else:
             md += [f"**tool call `{s[1]}`**", "```json", cut(s[2], MAX_IN), "```",
                    "result:", "```", cut(s[3] or "", MAX_OUT), "```", ""]
