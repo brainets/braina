@@ -1,0 +1,11 @@
+# Libraries pre-installed in BENCH_PYENV=libs (same as the 2026-12-10 Claude runs).
+frites==0.4.6
+hoi==0.0.7
+mne==1.13.2
+statsmodels
+xarray
+netCDF4
+h5netcdf
+matplotlib
+pandas
+scipy

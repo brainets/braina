@@ -6,13 +6,18 @@
 # model: a Claude model id (default claude-opus-5-5) runs Claude Code;
 #        provider/model (e.g. blablador/alias-large) runs OpenCode.
 #
-# BENCH_PLUGIN=off runs Claude Code without the braina plugin (default on).
-# The research-desk plugin is always off, so braina is the only difference.
+# BENCH_PLUGIN=off runs without braina (default on): for Claude Code the
+# plugin is disabled, for OpenCode the braina MCP server and skills are left
+# out. The research-desk plugin is always off, so braina is the only difference.
+# BENCH_VARIANT=<id> picks an OpenCode model variant (reasoning effort),
+# passed as provider/model#id. bench/models.json maps model ids to the model
+# actually served (filled by hand); both are recorded in meta.json.
 # BENCH_PYENV=<venv> puts that Python environment first on PATH, for both
 # agents (used to give runs with and without braina the same libraries).
 # BENCH_PYENV=empty creates a fresh environment for this run with only
 # Python and pip, so anything the agent installs stays in it and cannot
-# reach the next run.
+# reach the next run. BENCH_PYENV=libs does the same with the bench
+# libraries installed (bench/tools/pyenv-libs.txt).
 #
 # The agent works in $BENCH_RUN_ROOT/<label>/<case>/work (default
 # ~/.cache/braina-bench), outside the repo, so it does not read braina's
@@ -51,10 +56,13 @@ plugin=${BENCH_PLUGIN:-on}
 export PYTHONUSERBASE=$root/$label/$name/userbase
 rm -rf "$PYTHONUSERBASE"
 pyenv=${BENCH_PYENV:-}
-if [ "$pyenv" = empty ]; then
-  pyenv=$root/$label/$name/venv
+if [ "$pyenv" = empty ] || [ "$pyenv" = libs ]; then
+  kind=$pyenv; pyenv=$root/$label/$name/venv
   rm -rf "$pyenv"
   uv venv -q --python 3.12 "$pyenv" && VIRTUAL_ENV=$pyenv uv pip install -q pip
+  if [ "$kind" = libs ]; then
+    VIRTUAL_ENV=$pyenv uv pip install -q -r "$REPO/bench/tools/pyenv-libs.txt" || exit 3
+  fi
 fi
 if [ -n "$pyenv" ]; then
   export VIRTUAL_ENV=$pyenv PATH=$pyenv/bin:$PATH
@@ -65,6 +73,10 @@ else
   settings='{"enabledPlugins":{"research-desk@synced":false}}'
 fi
 
+if [ $agent = claude ]; then agent_version=$(claude --version 2>/dev/null | head -1)
+else agent_version=$(opencode --version 2>/dev/null | head -1); fi
+served=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],''))" \
+  "$REPO/bench/models.json" "$model" 2>/dev/null)
 start=$(date +%s)
 if [ $agent = claude ]; then
   timeout 3600 claude -p --output-format stream-json --verbose --settings "$settings" \
@@ -76,6 +88,15 @@ else
   # Same tools as the Claude Code plugin: the braina MCP server and the five
   # braina skills only. codemode=false exposes each tool as a direct call.
   mkdir -p .opencode
+  if [ "$plugin" = off ]; then
+    cat > .opencode/opencode.json <<EOF
+{
+  "\$schema": "https://opencode.ai/config.json",
+  "permissions": [{"action": "skill", "resource": "*", "effect": "deny"}],
+  "agents": {"build": {"steps": $turns}}
+}
+EOF
+  else
   cat > .opencode/opencode.json <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
@@ -96,8 +117,9 @@ else
   "agents": {"build": {"steps": $turns}}
 }
 EOF
+  fi
   timeout 3600 opencode run --standalone --format json --auto --archived \
-    --model "$model" --title "bench $label $name" "$prompt" \
+    --model "$model${BENCH_VARIANT:+#$BENCH_VARIANT}" --title "bench $label $name" "$prompt" \
     > "$out/transcript.jsonl" 2> "$out/stderr.log"
 fi
 code=$?
@@ -110,6 +132,7 @@ rsync -a --exclude '.*/' --exclude venv --exclude __pycache__ --exclude site-pac
 find "$out/work" -name '*.dist-info' -prune -printf '%h\n' 2>/dev/null | sort -u | xargs -r rm -rf
 cat > "$out/meta.json" <<EOF
 {"case": "$name", "label": "$label", "agent": "$agent", "model": "$model",
+ "variant": "${BENCH_VARIANT:-}", "served_model": "$served", "agent_version": "$agent_version",
  "plugin": "$plugin", "pyenv": "${BENCH_PYENV:-}", "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",
  "plugin_commit": "$(git -C "$REPO" rev-parse --short HEAD)"}
 EOF

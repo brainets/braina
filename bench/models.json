@@ -1,0 +1,16 @@
+{
+  "blablador/alias-code": "Qwen/Qwen3.8-27B-FP8",
+  "blablador/Swift-Qwen3.8-27b": "Swift-1.5-Qwen3.8-27b",
+  "blablador/alias-deepseek-v41-flash-booster": "DeepSeek-V4.1-Flash-1017",
+  "blablador/alias-glm-5.3-flash": "GLM-5.3-Flash-AWQ-W4A16",
+  "blablador/alias-qwen4-35b": "Qwen/Qwen4-35B-A3B-FP8",
+  "blablador/alias-huge": "MiMo-V2.6-Pro-RL",
+  "blablador/alias-fast": "openai/gpt-oss-120b",
+  "albert/gpt-oss-120b": "openai/gpt-oss-120b",
+  "albert/deepseek-v4-flash-0731": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "albert/gemma-4-31b-it": "google/gemma-4-31B-it",
+  "blablador/alias-kimi-k31-pro": "Kimi-K3.1-Pro",
+  "blablador/alias-kimi-k3-1m": "Kimi-K3.1-Pro (as of 2026-12-10; not recorded on 2026-12-09)",
+  "blablador/alias-mistral-large": "",
+  "blablador/alias-qwen3.8-27b": "Qwen/Qwen3.8-27B-FP8"
+}
