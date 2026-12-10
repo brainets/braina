@@ -6,6 +6,11 @@
 # model: a Claude model id (default claude-opus-5-5) runs Claude Code;
 #        provider/model (e.g. blablador/alias-large) runs OpenCode.
 #
+# BENCH_PLUGIN=off runs Claude Code without the braina plugin (default on).
+# The research-desk plugin is always off, so braina is the only difference.
+# BENCH_PYENV=<venv> puts that Python environment first on PATH, for both
+# agents (used to give runs with and without braina the same libraries).
+#
 # The agent works in $BENCH_RUN_ROOT/<label>/<case>/work (default
 # ~/.cache/braina-bench), outside the repo, so it does not read braina's
 # CLAUDE.md. The transcript, a readable transcript.md and a copy of work/
@@ -36,9 +41,19 @@ prompt="$(cat "$case_dir/prompt.md")
 
 Work only in the current directory: write every script, figure and output file here, not in parent or temporary folders."
 
+plugin=${BENCH_PLUGIN:-on}
+if [ -n "${BENCH_PYENV:-}" ]; then
+  export VIRTUAL_ENV=$BENCH_PYENV PATH=$BENCH_PYENV/bin:$PATH
+fi
+if [ "$plugin" = off ]; then
+  settings='{"enabledPlugins":{"braina@braina-plugins":false,"research-desk@synced":false}}'
+else
+  settings='{"enabledPlugins":{"research-desk@synced":false}}'
+fi
+
 start=$(date +%s)
 if [ $agent = claude ]; then
-  timeout 3600 claude -p --output-format stream-json --verbose \
+  timeout 3600 claude -p --output-format stream-json --verbose --settings "$settings" \
     --model "$model" --permission-mode acceptEdits --max-turns "$turns" \
     --allowedTools 'Bash Read Write Edit Glob Grep NotebookEdit Skill mcp__plugin_braina_braina__*' \
     --disallowedTools 'mcp__claude_ai_*' \
@@ -79,7 +94,7 @@ rsync -a --exclude '.*/' --exclude venv --exclude __pycache__ --exclude site-pac
   "$work/" "$out/work/"
 cat > "$out/meta.json" <<EOF
 {"case": "$name", "label": "$label", "agent": "$agent", "model": "$model",
- "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",
+ "plugin": "$plugin", "pyenv": "${BENCH_PYENV:-}", "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",
  "plugin_commit": "$(git -C "$REPO" rev-parse --short HEAD)"}
 EOF
 uv run -q "$REPO/bench/tools/transcript.py" "$out" > /dev/null || echo "$name: transcript.md failed" >&2

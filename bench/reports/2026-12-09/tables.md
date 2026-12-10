@@ -101,22 +101,22 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 ## Critical items failed most often
 
-|                                |   models failing |
-|:-------------------------------|-----------------:|
-| ('P3a', 'synergistic_pair')    |                7 |
-| ('D4', 'flags_distinct_perms') |                7 |
-| ('D4', 'result')               |                6 |
-| ('P3a', 'redundant_pair')      |                6 |
-| ('P2c', 'null_source_shuffle') |                5 |
-| ('P2b', 'sign_convention')     |                5 |
-| ('P3b', 'main_transfer')       |                5 |
-| ('P3b', 'null_shuffle_ig')     |                5 |
-| ('B4', 'synergy_verdict')      |                5 |
-| ('B4', 'warns_estimator')      |                5 |
-| ('P2b', 'tail')                |                4 |
-| ('P2b', 'rfx')                 |                4 |
-| ('P3a', 'null_shuffle_ig')     |                4 |
-| ('P2c', 'direction')           |                4 |
-| ('P3b', 'conn_fit')            |                4 |
+| case   | item                 |   models failing |
+|:-------|:---------------------|-----------------:|
+| P3a    | synergistic_pair     |                7 |
+| D4     | flags_distinct_perms |                7 |
+| D4     | result               |                6 |
+| P3a    | redundant_pair       |                6 |
+| P2c    | null_source_shuffle  |                5 |
+| P2b    | sign_convention      |                5 |
+| P3b    | main_transfer        |                5 |
+| P3b    | null_shuffle_ig      |                5 |
+| B4     | synergy_verdict      |                5 |
+| B4     | warns_estimator      |                5 |
+| P2b    | tail                 |                4 |
+| P2b    | rfx                  |                4 |
+| P3a    | null_shuffle_ig      |                4 |
+| P2c    | direction            |                4 |
+| P3b    | conn_fit             |                4 |
 
 Judge: 1211 items, judge cost $24.13 (API-price estimate).

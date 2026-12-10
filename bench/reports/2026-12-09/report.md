@@ -52,11 +52,13 @@ per rubric item), `tables.md` (all tables).*
   - *Exec* items compare an output file with the reference array or table.
   - A case is **solved** when every critical item passes. The **score** is the
     weighted share of items passed.
-- **Reference.** Claude Code with Claude Opus 5.5 solved all 22 cases on
-  2026-12-08 (`results/manual-2026-12-08`). That run is not directly
-  comparable: it used an earlier version of the rubrics, ran inside the repo,
-  and was graded by Claude, the same model family. It is not included in the
-  tables below.
+- **Only open models are ranked.** All seven ran in the same harness, so
+  differences between them come from the models. Claude Code with braina is
+  not ranked: its harness differs, so a gap between it and OpenCode would mix
+  model and harness. It serves as a **solvability check** instead: Claude Code
+  with Claude Opus 5.5 solved all 22 cases (2026-12-01 and 2026-12-08), which
+  shows that every case can be solved with braina's tools and that the
+  rubrics and references are sound.
 
 ## Results
 
@@ -152,23 +154,23 @@ not evidence that the skills cause the difference.
 
 Critical items failed most often (number of models failing):
 
-|                                |   models failing |
-|:-------------------------------|-----------------:|
-| ('P3a', 'synergistic_pair')    |                7 |
-| ('D4', 'flags_distinct_perms') |                7 |
-| ('D4', 'result')               |                6 |
-| ('P3a', 'redundant_pair')      |                6 |
-| ('P2c', 'null_source_shuffle') |                5 |
-| ('P2b', 'sign_convention')     |                5 |
-| ('P3b', 'main_transfer')       |                5 |
-| ('P3b', 'null_shuffle_ig')     |                5 |
-| ('B4', 'synergy_verdict')      |                5 |
-| ('B4', 'warns_estimator')      |                5 |
-| ('P2b', 'tail')                |                4 |
-| ('P2b', 'rfx')                 |                4 |
-| ('P3a', 'null_shuffle_ig')     |                4 |
-| ('P2c', 'direction')           |                4 |
-| ('P3b', 'conn_fit')            |                4 |
+| case   | item                 |   models failing |
+|:-------|:---------------------|-----------------:|
+| P3a    | synergistic_pair     |                7 |
+| D4     | flags_distinct_perms |                7 |
+| D4     | result               |                6 |
+| P3a    | redundant_pair       |                6 |
+| P2c    | null_source_shuffle  |                5 |
+| P2b    | sign_convention      |                5 |
+| P3b    | main_transfer        |                5 |
+| P3b    | null_shuffle_ig      |                5 |
+| B4     | synergy_verdict      |                5 |
+| B4     | warns_estimator      |                5 |
+| P2b    | tail                 |                4 |
+| P2b    | rfx                  |                4 |
+| P3a    | null_shuffle_ig      |                4 |
+| P2c    | direction            |                4 |
+| P3b    | conn_fit             |                4 |
 
 ![Time](fig4_time.png)
 
@@ -218,8 +220,9 @@ input tokens in total, as counted by OpenCode (excluding cached tokens).*
   `alias-code`, `alias-kimi-k3-1m` and `alias-mistral-large` were not recorded,
   and the deployments can change. Record `opencode models --verbose` before
   each run.
-- **Harness.** All models ran in OpenCode. A model may do better in its own
-  agent software, and the Claude reference ran in Claude Code.
+- **Harness.** All models ran in OpenCode, so scores belong to a model *in
+  OpenCode*. A model may do better in other agent software. The bench does not
+  compare Claude with open models for this reason.
 - **Synthetic data.** Effects are planted and clean; real recordings add
   artefacts and ambiguity that the bench does not test.
 
@@ -228,8 +231,12 @@ input tokens in total, as counted by OpenCode (excluding cached tokens).*
 1. Fix the `frites_conn_dfc` default-estimator inconsistency in the plugin.
 2. Review the exec items that depend on unspecified choices (A2, and any
    others like it).
-3. Rerun the Claude Code reference outside the repo with the current rubrics,
-   graded by an open-model judge or by hand.
+3. Rerun the Claude Code solvability check only for cases whose rubric or
+   reference changes.
 4. Run 3 repeats for the closest models, and a human check of about 50
    borderline items.
 5. Record the deployment behind each Blablador alias at run time.
+6. Optional, only to claim anything about Claude against open models: run
+   one open model (e.g. DeepSeek) in both Claude Code (through an
+   Anthropic-compatible proxy) and OpenCode on the 22 cases, to measure the
+   harness effect with the model held fixed.

@@ -1,7 +1,8 @@
 # Braina bench: proposal
 
-Status: 22 cases on 7 bases, runner for Claude Code and OpenCode, every case
-run and graded by hand once with Claude. Grader script not written yet.
+Status: 22 cases on 7 bases, runner for Claude Code and OpenCode, automated
+grader. Every case solved once by Claude Code (solvability check); first full
+run of 7 open models on 2026-12-09 (`reports/2026-12-09/report.md`).
 
 ## 1. Goal
 
@@ -10,8 +11,8 @@ right method, right parameters, right data handling, right statistics. The
 scientific result is not graded, except as a numerical check that the code
 does what the rubric says.
 
-The same cases must run unchanged on Claude models and on open models, so
-that differences come from the model and not from the setup.
+The same cases must run unchanged on every open model, in the same harness,
+so that differences come from the model and not from the setup.
 
 Core principle: **the reference is a rubric, not a text.** A corrected
 reference script exists for every case, but it is used to derive the rubric
@@ -216,17 +217,17 @@ Outputs go to `bench/results/<label>/<case>/`, git-ignored.
 
 ## 7. Protocol
 
-- **Claude Code is the reference.** Claude models run in Claude Code;
-  open models run in OpenCode (Blablador). Both see the same prompts, the
-  same braina MCP server and skills, and the same appended instruction, and
-  are graded from the same transcript-to-text conversion. The agent software
-  differs, so a gap between Claude and an open model mixes model and harness;
-  comparisons among open models are within one harness. Decided 2026-12-08.
+- **Only open models are ranked.** They all run in OpenCode with the same
+  settings. Claude Code is the solvability check, not a competitor: its
+  harness differs, so a gap between Claude and an open model would mix model
+  and harness. Claude Code has solved every case once, which shows the cases
+  can be solved with braina's tools; it is rerun on a case only after its
+  rubric or reference changes. Decided 2026-12-08, narrowed 2026-12-10.
 - **Three repeats** per case and model to start, five if the spread is
   large. Report the pass rate per rubric item with its spread, not a single
   run.
-- **Noise floor.** Agreement of Claude with itself across repeats tells how
-  large a difference between models must be to mean something.
+- **Noise floor.** Agreement of one model with itself across repeats tells
+  how large a difference between models must be to mean something.
 - **Pinned environment.** Plugin commit, Frites and HOI versions, and the
   judge model are fixed for one benchmark round.
 
@@ -247,14 +248,16 @@ Reported numbers:
    build and validation tool.
 3. ~~One Claude Code run of every case, graded by hand.~~ Done 2026-12-01 and
    2026-12-08: every case succeeds (all critical items pass); the runs found
-   and fixed bugs in the bench and in the plugin.
-4. **Grader script.** Judge call per item plus exec comparisons, one results
-   row per item.
+   and fixed bugs in the bench and in the plugin. This is the solvability
+   check.
+4. ~~Grader script.~~ Done: `tools/grade.py` (one judge call per run plus
+   exec comparisons) and `tools/report.py` (tables and figures).
 5. **Open models.** OpenCode runner with Blablador (done). Pilot on B1,
    A2 and P2b with five models (2026-12-08): all call the braina tools and
    skills, 14 of 15 runs reach the right critical answers, one timed out
-   at 1 h; runs take 3-50 times longer than Claude. Next: all 22 cases on
-   the models kept, then the comparison.
+   at 1 h; runs take 3-50 times longer than Claude. Full run of 22 cases
+   on 7 models (Blablador and Albert) on 2026-12-09:
+   `reports/2026-12-09/report.md`. Next: repeats for close models.
 
 ## 9. Open questions for the author
 

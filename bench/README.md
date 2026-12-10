@@ -6,8 +6,8 @@ is never compared to a reference as text. Each case has a rubric of
 independent checks, and a reference script that produces the expected
 numbers. See `PROPOSAL.md` for the rationale.
 
-Not installed with the plugin. `tools/run_case.sh` runs a case with Claude
-Code (the reference) or with OpenCode for open models (Blablador, Albert);
+Not installed with the plugin. `tools/run_case.sh` runs a case with OpenCode
+for open models (Blablador, Albert) or with Claude Code;
 `tools/grade.py` grades it with a judge model reading `transcript.md` plus
 array comparisons; `tools/report.py` makes tables and figures.
 
@@ -27,9 +27,10 @@ bench/
   tools/transcript.py         transcript.jsonl -> transcript.md for the judge
   tools/grade.py              rubric grades -> grades.json per run
   tools/report.py             tables and figures over graded runs
+  tools/compile_report.py     report.md + figures -> one report.html and report.pdf
   build/                      generated, git-ignored
   results/<label>/<case>/     transcripts, work dirs and grades, git-ignored
-  reports/<date>/             report, tables and figures of a full run (tracked)
+  reports/<date>/             report (md, html, pdf), tables and figures of a full run (tracked)
 ```
 
 A **base** is one analysis with its synthetic data and reference. Several
@@ -65,8 +66,31 @@ bench/tools/run_case.sh bench/cases/B1_oinfo_full my-run blablador/alias-large
 ls bench/cases | xargs -P 5 -I{} bench/tools/run_case.sh bench/cases/{} my-run
 ```
 
-A Claude model id (default `claude-opus-5-5`) runs Claude Code, the
-reference. `provider/model` runs OpenCode, used for open models: Blablador
+**Roles.** Open models are ranked, all in OpenCode with the same settings,
+so differences between them come from the models. Claude Code is not ranked:
+its harness differs, so a gap with OpenCode would mix model and harness. It
+is the *solvability check*: Claude Code with braina has solved every case,
+which shows the cases can be solved with braina's tools and that rubrics and
+references are sound. Rerun it on a case after changing its rubric or
+reference.
+
+**With and without braina.** Within Claude Code, `BENCH_PLUGIN=off` runs a
+case without the braina plugin (no braina tools or skills), so the plugin's
+value is measured with the model and harness held fixed. The research-desk
+plugin is off in both arms. `BENCH_PYENV=<venv>` puts one Python environment
+first on `PATH` for both arms, so the run without braina has Frites, HOI and
+statsmodels and is not judged on installing them:
+
+```bash
+uv venv --python 3.12 ~/.cache/braina-bench/pyenv
+VIRTUAL_ENV=~/.cache/braina-bench/pyenv uv pip install pip "frites>=0.4.5" hoi \
+  numpy xarray pandas netcdf4 h5netcdf scipy mne matplotlib statsmodels
+BENCH_PLUGIN=off BENCH_PYENV=~/.cache/braina-bench/pyenv \
+  bench/tools/run_case.sh bench/cases/B1_oinfo_full no-braina
+```
+
+A Claude model id (default `claude-opus-5-5`) runs Claude Code.
+`provider/model` runs OpenCode, used for open models: Blablador
 through the `opencode-blablador` plugin, Albert as an OpenAI-compatible
 provider in `~/.config/opencode/opencode.json` (`opencode models` lists
 both).

@@ -48,6 +48,8 @@ def load(dirs):
             run = g.parent
             gr, meta, f = json.loads(g.read_text()), json.loads((run / "meta.json").read_text()), facts(run)
             model = gr["model"].split("/")[-1]
+            if meta.get("agent") == "claude":  # arms of the with/without-braina test
+                model += " + braina" if meta.get("plugin", "on") == "on" else " without braina"
             tok = f.get("tokens") or {}
             turns = int(next(l.split(":")[1] for l in (Path(__file__).parents[1] / "cases" / meta["case"]
                                                        / "case.yaml").read_text().splitlines()
@@ -229,7 +231,8 @@ def main():
                                                      aggfunc="count", fill_value=0).reindex(models).fillna(0).astype(int)
     causes = causes[sorted(causes.columns, key=lambda c: (
         (0, c) if c.startswith("stopped") else (1, LAYERS.index(c.split()[-1]))))]
-    top = crit.groupby(["case", "id"]).size().sort_values(ascending=False).rename("models failing").head(15)
+    top = crit.groupby(["case", "id"]).size().sort_values(ascending=False).rename("models failing") \
+        .head(15).reset_index().rename(columns={"id": "item"})
 
     (out / "tables.md").write_text("\n\n".join([
         "## Summary per model\n\n" + md(summ),
@@ -240,7 +243,7 @@ def main():
         "## Items passed per layer\n\n" + md(lay),
         "## Items passed per grading kind\n\n" + md(kind),
         "## Cases solved, per case\n\n" + md(per_case),
-        "## Critical items failed most often\n\n" + md(top.to_frame()),
+        "## Critical items failed most often\n\n" + md(top, index=False),
         f"Judge: {it.shape[0]} items, judge cost ${r.judge_usd.sum():.2f} (API-price estimate).",
     ]) + "\n")
     fig_grid(r, out)
