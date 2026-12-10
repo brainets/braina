@@ -10,6 +10,7 @@ Each LABEL_DIR is bench/results/<label> with graded runs (<case>/grades.json).
 Writes OUT_DIR/tables.md, OUT_DIR/runs.csv, OUT_DIR/items.csv and figures.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +33,12 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": 
 
 def facts(run):
     t = (run / "transcript.md").read_text()
-    return json.loads(t.split("```json\n", 1)[1].split("```", 1)[0])
+    f = json.loads(t.split("```json\n", 1)[1].split("```", 1)[0])
+    calls = re.findall(r"^\*\*tool call `([^`]+)`", t, re.M)
+    f["mcp_calls"] = sum(c.startswith(("braina_", "mcp__plugin_braina")) for c in calls)
+    f["skill_calls"] = sum(c in ("skill", "Skill") for c in calls)
+    f["tool_calls"] = len(calls)
+    return f
 
 
 def load(dirs):
@@ -43,13 +49,17 @@ def load(dirs):
             gr, meta, f = json.loads(g.read_text()), json.loads((run / "meta.json").read_text()), facts(run)
             model = gr["model"].split("/")[-1]
             tok = f.get("tokens") or {}
-            runs.append({"model": model, "provider": gr["model"].split("/")[0],
+            turns = int(next(l.split(":")[1] for l in (Path(__file__).parents[1] / "cases" / meta["case"]
+                                                       / "case.yaml").read_text().splitlines()
+                             if l.startswith("max_turns")))
+            runs.append({"model": model, "max_turns": turns, "provider": gr["model"].split("/")[0],
                          "case": gr["case"], "level": gr["level"], "base": gr["base"],
                          "success": gr["success"], "crit_pass": gr["critical"][0],
                          "crit_n": gr["critical"][1], "score": gr["score"],
                          "wall_min": meta["wall_s"] / 60, "exit": meta["exit"],
                          "steps": f.get("turns"), "tokens_in": tok.get("input"),
-                         "status": f.get("status", ""), "judge_usd": gr.get("judge_cost_usd", 0)})
+                         "status": f.get("status", ""), "mcp_calls": f["mcp_calls"],
+                         "skill_calls": f["skill_calls"], "tool_calls": f["tool_calls"], "judge_usd": gr.get("judge_cost_usd", 0)})
             for it in gr["items"]:
                 items.append({"model": model, "case": gr["case"], "level": gr["level"], **it})
     return pd.DataFrame(runs), pd.DataFrame(items)
@@ -184,6 +194,12 @@ def main():
         "median input tokens (k)": (g.tokens_in.median() / 1e3).map("{:.0f}".format),
         "no final answer": g.status.apply(lambda s: int((s != "ok").sum())),
     }).reindex(models)
+    tools = pd.DataFrame({
+        "median tool calls": g.tool_calls.median().astype(int),
+        "median braina MCP calls": g.mcp_calls.median().astype(int),
+        "runs with a braina call": (g.mcp_calls.apply(lambda c: (c > 0).mean())).map("{:.0%}".format),
+        "runs loading a skill": (g.skill_calls.apply(lambda c: (c > 0).mean())).map("{:.0%}".format),
+    }).reindex(models)
     lev = r.pivot_table(index="model", columns="level", values="success", aggfunc="sum") \
         .reindex(index=models, columns=LEVELS).astype(int)
     lev.columns = [f"{c} ({r[r.level == c].case.nunique()})" for c in LEVELS]
@@ -196,10 +212,30 @@ def main():
     per_case["solved by"] = r.groupby("case").success.sum().reindex(cases).astype(int)
     kind = it.groupby(["model", "kind"])["pass"].mean().unstack().reindex(models).map("{:.0%}".format)
     crit = it[(it.weight == "critical") & ~it["pass"]]
+
+    def cause(row):
+        if row.success:
+            return None
+        if row.wall_min >= 59.5:
+            return "stopped: 1 h cap"
+        if str(row.status).startswith("error"):
+            return "stopped: provider error"
+        if row.steps is not None and row.steps >= row.max_turns:
+            return "stopped: step limit"
+        failed = crit[(crit.model == row.model) & (crit.case == row.case)].layer
+        return "wrong " + min(failed, key=LAYERS.index)
+    r["cause"] = r.apply(cause, axis=1)
+    causes = r.dropna(subset=["cause"]).pivot_table(index="model", columns="cause", values="case",
+                                                     aggfunc="count", fill_value=0).reindex(models).fillna(0).astype(int)
+    causes = causes[sorted(causes.columns, key=lambda c: (
+        (0, c) if c.startswith("stopped") else (1, LAYERS.index(c.split()[-1]))))]
     top = crit.groupby(["case", "id"]).size().sort_values(ascending=False).rename("models failing").head(15)
 
     (out / "tables.md").write_text("\n\n".join([
         "## Summary per model\n\n" + md(summ),
+        "## Tool use\n\n" + md(tools),
+        "## Why runs failed\n\nFirst failing critical layer, in the order " + ", ".join(LAYERS) +
+        ", for runs that ended with an answer.\n\n" + md(causes),
         "## Cases solved per level\n\n" + md(lev),
         "## Items passed per layer\n\n" + md(lay),
         "## Items passed per grading kind\n\n" + md(kind),

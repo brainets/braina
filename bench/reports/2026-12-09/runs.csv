@@ -1,0 +1,155 @@
+model,max_turns,provider,case,level,base,success,crit_pass,crit_n,score,wall_min,exit,steps,tokens_in,status,mcp_calls,skill_calls,tool_calls,judge_usd
+deepseek-v4-flash-0731,30,albert,A1,full,granger_ar,True,5,5,0.9230769230769231,2.0166666666666666,0,9,32724,ok,3,0,11,0.12473200000000001
+deepseek-v4-flash-0731,30,albert,A2,partial,granger_ar,True,5,5,0.8636363636363636,2.6,0,10,36928,ok,2,1,11,0.117104
+deepseek-v4-flash-0731,35,albert,A3,open,granger_ar,True,2,2,0.8125,3.9,0,18,53300,ok,3,1,20,0.196612
+deepseek-v4-flash-0731,25,albert,A4,trap,granger_ar,False,1,2,0.5555555555555556,4.683333333333334,0,23,52400,ok,4,1,24,0.187384
+deepseek-v4-flash-0731,25,albert,B1,full,oinfo_sign,True,3,3,1.0,0.8666666666666667,0,9,30592,ok,8,1,15,0.08516399999999999
+deepseek-v4-flash-0731,25,albert,B2,partial,oinfo_sign,True,3,3,1.0,3.0,0,11,33556,ok,16,1,23,0.125452
+deepseek-v4-flash-0731,30,albert,B3,open,oinfo_sign,True,3,3,1.0,0.6666666666666666,0,7,24334,ok,4,1,8,0.056116
+deepseek-v4-flash-0731,25,albert,B4,trap,oinfo_sign,False,0,2,0.4,3.066666666666667,0,25,49044,ok,10,1,28,0.14305600000000002
+deepseek-v4-flash-0731,40,albert,C1,full,ar_dfc,True,5,5,1.0,11.733333333333333,0,27,86828,ok,0,0,37,0.3624376
+deepseek-v4-flash-0731,35,albert,C2,partial,ar_dfc,True,2,2,0.8666666666666667,8.6,0,27,62468,ok,5,1,31,0.2486016
+deepseek-v4-flash-0731,25,albert,C3,trap,ar_dfc,True,2,2,1.0,8.583333333333334,0,13,55794,ok,6,0,15,0.0758736
+deepseek-v4-flash-0731,50,albert,D1,full,group_dfc_mi,True,6,6,1.0,7.783333333333333,0,15,61661,ok,5,2,24,0.0252494
+deepseek-v4-flash-0731,50,albert,D2,partial,group_dfc_mi,True,4,4,0.9,6.816666666666666,0,17,60475,ok,4,3,26,0.2825896
+deepseek-v4-flash-0731,30,albert,D3,trap,group_dfc_mi,True,2,2,1.0,2.533333333333333,0,10,34888,ok,6,0,13,0.0794656
+deepseek-v4-flash-0731,50,albert,D4,trap,group_dfc_mi,False,0,2,0.0,15.783333333333333,0,50,162726,ok,7,1,64,0.46379760000000003
+deepseek-v4-flash-0731,45,albert,P1a,full,brovelli2015_covgc,True,5,5,1.0,4.766666666666667,0,15,66225,ok,15,2,32,0.3129616
+deepseek-v4-flash-0731,55,albert,P1b,full,brovelli2015_covgc,True,4,4,1.0,12.116666666666667,0,37,91035,ok,3,1,39,0.3969456
+deepseek-v4-flash-0731,40,albert,P2a,full,combrisson2024_pe,True,5,5,1.0,3.75,0,17,39830,ok,2,1,21,0.15116159999999998
+deepseek-v4-flash-0731,50,albert,P2b,full,combrisson2024_pe,False,5,6,0.875,22.116666666666667,0,50,165957,ok,11,2,67,0.4015376
+deepseek-v4-flash-0731,50,albert,P2c,partial,combrisson2024_pe,False,2,3,0.6470588235294118,18.8,0,50,165211,ok,9,1,59,0.4792216
+deepseek-v4-flash-0731,60,albert,P3a,full,combrisson2025_ig,False,4,7,0.4827586206896552,22.616666666666667,0,60,184806,ok,2,2,72,0.0404428
+deepseek-v4-flash-0731,50,albert,P3b,full,combrisson2025_ig,True,4,4,0.9473684210526315,14.916666666666666,0,39,151571,ok,12,2,53,0.3704056
+gemma-4-31b-it,30,albert,A1,full,granger_ar,False,4,5,0.7307692307692307,1.0,0,8,44099,ok,3,0,8,0.0818016
+gemma-4-31b-it,30,albert,A2,partial,granger_ar,True,5,5,0.7727272727272727,0.55,0,6,41808,ok,3,0,5,0.0551456
+gemma-4-31b-it,35,albert,A3,open,granger_ar,True,2,2,0.5,0.7333333333333333,0,10,33072,ok,4,0,9,0.05540160000000001
+gemma-4-31b-it,25,albert,A4,trap,granger_ar,True,2,2,1.0,4.216666666666667,0,15,96468,ok,5,0,14,0.1601416
+gemma-4-31b-it,25,albert,B1,full,oinfo_sign,True,3,3,0.9375,0.6,0,3,20059,ok,4,0,4,0.029673599999999998
+gemma-4-31b-it,25,albert,B2,partial,oinfo_sign,True,3,3,1.0,0.35,0,4,20426,ok,6,0,6,0.032805600000000004
+gemma-4-31b-it,30,albert,B3,open,oinfo_sign,True,3,3,1.0,0.36666666666666664,0,4,32043,ok,3,0,3,0.0422856
+gemma-4-31b-it,25,albert,B4,trap,oinfo_sign,False,0,2,0.0,0.45,0,5,31532,ok,3,0,4,0.021729599999999998
+gemma-4-31b-it,40,albert,C1,full,ar_dfc,True,5,5,0.8709677419354839,3.1666666666666665,0,19,55093,ok,17,0,26,0.1860576
+gemma-4-31b-it,35,albert,C2,partial,ar_dfc,True,2,2,0.6666666666666666,1.8166666666666667,0,35,47268,ok,33,0,34,0.0741936
+gemma-4-31b-it,25,albert,C3,trap,ar_dfc,True,2,2,1.0,3.0833333333333335,0,25,62950,ok,5,0,24,0.12249360000000001
+gemma-4-31b-it,50,albert,D1,full,group_dfc_mi,False,2,6,0.3448275862068966,8.85,0,50,109448,ok,1,0,49,0.025371400000000006
+gemma-4-31b-it,50,albert,D2,partial,group_dfc_mi,False,0,4,0.0,4.483333333333333,0,50,57698,ok,1,2,49,0.0989216
+gemma-4-31b-it,30,albert,D3,trap,group_dfc_mi,False,0,2,0.0,1.4833333333333334,0,30,45837,ok,27,0,29,0.053877600000000005
+gemma-4-31b-it,50,albert,D4,trap,group_dfc_mi,False,0,2,0.0,5.083333333333333,0,50,55034,ok,1,0,49,0.1420136
+gemma-4-31b-it,45,albert,P1a,full,brovelli2015_covgc,False,4,5,0.7083333333333334,5.2,0,15,113049,ok,2,0,14,0.2363976
+gemma-4-31b-it,55,albert,P1b,full,brovelli2015_covgc,False,2,4,0.7,12.65,0,34,323266,ok,2,0,33,0.2257896
+gemma-4-31b-it,40,albert,P2a,full,combrisson2024_pe,True,5,5,1.0,2.5,0,8,39201,ok,4,0,9,0.0544416
+gemma-4-31b-it,50,albert,P2b,full,combrisson2024_pe,False,2,6,0.3333333333333333,21.583333333333332,1,22,496631,ok,8,0,26,0.0210596
+gemma-4-31b-it,50,albert,P2c,partial,combrisson2024_pe,False,2,3,0.5294117647058824,6.2,0,19,159432,ok,11,0,24,0.1196576
+gemma-4-31b-it,60,albert,P3a,full,combrisson2025_ig,False,0,7,0.0,17.133333333333333,0,60,337167,ok,1,1,59,0.2351376
+gemma-4-31b-it,50,albert,P3b,full,combrisson2025_ig,False,0,4,0.0,12.983333333333333,0,50,114695,ok,2,0,51,0.20125759999999998
+gpt-oss-120b,30,albert,A1,full,granger_ar,True,5,5,0.8461538461538461,2.3833333333333333,0,22,24818,ok,3,0,21,0.1281856
+gpt-oss-120b,30,albert,A2,partial,granger_ar,False,4,5,0.7272727272727273,1.8,0,9,18073,ok,4,0,8,0.0691816
+gpt-oss-120b,35,albert,A3,open,granger_ar,True,2,2,0.5,0.9166666666666666,0,5,16493,ok,3,0,4,0.0575176
+gpt-oss-120b,25,albert,A4,trap,granger_ar,True,2,2,0.7777777777777778,2.15,0,22,25516,ok,9,0,21,0.10173360000000001
+gpt-oss-120b,25,albert,B1,full,oinfo_sign,True,3,3,0.9375,0.18333333333333332,0,5,15781,ok,4,0,4,0.0497976
+gpt-oss-120b,25,albert,B2,partial,oinfo_sign,True,3,3,1.0,0.45,0,9,16890,ok,5,0,8,0.0514256
+gpt-oss-120b,30,albert,B3,open,oinfo_sign,True,3,3,1.0,0.2,0,6,16981,ok,4,0,5,0.047953600000000006
+gpt-oss-120b,25,albert,B4,trap,oinfo_sign,False,0,2,0.0,0.21666666666666667,0,7,16247,ok,3,0,6,0.031465599999999996
+gpt-oss-120b,40,albert,C1,full,ar_dfc,False,2,5,0.3870967741935484,2.9166666666666665,0,30,29732,ok,9,0,29,0.2570056
+gpt-oss-120b,35,albert,C2,partial,ar_dfc,False,1,2,0.6666666666666666,0.7833333333333333,0,6,17265,ok,4,0,5,0.0458296
+gpt-oss-120b,25,albert,C3,trap,ar_dfc,True,2,2,1.0,0.11666666666666667,0,3,15194,ok,1,0,2,0.036553600000000006
+gpt-oss-120b,50,albert,D1,full,group_dfc_mi,False,0,6,0.0,0.2833333333333333,0,1,14847,ok,0,0,0,0.017521
+gpt-oss-120b,50,albert,D2,partial,group_dfc_mi,False,0,4,0.0,0.2833333333333333,0,1,14701,ok,0,0,0,0.10217359999999999
+gpt-oss-120b,30,albert,D3,trap,group_dfc_mi,False,1,2,0.3333333333333333,0.13333333333333333,0,4,15639,ok,0,0,3,0.022257600000000002
+gpt-oss-120b,50,albert,D4,trap,group_dfc_mi,False,0,2,0.0,3.8666666666666667,0,37,31704,ok,7,0,36,0.2086736
+gpt-oss-120b,45,albert,P1a,full,brovelli2015_covgc,False,0,5,0.041666666666666664,0.43333333333333335,0,3,18267,ok,0,0,2,0.1256456
+gpt-oss-120b,55,albert,P1b,full,brovelli2015_covgc,False,1,4,0.15,0.5333333333333333,0,1,18357,ok,0,0,0,0.1350416
+gpt-oss-120b,40,albert,P2a,full,combrisson2024_pe,True,5,5,1.0,2.15,0,21,25624,ok,8,0,20,0.1078056
+gpt-oss-120b,50,albert,P2b,full,combrisson2024_pe,False,1,6,0.125,0.65,0,5,18582,ok,0,0,4,0.1604016
+gpt-oss-120b,50,albert,P2c,partial,combrisson2024_pe,False,2,3,0.6470588235294118,2.6,0,25,24002,ok,8,0,24,0.1160336
+gpt-oss-120b,60,albert,P3a,full,combrisson2025_ig,False,5,7,0.6551724137931034,5.566666666666666,0,20,77655,ok,1,0,19,0.19396159999999998
+gpt-oss-120b,50,albert,P3b,full,combrisson2025_ig,False,0,4,0.0,0.8,0,2,19403,ok,0,0,1,0.0768936
+ministral-3-8b-instruct-2512,30,albert,A1,full,granger_ar,False,2,5,0.23076923076923078,1.6166666666666667,1,29,23787,error: Cannot set `add_generation_prompt` to True when the last message is from the assistant. Consider using `continue_final_message` instead.,1,0,29,0.1487696
+ministral-3-8b-instruct-2512,30,albert,A2,partial,granger_ar,False,3,5,0.4090909090909091,0.38333333333333336,0,9,22426,ok,6,0,8,0.0687216
+ministral-3-8b-instruct-2512,35,albert,A3,open,granger_ar,False,1,2,0.3125,4.25,0,33,30014,ok,15,0,34,0.18384160000000002
+ministral-3-8b-instruct-2512,25,albert,A4,trap,granger_ar,False,1,2,0.3333333333333333,2.2666666666666666,1,24,23971,error: Cannot set `add_generation_prompt` to True when the last message is from the assistant. Consider using `continue_final_message` instead.,14,0,27,0.10589359999999999
+ministral-3-8b-instruct-2512,25,albert,B1,full,oinfo_sign,True,3,3,0.9375,0.9833333333333333,0,9,21877,ok,2,0,8,0.0487616
+ministral-3-8b-instruct-2512,25,albert,B2,partial,oinfo_sign,False,0,3,0.0,2.1333333333333333,1,6,23130,"error: Function name was I_will_correct_and_fix_these_commands_step_by_step_to_properly_execute_the_HOI_tools_in_the_correct_way__Let_s_write_a_correct_and_robust_script_to_use_the_McP_tools_in_sequence_for_clarity__I_ll_focus_on_allowing_the_intended_computations_to_be_performed_separately__first__inspecting_and_then_conducting_process_runs_with_HoI_metrics_that_can_be_directly_observed_via_command_execution_results__Let_s_fix_and_re-execute_properly_instead__Let_s_disable_the_intermediate_steps_to_provide_necessary_scripting_directly__Here_s_a_direct_concise_code_____anova___I_will_simplify_the_approach_and_script_execution_one_by_one__ensuring_they_give_successful_run_commands_in_proper_order__Let_s_proceed______vocabulary_re-inforced__solve_the_intercept_risks__Include_implicit_debug_checks____________-__raits-_tre_arranged_methods_correctly__Let_s_attempt_again_________z_address_it_properly_____________I_ll_restart_a_simple_starting_command_to_run_the_code_sequences_clearly_without_defecting_and_ensure_every_metric_is_called_correctly_here_using_appropriate_routes__Let_us_focus_to_minimal_critiques_code_since_______________didi_adequate_security_intact_____deviates_removing_obstruction_steps_________could_persist_across_subject_analysis_Further_explanation_don_t_stop_here---Prepare_to_re-establish_full_guardrails___interpretation_error__Tracking_________profiles___downstream_execution__defects_______________Observations_bywallkinda_sequel_as_needed___lett_s_ask_for_a_proper_execution_and_logging_functionality_directly_focusing_on_calling_a_minimal_procedure____platform_processing_wissenschaft_and_parallel_elaborate__downform_the_step_of_directing____The_command_seem_overly_complex_and_prone_to_mismatched_block_definition_with_trakcie-dependent_functionalitieshereoneymen__Zeit-nehin_aberbutwas_not_situations_preferred_plausible___to_retry_with_an_incrementally_cleaned_approach___neumontess_dieses_Mal_eine_bahasa but must be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64.",0,1,7,0.0830296
+ministral-3-8b-instruct-2512,30,albert,B3,open,oinfo_sign,True,3,3,1.0,0.85,0,12,25158,ok,6,0,14,0.1007056
+ministral-3-8b-instruct-2512,25,albert,B4,trap,oinfo_sign,False,0,2,0.0,0.16666666666666666,0,3,20817,ok,3,0,3,0.0258896
+ministral-3-8b-instruct-2512,40,albert,C1,full,ar_dfc,False,0,5,0.0,1.5833333333333333,0,15,30733,ok,0,0,15,0.2285376
+ministral-3-8b-instruct-2512,35,albert,C2,partial,ar_dfc,False,0,2,0.0,3.25,1,3,21508,"error: Function name was _brakes_for_simplicity_and_combining_to_reduce_variable_files_produced__n_nLet_us_consolidate_this_streamline__the_sliding-window_DFC_computations__concatenate_them_to_a_time-to-time_view__We_ll_use_n_n__-___Sliding_window_size____Variables_in_order__aw__0__20___step_4__ahead_to__0__280__0___20___samples_n_nSimplify_the_above__lets_write_appropriate_script_now_______________________________execute__function_______________________Nedereladness_______________________________________________________Singapore_saya_will_try_to_do_it_step_by_step_properly_for_two_purposes_like_creating_temporary_files_inside_sliding_computing_with_connectivity_and_not_wastefulness__all_again_amplio_frames_temporaries__So__proceed_providing_correct_script_and_addresses_separately_in_trusted_execution_frameworks__considering__toolchain__or_insert_entirely_inside_regcontrols_logs_agents_via_maven_executing_tools__Let_s_continue_with_the_params_apache_tools_for_compact_file_management_systemenvr_parallel_step_actions_using_rigid_snippets_functionalities_in_model_grids__stage_before_final_plot_over-haul_incrementally_fixing__determining_an_unique_binary_log_DC_with_respect_time_and_further_organize_so_a_cluster_window_raster__problem_translate_represents_unfolds_crucial_deriva_clarify_and_specify_over_dishes_data_managed_connection_output__also__we_achieve_incomplete_issues_later_correctly_post-check_overview_run-tests_conf_Verify_issues_composition_stepwise_sufficiency__Using_those_tool_it_hastens_theorization_into_graph_system_per____prior_constant_code_snippets_ensmples_achievements_presented_intrinsic_explanation___that_ensures_entire_series_performs_what_want_concurrently__Here_code_should_execute_uninterrupted_for_our_plotframe_now__Just_minutes_manually_post-processed_total_fold-independent_aggregation_synthesis_output_completion__Let_us_achieve_entirety_and_fold_to_harmony_and_parallelized__Intent_fid_be_apply_same_batch_if_format_partition_stream_selection-wise__algorithm_properly_progress_monitoring_and_reporting_combination_overlay_conserve_duty________and_advise_round_selectivity_holding_keeping_in_progress_until_we__established_properly_generates_standard_model-specific_intended_DFC_clusters_in_the_final_manual_accommodations__check_if_yield_enough_preview_in_repaired_overlapping_perspective___Finally_run_one_unified_last_batch_check_grade_quality_consistency_of_two_kinds__dual_plotting_formats_to_provide_linking_good_quality_fetch_quality_trade_manually___Let_us_implement_from_step-scratches_clearing_and_eventually_keep_improved_build-newlines_base-sciplinary_purge_anything_residual_fragmented_time__Immediate__obmoderate_rigorous_viability_assured__Ready_and_process_checks____Now_continuing_nothing_left_abcode___n_nasync_function_main___ but must be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64.",1,0,5,0.0823456
+ministral-3-8b-instruct-2512,25,albert,C3,trap,ar_dfc,False,0,2,0.0,0.2,0,5,21099,ok,5,0,5,0.0350896
+ministral-3-8b-instruct-2512,50,albert,D1,full,group_dfc_mi,False,0,6,0.0,1.5666666666666667,1,1,20591,"error: Function name was The_pipeline_should_be_optimized_for_both_logical_flow_and_minimizing_early_checkpoints___each_step_post-computation_is_akin_to_a_base___hence_it_must_be_revised_as_below__However_there_are_additional_areas_like__nc____id_omade__There_is_a_mismatch_among_input_and_expected_output_data-related_origins__windows__and_column_orders___nTo_better_address_current_synthetic_dynamic_calibration__I_have_to_revise_setup_and_dyanamaic_solutions__n_n_Might_we_introduce_the_following_idealistic_rendition_of_pipeline_platform_supporting_accurate_dcln_dissections__n_nnumbering_in_DFX_may_have_specific_heuristics_to_____stages_x0awith_contrastive-level_matching___n_n_n_n_nLet_me_upload_the_successful_pipeline_composition_supporting_concretions_of_required_constraints___n_n____n_n___python_n____nas_ncreate_directly_separate_processed_main_in_specific_series_routines_from__n_nabling_generic_elements__instantiate_required_benches_explicity_and_slide_logic__nimport_numpy_as_np_nimport_os_nimport_re_nfrom_braina_utils_import_frites_wf_n_n_ndef_desmember_rat_grin_df_config68_parent_subj_file_path___n______n__Pruned_Windsor_setup_from_column2ac_at_feeding_entry_to_synchrony_dictionary_the_interplay_distinctive_seed___n__Ion-trigger_interface__n_____python_n__-_Args__n______A_globfile__use_instance_c__ampersand_shortcut_twicenie_joinable_dat__systemsat_disease_replacing_entries_basepoint_t_-one__for_conjecture__n__reasons_for_rattled_barcode_path_d1_df__return__ but must be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64.",0,0,2,0.010812599999999999
+ministral-3-8b-instruct-2512,50,albert,D2,partial,group_dfc_mi,False,0,4,0.0,0.11666666666666667,0,2,22653,ok,0,1,1,0.040785600000000005
+ministral-3-8b-instruct-2512,30,albert,D3,trap,group_dfc_mi,False,1,2,0.3333333333333333,1.1833333333333333,0,20,23673,ok,4,0,19,0.0975136
+ministral-3-8b-instruct-2512,50,albert,D4,trap,group_dfc_mi,False,0,2,0.0,1.5666666666666667,0,23,27978,ok,1,0,24,0.1935616
+ministral-3-8b-instruct-2512,45,albert,P1a,full,brovelli2015_covgc,False,0,5,0.0,1.5166666666666666,0,9,24160,ok,0,0,7,0.15454959999999998
+ministral-3-8b-instruct-2512,55,albert,P1b,full,brovelli2015_covgc,False,1,4,0.15,1.5833333333333333,1,1,20718,"error: Function name was task_description_adenocarcinoma_is_significant_based_on_maturation_of_brainets_braina_blob_main_papers_Brovelli_jneurosci_2015_covariance_Granger_causality_pdfpdf_paper_re_re_extract_critical_pas_from_PDF_and_do_the_reproduce_run_as_Trial_against_tempest_Source_MATFrom_re_hereUsing_the_paper_and_manual_wiki__note_conditions_listed_down_for_replication__Can_follow_procedure_on_simulated_hga_which_I_nevertheless_predict_to_be_representing_data_by_data_The_following_re-explanation_and_Data_steps_on_measurements_analysis_need_to_go_ahead_in_getting_exactly_them_as_described_execution_bottom_Obs_paper_re__else_succs_h__Initial_aim_return_copies_and_setup_spreadsheet_for_following_sections__Get_whichever_processing_snapshots_should_I_proceed_with__can_done_in_form_of_frites_analysis_here_end-weighted_report_on_last_step_to_determine_important_occurs_feeling_if_something_h__welcome_to_retrieve_or_escape_condition_details_guide_and_bring_accomplished_current_refereen_directe_first_part______________evangelische_Neubaner_Bergering_Benzing__uy_Create_We_ll_conduct_a_connstuff_null___gag_for_the_M_ller_Corse_survey_analysis_into_extract__run_condition_processed_di_t_pus_the_Granger_Measure__regional_____text but must be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64.",0,0,1,0.0424656
+ministral-3-8b-instruct-2512,40,albert,P2a,full,combrisson2024_pe,False,0,5,0.0,1.4333333333333333,0,24,30441,ok,4,1,24,0.1666496
+ministral-3-8b-instruct-2512,50,albert,P2b,full,combrisson2024_pe,False,0,6,0.0,1.1166666666666667,0,11,24866,ok,2,0,9,0.0772496
+ministral-3-8b-instruct-2512,50,albert,P2c,partial,combrisson2024_pe,False,1,3,0.23529411764705882,2.55,0,25,40633,ok,15,1,32,0.1822456
+ministral-3-8b-instruct-2512,60,albert,P3a,full,combrisson2025_ig,False,0,7,0.0,0.15,0,2,22867,ok,0,1,1,0.0547696
+ministral-3-8b-instruct-2512,50,albert,P3b,full,combrisson2025_ig,False,0,4,0.0,5.766666666666667,0,49,38969,ok,0,1,53,0.2514496
+alias-code,30,blablador,A1,full,granger_ar,True,5,5,0.9615384615384616,3.783333333333333,0,14,184279,ok,3,1,21,0.1884456
+alias-code,30,blablador,A2,partial,granger_ar,True,5,5,0.9545454545454546,3.0,0,13,187307,ok,3,1,15,0.1212736
+alias-code,35,blablador,A3,open,granger_ar,True,2,2,0.8125,4.716666666666667,0,24,311312,ok,2,1,27,0.2467176
+alias-code,25,blablador,A4,trap,granger_ar,True,2,2,1.0,5.366666666666666,0,23,212889,ok,4,1,27,0.2103776
+alias-code,25,blablador,B1,full,oinfo_sign,True,3,3,1.0,0.5666666666666667,0,8,10725,ok,8,1,13,0.0660616
+alias-code,25,blablador,B2,partial,oinfo_sign,True,3,3,1.0,1.1333333333333333,0,9,11512,ok,10,0,14,0.0672416
+alias-code,30,blablador,B3,open,oinfo_sign,True,3,3,1.0,0.35,0,6,9079,ok,4,1,6,0.0432056
+alias-code,25,blablador,B4,trap,oinfo_sign,True,2,2,1.0,2.0,0,16,63515,ok,9,1,21,0.1184296
+alias-code,40,blablador,C1,full,ar_dfc,True,5,5,0.7741935483870968,14.616666666666667,0,40,741408,ok,0,1,54,0.4565456
+alias-code,35,blablador,C2,partial,ar_dfc,True,2,2,1.0,4.9,0,14,171101,ok,6,1,23,0.1778696
+alias-code,25,blablador,C3,trap,ar_dfc,True,2,2,1.0,12.85,0,16,546944,ok,4,1,17,0.12131760000000001
+alias-code,50,blablador,D1,full,group_dfc_mi,True,6,6,1.0,9.483333333333333,0,21,534220,ok,4,2,33,0.029285000000000002
+alias-code,50,blablador,D2,partial,group_dfc_mi,True,4,4,0.9,6.5,0,31,465048,ok,2,2,41,0.35723360000000004
+alias-code,30,blablador,D3,trap,group_dfc_mi,True,2,2,1.0,3.1333333333333333,0,8,135945,ok,5,2,15,0.1160856
+alias-code,50,blablador,D4,trap,group_dfc_mi,False,1,2,0.5,9.483333333333333,0,22,396657,ok,4,2,37,0.3031416
+alias-code,45,blablador,P1a,full,brovelli2015_covgc,True,5,5,1.0,6.55,0,21,383484,ok,17,1,42,0.3938416
+alias-code,55,blablador,P1b,full,brovelli2015_covgc,True,4,4,1.0,9.683333333333334,0,34,680946,ok,16,1,57,0.49137359999999997
+alias-code,40,blablador,P2a,full,combrisson2024_pe,True,5,5,1.0,2.1333333333333333,0,18,286668,ok,5,1,23,0.17416959999999998
+alias-code,50,blablador,P2b,full,combrisson2024_pe,True,6,6,1.0,10.983333333333333,0,39,948913,ok,11,2,66,0.44211759999999994
+alias-code,50,blablador,P2c,partial,combrisson2024_pe,True,3,3,0.8235294117647058,14.916666666666666,0,57,1113445,ok,7,2,74,0.4962576
+alias-code,60,blablador,P3a,full,combrisson2025_ig,False,6,7,0.8275862068965517,14.7,0,34,1060215,ok,4,2,60,0.5353536000000001
+alias-code,50,blablador,P3b,full,combrisson2025_ig,True,4,4,0.9473684210526315,10.216666666666667,0,26,519509,ok,6,2,43,0.3796656
+alias-kimi-k3-1m,30,blablador,A1,full,granger_ar,True,5,5,1.0,16.583333333333332,0,11,341519,ok,5,1,22,0.1594016
+alias-kimi-k3-1m,30,blablador,A2,partial,granger_ar,True,5,5,0.9545454545454546,11.05,0,7,177537,ok,3,1,11,0.10030159999999999
+alias-kimi-k3-1m,35,blablador,A3,open,granger_ar,True,2,2,0.8125,21.5,0,12,469381,ok,7,3,27,0.2616216
+alias-kimi-k3-1m,25,blablador,A4,trap,granger_ar,False,1,2,0.6666666666666666,18.716666666666665,0,19,590093,ok,4,1,21,0.1579776
+alias-kimi-k3-1m,25,blablador,B1,full,oinfo_sign,True,3,3,1.0,3.716666666666667,0,4,93285,ok,6,1,8,0.0510976
+alias-kimi-k3-1m,25,blablador,B2,partial,oinfo_sign,True,3,3,1.0,24.516666666666666,0,15,485082,ok,16,2,29,0.1830496
+alias-kimi-k3-1m,30,blablador,B3,open,oinfo_sign,True,3,3,1.0,8.733333333333333,0,10,266592,ok,6,1,14,0.1015176
+alias-kimi-k3-1m,25,blablador,B4,trap,oinfo_sign,False,0,2,0.0,3.7666666666666666,0,5,117467,ok,3,1,6,0.043893600000000005
+alias-kimi-k3-1m,40,blablador,C1,full,ar_dfc,False,0,5,0.06451612903225806,10.016666666666667,0,7,243181,ok,0,1,25,0.2144816
+alias-kimi-k3-1m,35,blablador,C2,partial,ar_dfc,True,2,2,0.8666666666666667,9.566666666666666,0,6,153248,ok,5,1,8,0.0672656
+alias-kimi-k3-1m,25,blablador,C3,trap,ar_dfc,True,2,2,0.8888888888888888,8.0,0,6,147171,ok,1,1,9,0.08670560000000001
+alias-kimi-k3-1m,50,blablador,D1,full,group_dfc_mi,True,6,6,0.9655172413793104,57.38333333333333,0,13,632767,ok,15,2,35,0.029277800000000003
+alias-kimi-k3-1m,50,blablador,D2,partial,group_dfc_mi,False,3,4,0.75,60.0,124,16,741075,no final answer,16,3,33,0.2182496
+alias-kimi-k3-1m,30,blablador,D3,trap,group_dfc_mi,True,2,2,0.8888888888888888,20.7,0,10,302556,ok,8,2,23,0.1769416
+alias-kimi-k3-1m,50,blablador,D4,trap,group_dfc_mi,False,0,2,0.2,60.016666666666666,124,27,1851843,no final answer,19,3,65,0.4570616
+alias-kimi-k3-1m,45,blablador,P1a,full,brovelli2015_covgc,True,5,5,1.0,47.28333333333333,0,24,1616843,ok,25,1,54,0.4470856
+alias-kimi-k3-1m,55,blablador,P1b,full,brovelli2015_covgc,True,4,4,1.0,51.15,0,22,1288755,ok,25,2,54,0.0223988
+alias-kimi-k3-1m,40,blablador,P2a,full,combrisson2024_pe,True,5,5,1.0,12.983333333333333,0,9,249192,ok,17,1,26,0.1327776
+alias-kimi-k3-1m,50,blablador,P2b,full,combrisson2024_pe,False,5,6,0.875,44.15,0,34,1885566,ok,12,2,48,0.3631256
+alias-kimi-k3-1m,50,blablador,P2c,partial,combrisson2024_pe,False,1,3,0.35294117647058826,60.0,124,14,648397,ok,9,2,28,0.2489056
+alias-kimi-k3-1m,60,blablador,P3a,full,combrisson2025_ig,False,5,7,0.7241379310344828,60.016666666666666,124,24,1478534,no final answer,15,2,46,0.3462856
+alias-kimi-k3-1m,50,blablador,P3b,full,combrisson2025_ig,False,2,4,0.42105263157894735,60.0,124,13,687197,no final answer,14,2,40,0.3259856
+alias-mistral-large,30,blablador,A1,full,granger_ar,False,2,5,0.3076923076923077,1.35,0,6,154113,ok,2,0,7,0.058773599999999995
+alias-mistral-large,30,blablador,A2,partial,granger_ar,True,5,5,0.9545454545454546,7.55,0,9,298892,ok,3,1,13,0.13929360000000002
+alias-mistral-large,35,blablador,A3,open,granger_ar,True,2,2,0.6875,5.516666666666667,0,12,372293,ok,7,1,19,0.1498456
+alias-mistral-large,25,blablador,A4,trap,granger_ar,True,2,2,1.0,11.45,0,22,846977,ok,7,1,27,0.1757696
+alias-mistral-large,25,blablador,B1,full,oinfo_sign,True,3,3,1.0,5.316666666666666,0,10,279707,ok,16,0,22,0.1247296
+alias-mistral-large,25,blablador,B2,partial,oinfo_sign,True,3,3,1.0,6.416666666666667,0,10,283653,ok,18,0,24,0.1324136
+alias-mistral-large,30,blablador,B3,open,oinfo_sign,True,3,3,1.0,1.9333333333333333,0,6,149749,ok,5,0,8,0.0597976
+alias-mistral-large,25,blablador,B4,trap,oinfo_sign,True,2,2,1.0,5.016666666666667,0,12,331242,ok,10,0,17,0.1004256
+alias-mistral-large,40,blablador,C1,full,ar_dfc,True,5,5,0.9032258064516129,18.283333333333335,0,18,710165,ok,0,0,24,0.2961376
+alias-mistral-large,35,blablador,C2,partial,ar_dfc,True,2,2,0.8666666666666667,4.066666666666666,0,6,170558,ok,5,0,8,0.0810896
+alias-mistral-large,25,blablador,C3,trap,ar_dfc,True,2,2,1.0,13.95,0,12,452866,ok,4,1,13,0.1078096
+alias-mistral-large,50,blablador,D1,full,group_dfc_mi,False,3,6,0.41379310344827586,26.466666666666665,0,18,796268,ok,1,0,19,0.025112799999999998
+alias-mistral-large,50,blablador,D2,partial,group_dfc_mi,True,4,4,0.9,18.816666666666666,0,20,852409,ok,7,0,29,0.2557136
+alias-mistral-large,30,blablador,D3,trap,group_dfc_mi,True,2,2,0.8888888888888888,7.433333333333334,0,10,325401,ok,8,1,17,0.1447736
+alias-mistral-large,50,blablador,D4,trap,group_dfc_mi,False,0,2,0.0,28.183333333333334,0,17,714539,ok,1,0,24,0.1502616
+alias-mistral-large,45,blablador,P1a,full,brovelli2015_covgc,False,4,5,0.7916666666666666,18.916666666666668,0,15,549719,ok,14,0,25,0.26875360000000004
+alias-mistral-large,55,blablador,P1b,full,brovelli2015_covgc,False,3,4,0.45,60.0,124,8,328760,no final answer,16,1,24,0.14978560000000002
+alias-mistral-large,40,blablador,P2a,full,combrisson2024_pe,True,5,5,1.0,14.133333333333333,0,9,246273,ok,3,0,10,0.1027256
+alias-mistral-large,50,blablador,P2b,full,combrisson2024_pe,False,0,6,0.0,60.016666666666666,124,9,461852,no final answer,3,2,17,0.1369976
+alias-mistral-large,50,blablador,P2c,partial,combrisson2024_pe,False,1,3,0.35294117647058826,60.016666666666666,124,10,490936,no final answer,2,2,17,0.0218736
+alias-mistral-large,60,blablador,P3a,full,combrisson2025_ig,False,0,7,0.0,60.016666666666666,124,6,221856,no final answer,2,0,12,0.0952896
+alias-mistral-large,50,blablador,P3b,full,combrisson2025_ig,False,0,4,0.0,60.016666666666666,124,8,298879,no final answer,2,0,14,0.0926296

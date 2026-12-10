@@ -143,6 +143,8 @@ def grade_exec(item, case, work):
     except Exception as err:
         return False, f"{f.relative_to(work)} not comparable: {err}"
     ok = np.isfinite(p) & np.isfinite(e)
+    if ok.mean() < 0.5:
+        return False, f"{f.relative_to(work)}: {(~np.isfinite(p)).sum()} of {p.size} values are NaN or inf"
     p, e = p[ok], e[ok]
     tol, how = float(ex.get("tol", 1e-6)), ex["compare"]
     if how == "corr":
@@ -193,7 +195,14 @@ def grade(run, model, force):
     case = yaml.safe_load((case_dir / "case.yaml").read_text())
     items = yaml.safe_load((case_dir / "rubric.yaml").read_text())["items"]
     checks = [it for it in items if "check" in it]
-    verdicts, cost = judge(run, case_dir, checks, model) if checks else ({}, 0)
+    verdicts, cost = {}, 0
+    for attempt in range(3 if checks else 0):  # the judge sometimes skips an item
+        try:
+            verdicts, cost = judge(run, case_dir, checks, model)
+            break
+        except RuntimeError:
+            if attempt == 2:
+                raise
     res = []
     for it in items:
         if "exec" in it:

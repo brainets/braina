@@ -118,7 +118,7 @@ def files_section(work, inputs):
 
 def main(run):
     run = Path(run)
-    events = [json.loads(l) for l in (run / "transcript.jsonl").read_text().splitlines() if l.strip()]
+    events = [json.loads(l) for l in (run / "transcript.jsonl").read_text().split("\n") if l.strip()]
     meta = json.loads((run / "meta.json").read_text()) if (run / "meta.json").exists() else {}
     opencode = any("part" in e for e in events)
     steps, answer, facts = (parse_opencode if opencode else parse_claude)(events)

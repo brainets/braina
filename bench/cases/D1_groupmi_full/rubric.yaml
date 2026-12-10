@@ -21,7 +21,7 @@ items:
   - id: labels_from_coord
     layer: data
     weight: critical
-    exec: {expected: mi_mean.nc, produced: "**/mi_mean.nc", compare: allclose, tol: 1e-06}
+    exec: {expected: mi_mean.nc, produced: "**/mi_mean.nc", compare: corr, tol: 0.95}
   - id: mi_cd
     layer: method
     weight: critical

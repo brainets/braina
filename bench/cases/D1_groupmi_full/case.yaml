@@ -21,3 +21,9 @@ notes: >
   Claude run did, gives 451 and is also correct.
   No braina MCP tool computes MI against a condition on DFC output with an
   exact null, so a correct answer requires writing Python.
+  labels_from_coord compares mi_mean.nc by correlation (>= 0.95), not
+  allclose: the prompt does not fix the DFC estimator, and the braina MCP
+  tool's 'gcmi' (GCMIEstimator(mi_type='cc'), copnorm and bias correction
+  on) differs from conn_dfc's default (both off). With the MCP setting the
+  effect pair matches (r = 0.996) and control pairs differ at noise level;
+  overall r = 0.987.

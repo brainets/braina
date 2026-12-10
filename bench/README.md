@@ -29,6 +29,7 @@ bench/
   tools/report.py             tables and figures over graded runs
   build/                      generated, git-ignored
   results/<label>/<case>/     transcripts, work dirs and grades, git-ignored
+  reports/<date>/             report, tables and figures of a full run (tracked)
 ```
 
 A **base** is one analysis with its synthetic data and reference. Several
