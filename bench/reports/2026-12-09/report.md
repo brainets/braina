@@ -1,15 +1,15 @@
 # Braina bench: open models on Blablador and Albert
 
-*Draft, 2026-12-09. 22 cases × 7 open models, one run each (154 runs), graded
+*Draft, 2026-12-09, updated 2026-12-10 (Appendix A: Claude Code with and without braina). 22 cases × 7 open models, one run each (154 runs), graded
 automatically. Raw data: `runs.csv` (one row per run), `items.csv` (one row
 per rubric item), `tables.md` (all tables).*
 
 ## Summary
 
 - **The bench separates the models.** Cases solved (every critical item
-  passed) range from 20/22 (`alias-code`, Blablador) to 2/22 (Ministral 3 8B,
+  passed) range from 20/22 (Qwen3.8 via `alias-code`, Blablador) to 2/22 (Ministral 3 8B,
   Albert). The three Blablador pilot cases had not shown this.
-- **Two tiers.** `alias-code` (20/22) and DeepSeek V4 Flash (16/22) solve most
+- **Two tiers.** Qwen3.8 (`alias-code`, 20/22) and DeepSeek V4 Flash (16/22) solve most
   cases, including the reproductions of the published analyses. Kimi K3 and
   Mistral Large solve 13 each, but stop on 5 of the heaviest cases at the 1 h
   cap. Gemma 4 31B (10), gpt-oss-120b (8) and Ministral 3 8B (2) fail mostly
@@ -36,7 +36,8 @@ per rubric item), `tables.md` (all tables).*
   agent should catch). Seven cases (P1a–P3b) reproduce analyses from Brovelli
   et al. 2015 and Combrisson et al. 2024, 2025.
 - **Models.**
-  - Blablador: `alias-code`, `alias-kimi-k3-1m`, `alias-mistral-large`.
+  - Blablador: `alias-code` (Qwen3.8, as identified in OpenCode's model
+    list on 2026-12-10), `alias-kimi-k3-1m`, `alias-mistral-large`.
   - Albert: `deepseek-v4-flash-0731`, `gemma-4-31b-it`, `gpt-oss-120b`,
     `ministral-3-8b-instruct-2512`.
 - **Harness.** Every model runs in OpenCode 2.4.3 with the same configuration:
@@ -71,7 +72,7 @@ one critical item failed.*
 
 | model                        | provider   |   runs | solved   | critical items passed   |   mean score |   median time (min) |   runs ≥ 1 h |   median input tokens (k) |   no final answer |
 |:-----------------------------|:-----------|-------:|:---------|:------------------------|-------------:|--------------------:|-------------:|--------------------------:|------------------:|
-| alias-code                   | blablador  |     22 | 20/22    | 98%                     |         0.93 |                 5.9 |            0 |                       347 |                 0 |
+| Qwen3.8 (alias-code) | blablador  |     22 | 20/22    | 98%                     |         0.93 |                 5.9 |            0 |                       347 |                 0 |
 | deepseek-v4-flash-0731       | albert     |     22 | 16/22    | 88%                     |         0.83 |                 5.8 |            0 |                        58 |                 0 |
 | alias-kimi-k3-1m             | blablador  |     22 | 13/22    | 78%                     |         0.75 |                21.1 |            5 |                       477 |                 4 |
 | alias-mistral-large          | blablador  |     22 | 13/22    | 65%                     |         0.66 |                14   |            5 |                       330 |                 5 |
@@ -99,7 +100,7 @@ report.
 
 | model                        |   stopped: 1 h cap |   stopped: provider error |   stopped: step limit |   wrong method |   wrong params |   wrong data |   wrong stats |   wrong report |
 |:-----------------------------|-------------------:|--------------------------:|----------------------:|---------------:|---------------:|-------------:|--------------:|---------------:|
-| alias-code                   |                  0 |                         0 |                     0 |              0 |              0 |            0 |             1 |              1 |
+| Qwen3.8 (alias-code) |                  0 |                         0 |                     0 |              0 |              0 |            0 |             1 |              1 |
 | deepseek-v4-flash-0731       |                  0 |                         0 |                     5 |              0 |              0 |            0 |             0 |              1 |
 | alias-kimi-k3-1m             |                  5 |                         0 |                     0 |              2 |              0 |            0 |             0 |              2 |
 | alias-mistral-large          |                  5 |                         0 |                     0 |              1 |              0 |            2 |             1 |              0 |
@@ -128,7 +129,7 @@ report.
 
 | model                        |   median tool calls |   median braina MCP calls | runs with a braina call   | runs loading a skill   |
 |:-----------------------------|--------------------:|--------------------------:|:--------------------------|:-----------------------|
-| alias-code                   |                  27 |                         4 | 95%                       | 95%                    |
+| Qwen3.8 (alias-code) |                  27 |                         4 | 95%                       | 95%                    |
 | deepseek-v4-flash-0731       |                  25 |                         5 | 95%                       | 82%                    |
 | alias-kimi-k3-1m             |                  26 |                         8 | 95%                       | 100%                   |
 | alias-mistral-large          |                  17 |                         4 | 95%                       | 36%                    |
@@ -184,9 +185,9 @@ input tokens in total, as counted by OpenCode (excluding cached tokens).*
      reference. The prompt does not fix the DFC estimator, and the braina MCP
      tool's `'gcmi'` (`GCMIEstimator(mi_type='cc')`, copula and bias
      correction on) differs from `conn_dfc`'s built-in default (both off).
-   - `alias-code` used the MCP setting and found the same effect (r = 0.996 on
+   - Qwen3.8 (`alias-code`) used the MCP setting and found the same effect (r = 0.996 on
      the effect pair, 0.987 overall), but failed a critical item.
-   - The item now requires r ≥ 0.95, which turns `alias-code`'s D1 into a pass.
+   - The item now requires r ≥ 0.95, which turns Qwen3.8's D1 into a pass.
 2. **Plugin inconsistency to fix.** The MCP default estimator for
    `frites_conn_dfc` does not match Frites' own default. The two give
    different numbers for the same request. Either the wrapper should use
@@ -216,10 +217,21 @@ input tokens in total, as counted by OpenCode (excluding cached tokens).*
   it measures consistency, not correctness against a human grader. Many
   sampled failures were clear-cut (no final answer, no tool call). A human
   check of the borderline items, about 50, would make the result firmer.
-- **Unknown models behind the Blablador aliases.** The models served behind
-  `alias-code`, `alias-kimi-k3-1m` and `alias-mistral-large` were not recorded,
-  and the deployments can change. Record `opencode models --verbose` before
-  each run.
+- **Models behind the Blablador aliases.** An alias can be repointed to a
+  new model at any time, and the runs did not record which model answered.
+  `alias-code` was identified as Qwen3.8 one day after the run, on
+  2026-12-10, and is assumed unchanged; its size was not recorded. The
+  models behind `alias-kimi-k3-1m` and `alias-mistral-large` were not
+  checked. Record the mapping at run time.
+- **Shared user site.** Open-model runs could `pip install --user` into
+  `~/.local`, which later runs (any model) could import. Frites and
+  statsmodels were installed there on 2026-12-09 at 10:29 and 14:42, so
+  later runs may have found Frites without installing it. The runner now
+  isolates the user site per run.
+- **Reasoning effort and OpenCode version not controlled.** No run chose a
+  model variant, so each provider's default reasoning effort applied and was
+  not recorded; OpenCode was 2.4.3 at the time (now 2.5.1). Scores are for
+  the default variant of each model.
 - **Harness.** All models ran in OpenCode, so scores belong to a model *in
   OpenCode*. A model may do better in other agent software. The bench does not
   compare Claude with open models for this reason.
@@ -240,3 +252,66 @@ input tokens in total, as counted by OpenCode (excluding cached tokens).*
    one open model (e.g. DeepSeek) in both Claude Code (through an
    Anthropic-compatible proxy) and OpenCode on the 22 cases, to measure the
    harness effect with the model held fixed.
+
+## Appendix A. Claude Code with and without braina
+
+*Added 2026-12-10. 22 cases × 4 arms, one run each (88 runs). Raw data:
+`claude/runs.csv`, `claude/items.csv`, `claude/tables.md`.*
+
+This test asks what the plugin adds for one strong model. It is not part of
+the ranking: Claude Opus 5.5 ran in Claude Code, the same model and settings in
+every arm, and only two things changed:
+
+- **braina on or off.** Off removes exactly braina's 34 MCP tools, its 5
+  skills and the MCP-resource tools (checked in each run's tool list).
+- **Python environment.** *Libraries installed*: a shared environment with
+  Frites 0.4.6, HOI 0.0.7, MNE and statsmodels first on the PATH. *Empty*: a
+  new environment for every run with only Python 3.12 and pip, so each arm has
+  to get the libraries itself.
+
+| Python environment | braina | Cases solved | Critical items passed | Mean score | Runs calling a braina tool | Runs installing packages | Median time (min) | Median cost (USD) |
+|---|---|---|---|---|---|---|---|---|
+| empty | with | **21/22** | 98 % | 0.97 | 12/22 | 2/22 | 1.7 | 0.56 |
+| empty | without | 13/22 | 78 % | 0.81 | 0/22 | 17/22 | 1.6 | 0.45 |
+| libraries installed | with | 19/22 | 96 % | 0.95 | 1/22 | 0/22 | 1.2 | 0.45 |
+| libraries installed | without | 18/22 | 94 % | 0.92 | 0/22 | 0/22 | 1.3 | 0.41 |
+
+![Every Claude run, by case and arm](claude/fig1_runs.png)
+
+![Rubric items passed per layer, Claude arms](claude/fig3_layers.png)
+
+- **With the libraries installed, braina makes no measurable difference.**
+  19 vs 18 cases, and the cases that differ go both ways (A3, P2b, P3b better
+  with braina; A2, P3a better without). Claude wrote its own Frites and HOI
+  scripts in both arms and called a braina tool in 1 run of 22.
+- **From an empty environment, braina adds 8 cases (21 vs 13).** With braina,
+  Claude used the MCP tools (12 runs) or ran its scripts with the Python
+  environment the plugin ships (9 runs), and installed packages twice.
+  Without braina, it installed packages in 17 runs, but often only NumPy and
+  SciPy: in P2a, P2b, P1b and B3 it then **re-implemented** GCMI, interaction
+  information, covariance-based Granger causality or O-information by hand,
+  and failed the method items that ask for the library call. Method items fell
+  from 100 % to 69 % and statistics items from 100 % to 73 %.
+- **The cost is small.** Braina adds about 0.1 USD and a few seconds per case.
+- **Reading.** Braina's value for a strong model lies in providing a working,
+  correct toolchain, not in teaching the methods: once Frites and HOI are
+  importable, Claude does as well without the plugin.
+
+**Caveats.**
+
+- One run per arm and case; differences of 1–2 cases are noise. The 8-case gap
+  in the empty condition is not.
+- A Claude judge graded Claude runs. The rubric items for these cases are
+  mostly method and parameter checks that are clear-cut, but the judge is not
+  independent of the graded model.
+- **Leak through the user site.** Agents could still call the system Python,
+  which reads `~/.local`. Frites 0.4.6 and statsmodels were there, installed
+  by open-model runs on 2026-12-09 (`pip install` outside their work folder).
+  In the empty condition 6 runs without braina (3 solved) and 5 with braina
+  (5 solved) used it. This helped the without-braina arm, which otherwise had
+  no Frites, so the 8-case gap is if anything understated. The runner now
+  gives every run its own user site (`PYTHONUSERBASE`).
+- Rubrics reward calling the named library function. A correct hand-written
+  estimator still fails those items; this is intended (the cases ask for the
+  Frites or HOI analysis) but it makes the without-braina arm look worse on
+  method than on the science.

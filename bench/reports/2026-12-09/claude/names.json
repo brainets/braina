@@ -1,0 +1,4 @@
+{"claude-opus-5-5 + braina, empty env": "with braina, empty env",
+ "claude-opus-5-5 without braina, empty env": "without braina, empty env",
+ "claude-opus-5-5 + braina, libs installed": "with braina, libs installed",
+ "claude-opus-5-5 without braina, libs installed": "without braina, libs installed"}

@@ -10,6 +10,9 @@
 # The research-desk plugin is always off, so braina is the only difference.
 # BENCH_PYENV=<venv> puts that Python environment first on PATH, for both
 # agents (used to give runs with and without braina the same libraries).
+# BENCH_PYENV=empty creates a fresh environment for this run with only
+# Python and pip, so anything the agent installs stays in it and cannot
+# reach the next run.
 #
 # The agent works in $BENCH_RUN_ROOT/<label>/<case>/work (default
 # ~/.cache/braina-bench), outside the repo, so it does not read braina's
@@ -42,8 +45,19 @@ prompt="$(cat "$case_dir/prompt.md")
 Work only in the current directory: write every script, figure and output file here, not in parent or temporary folders."
 
 plugin=${BENCH_PLUGIN:-on}
-if [ -n "${BENCH_PYENV:-}" ]; then
-  export VIRTUAL_ENV=$BENCH_PYENV PATH=$BENCH_PYENV/bin:$PATH
+# Agents can always call the system Python and pip install --user. Give
+# every run its own user site, so nothing reaches ~/.local and packages
+# installed there (by the user or by an earlier run) are not visible.
+export PYTHONUSERBASE=$root/$label/$name/userbase
+rm -rf "$PYTHONUSERBASE"
+pyenv=${BENCH_PYENV:-}
+if [ "$pyenv" = empty ]; then
+  pyenv=$root/$label/$name/venv
+  rm -rf "$pyenv"
+  uv venv -q --python 3.12 "$pyenv" && VIRTUAL_ENV=$pyenv uv pip install -q pip
+fi
+if [ -n "$pyenv" ]; then
+  export VIRTUAL_ENV=$pyenv PATH=$pyenv/bin:$PATH
 fi
 if [ "$plugin" = off ]; then
   settings='{"enabledPlugins":{"braina@braina-plugins":false,"research-desk@synced":false}}'
@@ -92,6 +106,8 @@ secs=$(( $(date +%s) - start ))
 # Agents sometimes install packages in their folder: keep only their own files.
 rsync -a --exclude '.*/' --exclude venv --exclude __pycache__ --exclude site-packages \
   "$work/" "$out/work/"
+# and folders filled by pip install --target (they hold *.dist-info entries)
+find "$out/work" -name '*.dist-info' -prune -printf '%h\n' 2>/dev/null | sort -u | xargs -r rm -rf
 cat > "$out/meta.json" <<EOF
 {"case": "$name", "label": "$label", "agent": "$agent", "model": "$model",
  "plugin": "$plugin", "pyenv": "${BENCH_PYENV:-}", "exit": $code, "wall_s": $secs, "date": "$(date -Iseconds)",

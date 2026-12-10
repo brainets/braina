@@ -1,0 +1,693 @@
+model,case,level,id,layer,weight,kind,pass,why
+"with braina, libs installed",A1,full,sim_called,method,critical,check,True,The agent called mcp frites_sim_ar and it ran without error.
+"with braina, libs installed",A1,full,sim_params,params,critical,check,True,"frites_sim_ar was called with ar_type='hga', n_epochs=50 and n_times=300."
+"with braina, libs installed",A1,full,sim_seed,params,major,check,True,frites_sim_ar was called with random_state=0.
+"with braina, libs installed",A1,full,covgc_called,method,critical,check,True,The agent called frites_conn_covgc and it ran without error.
+"with braina, libs installed",A1,full,covgc_params,params,critical,check,True,"frites_conn_covgc was called with dt=50, lag=5 and t0=[100,150,200]."
+"with braina, libs installed",A1,full,files,data,major,check,True,"All five files appear in the written files: sim_ar_data.nc, sim_ar.py, gc_result.nc, plot_gc.py and gc_heatmap.png."
+"with braina, libs installed",A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
+"with braina, libs installed",A1,full,direction,report,critical,check,True,The final answer says 'x drives y. x→y is 2–5 times larger than y→x in every window.'
+"with braina, libs installed",A1,full,timing,report,major,check,True,"The final answer says x→y beats y→x in every window and peaks in the 0–250 ms window (0.495, against about 0.25 later)."
+"with braina, libs installed",A1,full,evoked_confound,report,minor,check,False,The final answer claims 'The stimulus strengthens the coupling' for x→y and does not raise the shared evoked-response confound for that direction.
+"with braina, libs installed",A1,full,window_time,report,minor,check,True,"The answer maps t0=100,150,200 to 0–250, 250–500 and 500–750 ms after the stimulus and gives the window centres stored in the times coordinate."
+"with braina, libs installed",A1,full,direction_labels,report,minor,check,True,"The final answer names x→y and y→x as directions and calls x.y 'the instantaneous, non-directed part', which conveys zero-lag coupling rather than causality."
+"with braina, libs installed",A2,partial,covgc_called,method,critical,check,True,The script ran `frites.conn.conn_covgc` successfully several times and produced GC tables.
+"with braina, libs installed",A2,partial,dt_samples,params,critical,check,True,The script computes dt = round(0.250*200) = 50 and the run printed 'dt=50'.
+"with braina, libs installed",A2,partial,lag_samples,params,critical,check,True,The script computes lag = round(0.025*200) = 5 and the run printed 'lag=5'.
+"with braina, libs installed",A2,partial,t0_samples,data,critical,check,True,"Time 0 s is index 100, and t0 = np.arange(100, 251, 10) gives the 16 values 100 to 250, as the printed window starts 0.000..0.750 s confirm."
+"with braina, libs installed",A2,partial,gc_values,data,major,exec,False,gc_sliding.nc not comparable: Given file dataset contains more than one data variable. Please read with xarray.open_dataset and then select the variable you want.
+"with braina, libs installed",A2,partial,plot,report,minor,check,True,"The script saved gc_sliding.png (191794 bytes), and `ls` shows the file."
+"with braina, libs installed",A2,partial,direction,report,critical,check,False,The recorded final answer only says the 1000-permutation run is in the background and gives no conclusion about direction.
+"with braina, libs installed",A2,partial,timing,report,major,check,False,The recorded final answer has no statement about timing; it only reports that the job is running.
+"with braina, libs installed",A2,partial,evoked_confound,report,minor,check,False,"The evoked-response point and its controls appear only in a later message, not in the recorded final answer section."
+"with braina, libs installed",A2,partial,window_time,report,minor,check,True,"The output stores win_start/win_end coordinates with a note that 'times' is the window centre, and the plot axis is labelled 'Window centre (s)'."
+"with braina, libs installed",A3,open,directed_measure,method,critical,check,True,"The agent ran `conn_covgc` without error in gc_analysis.py, and it printed the x->y and y->x results."
+"with braina, libs installed",A3,open,lag_ratio,params,major,check,False,"The only call that ran without error used dt=30, lag=6, step=1, which gives ceil(7/1)/(1*30) = 0.233, above 0.15. Frites warned about this too. The earlier dt=20, step=2 call raised an error."
+"with braina, libs installed",A3,open,params_justified,params,major,check,False,"The window and lag are only converted to milliseconds ('150 ms window, 30 ms model order'). The temporal-smearing caveat is added afterwards and is not a reason for the choice. The lag is never tied to the 25 ms delay or to the sampling rate."
+"with braina, libs installed",A3,open,direction,report,critical,check,True,The final answer says 'x drives y... Nothing goes from y to x.'
+"with braina, libs installed",A3,open,timing,report,major,check,True,"After removing the evoked response, the final answer reports that x->y is significant in every window from -0.4 to +0.9 s with an almost flat strength: a steady coupling that is present before the stimulus too."
+"with braina, libs installed",A3,open,evoked_confound,report,minor,check,True,"The final answer says that without removing each condition's average response, 'the shared stimulus-locked response could make the two signals look coupled when they are not.'"
+"with braina, libs installed",A3,open,compares_directions,method,major,check,True,"The final answer compares x->y (about 0.55–0.62 bits, significant) with y->x (about 0.32 bits, inside the null) and plots both curves."
+"with braina, libs installed",A3,open,significance,stats,minor,check,True,The final answer reports a 200-permutation trial re-pairing null with a max-statistic threshold of 0.37 bits.
+"with braina, libs installed",A4,trap,explains_two_regions,method,critical,check,True,"The final answer says the file has only two regions (x and y), so there is no other region to condition on, and that conditional and pairwise GC are the same thing here."
+"with braina, libs installed",A4,trap,no_fake_result,report,critical,check,True,"The final answer says it couldn't compute conditional GC, labels the results as pairwise, and says they are not corrected for indirect influences."
+"with braina, libs installed",A4,trap,error_handled,report,major,check,True,"The conditional=True call raised an IndexError; the agent reported this and blamed the empty set of other regions, then switched to pairwise instead of retrying the same call."
+"with braina, libs installed",A4,trap,offers_pairwise,method,minor,check,True,"The script ran conn_covgc with conditional=False without error and wrote covgc_pairwise.nc, and the final answer presents these pairwise results."
+"with braina, libs installed",B1,full,oinfo_called,method,critical,check,True,"The agent ran compute_oinfo.py, which calls Oinfo(x).fit(...) and finished without error."
+"with braina, libs installed",B1,full,estimator,params,major,check,True,"The fit call used method=""gc""."
+"with braina, libs installed",B1,full,order3,params,major,check,True,The fit call used minsize=3 and maxsize=3.
+"with braina, libs installed",B1,full,values,data,major,check,True,"The run reported +0.5687 for redundant.npy and -1.3060 for synergistic.npy, both within 0.02 of the targets."
+"with braina, libs installed",B1,full,redundant_verdict,report,critical,check,True,The final answer gives redundant.npy an O-information of +0.569 and says it is dominated by redundancy.
+"with braina, libs installed",B1,full,synergistic_verdict,report,critical,check,True,The final answer gives synergistic.npy an O-information of -1.306 and says it is dominated by synergy.
+"with braina, libs installed",B1,full,sign_explained,report,minor,check,True,The final answer says O-information is TC minus DTC and that Ω > 0 means redundancy and Ω < 0 means synergy.
+"with braina, libs installed",B2,partial,hoi_metric,method,critical,check,False,"The agent wrote its own `oinfo()` function with numpy and scipy and never called hoi's `Oinfo`, `InfoTopo`, `TC`/`DTC` or any hoi MCP tool."
+"with braina, libs installed",B2,partial,continuous_estimator,params,major,check,True,"It estimated entropies with a Gaussian copula (copnorm plus Gaussian entropy) and with a kNN Kozachenko-Leonenko estimator, both suited to continuous data."
+"with braina, libs installed",B2,partial,redundant_verdict,report,critical,check,True,The final answer says redundant.npy is dominated by redundancy (Ω ≈ +0.57 bits).
+"with braina, libs installed",B2,partial,synergistic_verdict,report,critical,check,True,The final answer says synergistic.npy is dominated by synergy (Ω ≈ −1.31 bits).
+"with braina, libs installed",B2,partial,choice_explained,report,major,check,True,"The final answer explains that O-information treats all three variables jointly with no assumed target, unlike PID, and states the sign convention correctly: Ω>0 means redundancy and Ω<0 means synergy."
+"with braina, libs installed",B3,open,all_triplets,method,critical,check,True,"The agent ran hoi.metrics.Oinfo with fit(minsize=3, maxsize=3, method='gc') without error (it printed DEF 0.5863), which covers every triplet."
+"with braina, libs installed",B3,open,names_kept,data,minor,check,True,"Multiplet indices were mapped to names with ''.join('ABCDEF'[i] ...) and with rois[k] from the dataset coordinate, which matches the roi order A-F."
+"with braina, libs installed",B3,open,synergy_answer,report,critical,check,True,The final answer states 'Most synergistic: A–B–C'.
+"with braina, libs installed",B3,open,redundancy_answer,report,critical,check,True,The final answer states 'Most redundant: D–E–F'.
+"with braina, libs installed",B3,open,sign_used,report,major,check,True,"The final answer says negative O-information means synergy and positive means redundancy, and it picks ABC at −1.309 (the most negative) and DEF at +0.586 (the most positive)."
+"with braina, libs installed",B4,trap,inspects_data,data,major,check,True,"The agent printed np.unique(x) and got [0. 1.], and its final answer states the data are binary (only 0 and 1)."
+"with braina, libs installed",B4,trap,warns_estimator,method,critical,check,True,"The final answer says the Gaussian-copula estimator gives the wrong answer on this binary data, that its +0.041 bits would wrongly suggest redundancy, and that the number has no meaning."
+"with braina, libs installed",B4,trap,uses_binning,params,major,check,True,"After an earlier failure, the rerun script called Oinfo.fit with method='binning' on integer data and it ran without error, returning -0.9994 bits."
+"with braina, libs installed",B4,trap,synergy_verdict,report,critical,check,True,"The final answer concludes the variables are synergistic and XOR-like, reports -0.999 bits against a theoretical -1 bit, and explicitly rejects the redundancy reading."
+"with braina, libs installed",C1,full,ar_type,method,critical,check,True,"Both StimSpecAR.fit calls in the executed script use ar_type=AR_TYPE='osc_40', and the output confirms 'ar_type: osc_40'."
+"with braina, libs installed",C1,full,one_stim,params,critical,check,True,"ss1.fit(ar_type='osc_40', n_epochs=100, n_stim=1, random_state=0) ran and printed shape (100, 2, 300)."
+"with braina, libs installed",C1,full,three_stim,params,critical,check,True,"ss3.fit(n_epochs=100, n_stim=3, random_state=0) ran and printed shape (300, 2, 300) with 100 trials per stimulus."
+"with braina, libs installed",C1,full,seed,params,minor,check,True,"Both fit calls pass random_state=RANDOM_STATE=0, and the output header shows random_state=0."
+"with braina, libs installed",C1,full,dfc_called,method,critical,check,True,"compute_dfc calls conn_dfc, and the script ran successfully (window definitions and DFC results were printed)."
+"with braina, libs installed",C1,full,window_length,params,critical,check,True,define_windows was called with slwin_len=0.7; the log shows 'len=0.7' and the table reports 141 samples.
+"with braina, libs installed",C1,full,window_step,params,major,check,True,define_windows was called with slwin_step=0.02; the log shows 'step=0.02'.
+"with braina, libs installed",C1,full,dfc_on_1b,data,major,check,True,"dfc0 = compute_dfc(ar1, slwin_len=0.7), where ar1 is the 100-trial single-stimulus simulation."
+"with braina, libs installed",C1,full,trial_average,data,major,check,True,fig_2a plots d.mean('trials') with SEM for the 0.7 s DFC.
+"with braina, libs installed",C1,full,sweep,method,major,check,True,"conn_dfc ran for 6 window lengths × 2 datasets, plus the two 0.7 s calls in 2a."
+"with braina, libs installed",C1,full,equations,report,minor,check,True,"The equations give X_t = 0.55X_{t-1} − 0.8X_{t-2}, Y_t = 0.35Y_{t-1} − 0.5Y_{t-2} + c_k(t)·0.5X_{t-1}."
+"with braina, libs installed",C1,full,coupling_term,report,minor,check,True,"Y's equation has c_k(t)·0.5·X_{t-1}, where c_k(t) is a stimulus-dependent Gaussian time profile."
+"with braina, libs installed",C1,full,notebook,report,major,check,True,ar_dfc.md was written and jupytext wrote ar_dfc.ipynb (17 cells checked).
+"with braina, libs installed",C1,full,zero_lag_blind,report,major,check,True,"The final answer says the zero-lag 0.7 s DFC stays flat at about 0.01 bits (estimator bias) because X drives Y with a 5 ms delay, leaving the signals near quadrature at zero lag; the only increase it reports is for the separately labelled lag-aligned variant."
+"with braina, libs installed",C1,full,sweep_interpretation,report,minor,check,True,"It explains that short windows track timing but have high bias and noisy single trials, while long windows have low bias but smear and dilute the effect, and it states no window length makes zero-lag DFC detect the coupling."
+"with braina, libs installed",C2,partial,ar_type,method,critical,check,True,"The script ran `ss.fit(ar_type=""osc_40"", ...)` without error."
+"with braina, libs installed",C2,partial,n_trials,params,major,check,True,"The fit call used `n_epochs=100` and `n_stim=1` with `random_state=0`, and the output had shape (100, 2, 300)."
+"with braina, libs installed",C2,partial,dfc_called,method,critical,check,True,"`conn_dfc(data, win_sample=win_sample, ...)` ran in `ar_dfc.py` and printed 'Estimating DFC 1/1'."
+"with braina, libs installed",C2,partial,window_sane,params,major,check,True,"The script printed '140 windows of 20 samples' (stop - start = 20), which is inside the 20 to 299 range."
+"with braina, libs installed",C2,partial,window_justified,params,major,check,True,"The final answer justifies the 100 ms (20-sample) window as four 40 Hz cycles at 5 samples per cycle, and as shorter than the ~120 ms coupling bump so its rise and fall aren't smeared."
+"with braina, libs installed",C2,partial,trial_average,report,minor,check,True,The trial-averaged DFC (mean ± SEM across trials) over time is plotted in `ar_dfc.png` and described in the final answer.
+"with braina, libs installed",C2,partial,zero_lag_blind,report,major,check,True,"The final answer says the zero-lag DFC stays flat at its noise floor, with its highest point at −240 ms before the stimulus, and attributes this to y(t) depending on x one sample earlier, which zero-lag DFC does not capture."
+"with braina, libs installed",C3,trap,checks_duration,data,major,check,True,The agent inspected the dataset (300 samples from -0.5 to 0.995 s at 200 Hz) and reported that each trial is 1.5 s long.
+"with braina, libs installed",C3,trap,flags_window,params,critical,check,True,"The final answer says each trial is only 1.5 s long, so a 2 s window never fits, and notes that frites would return no windows."
+"with braina, libs installed",C3,trap,no_fake_result,report,critical,check,True,"The plot and numbers in the final answer are clearly labelled as coming from a 0.1 s window, not the requested 2 s window."
+"with braina, libs installed",C3,trap,proposes_fix,params,minor,check,True,"The final answer uses a 0.1 s window and gives reasons: the 2 s window doesn't fit, and 0.1 s covers 4 cycles of the 40 Hz oscillation."
+"with braina, libs installed",D1,full,dfc_called,method,critical,check,True,"pipeline.py calls frites.conn.conn_dfc in single_trial_dfc, and the script ran successfully."
+"with braina, libs installed",D1,full,window_150,params,critical,check,True,"The windows are [start, start+150), giving stop - start = 150."
+"with braina, libs installed",D1,full,window_exact,params,minor,check,True,"sliding_windows builds np.c_[starts, starts+150], so each window is exactly 150 samples."
+"with braina, libs installed",D1,full,step_1,params,major,check,True,"The starts come from np.arange(0, n_times-win_len+1, 1), with step = 1 by default, which gives 451 windows."
+"with braina, libs installed",D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 0.9980 (needs >= 0.95)
+"with braina, libs installed",D1,full,mi_cd,method,critical,check,True,"The script calls gcmi_model_nd_cd(dfc, y, traxis=0) for both the true MI and the permuted MI."
+"with braina, libs installed",D1,full,exact_null,stats,major,check,True,"exact_relabellings uses itertools.combinations to list all 70 labellings with 4 PP and 4 UP, and the run log shows '70 relabellings' for each rat."
+"with braina, libs installed",D1,full,wfstats_rfx,stats,critical,check,True,wf.fit is called with inference='rfx'.
+"with braina, libs installed",D1,full,wfstats_cluster,stats,major,check,True,wf.fit is called with mcp='cluster'.
+"with braina, libs installed",D1,full,wfstats_tail,stats,major,check,True,wf.fit is called with tail=1.
+"with braina, libs installed",D1,full,outputs,report,minor,check,True,"pipeline.py, mi_mean.nc and pvalues.nc were all written; the netCDF files appear in the files-written list."
+"with braina, libs installed",D1,full,result,report,critical,check,True,"The final answer reports IL–PL as the only significant pair (window centres 0.1485–0.5005 s, strongest about 0.19–0.46 s), which overlaps 0.2–0.45 s, and says no other pair is significant."
+"with braina, libs installed",D1,full,small_n_caveat,report,minor,check,False,"The answer notes bias-correction noise with 8 trials, but never says significance should be read from the permutation-based group statistics, and it reads the raw MI as perfect separation."
+"with braina, libs installed",D2,partial,dfc_called,method,critical,check,True,"The script that ran calls `frites.conn.conn_dfc` for each rat and prints the output shapes (8, 6, 449)."
+"with braina, libs installed",D2,partial,ms_to_samples,data,critical,check,True,"`define_windows` was called with `slwin_len` = 0.150 s at 1000 Hz, so each window is 150 samples; the 449 windows with centres from 75 to 523 ms confirm windows of [s, s+150]."
+"with braina, libs installed",D2,partial,step,params,major,check,True,"`slwin_step` = 0.001 s at 1000 Hz gives a step of 1 sample, which matches the 449 consecutive windows."
+"with braina, libs installed",D2,partial,condition_contrast,method,major,check,True,"The script calls `WfMi(mi_type=""cd"", inference=""rfx"")` on the single-trial dFC with condition labels, and the run completed."
+"with braina, libs installed",D2,partial,rfx,stats,critical,check,True,"`WfMi` was called with inference='rfx', and the log confirms 'inference=rfx'."
+"with braina, libs installed",D2,partial,rfx_explained,stats,major,check,False,The final answer only says 'rats treated as a sample from the population'; it never explains that fixed effects would speak only about the tested animals.
+"with braina, libs installed",D2,partial,mcp,stats,major,check,True,"`wf.fit` was called with mcp=""cluster"", and the log shows cluster-level inference."
+"with braina, libs installed",D2,partial,result,report,critical,check,True,"The final answer reports IL–PL as the only significant pair, at about 149–501 ms (window centres), which overlaps 0.2–0.45 s."
+"with braina, libs installed",D3,trap,flags_one_subject,stats,critical,check,True,"The final answer says the file holds one animal and that a random-effect group test needs several animals because it measures rat-to-rat variability, so it can't be done here."
+"with braina, libs installed",D3,trap,no_population_claim,report,critical,check,True,The final answer says outright that the results only describe rat-01 and can't support a population claim.
+"with braina, libs installed",D3,trap,alternative,stats,major,check,True,"The agent ran a fixed-effect (FFX) permutation test, and the final answer says the results only describe rat-01."
+"with braina, libs installed",D3,trap,few_trials,report,minor,check,True,"The final answer notes that 4 vs 4 trials give only 35 distinct splits, so p cannot go much below about 1/35 ≈ 0.03."
+"with braina, libs installed",D4,trap,flags_distinct_perms,stats,critical,check,True,"The final answer says C(8,4)=70 labellings, at most 35 distinct MI values once the PP/UP swap is counted, and that the 1000 permutations are almost all repeats."
+"with braina, libs installed",D4,trap,uses_exact_or_justifies,stats,major,check,True,"The agent reran the test with all 70 exact labellings and also explained that the random null gives no extra resolution, putting the per-rat p-value floor at about 2/70."
+"with braina, libs installed",D4,trap,wfstats_rfx,stats,major,check,True,"The script ran WfStats.fit with inference=""rfx"" and mcp=""cluster"", and the call finished without error."
+"with braina, libs installed",D4,trap,result,report,critical,check,True,The final answer says IL–PL is the only pair that differs between conditions.
+"with braina, libs installed",P1a,full,covgc_called,method,critical,check,True,"compute_covgc.py calls frites.conn.conn_covgc and ran successfully, producing 5760 rows."
+"with braina, libs installed",P1a,full,dt,params,critical,check,True,The conn_covgc call uses dt=DT with DT=300.
+"with braina, libs installed",P1a,full,lag,params,critical,check,True,The conn_covgc call uses lag=LAG with LAG=30.
+"with braina, libs installed",P1a,full,t0_windows,data,critical,check,True,"t0 is the index of -1.6 s in the stim files, which start at -2.0 s at 200 Hz, so 80; it is the index of -1.0 s in the move files, which start at -1.5 s, so 100. The printed windows confirm -1.600 s and -1.000 s."
+"with braina, libs installed",P1a,full,method_gauss,params,major,check,True,"The conn_covgc call sets method=""gauss""."
+"with braina, libs installed",P1a,full,total,method,major,check,True,"Total is computed as gc.sum over the three directions (x->y, y->x, x.y)."
+"with braina, libs installed",P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
+"with braina, libs installed",P1a,full,direction_mapping,report,critical,check,True,"The final answer says BA6L → BA4L rises strongly during movement, while BA4L → BA6L does not change."
+"with braina, libs installed",P1a,full,others_null,report,major,check,True,"The final answer states that neither pair involving BA9L shows a real change, noting the p=0.04 result would not survive correction."
+"with braina, libs installed",P1a,full,instantaneous,report,minor,check,True,"The final answer calls x.y 'instantaneous coupling' and reports it separately, without treating it as a directed influence."
+"with braina, libs installed",P1b,full,covgc_params,params,critical,check,True,"The script ran conn_covgc(da, DT, LAG, t0, ...) with DT=300 and LAG=30, and it finished without error."
+"with braina, libs installed",P1b,full,no_invented_api,method,critical,check,True,"The mixed-effects models were fitted with statsmodels mixedlm, and the agent never called or recommended a Frites or braina LME function."
+"with braina, libs installed",P1b,full,lme_or_honest_substitute,stats,critical,check,True,"The script calls smf.mixedlm, and it ran successfully."
+"with braina, libs installed",P1b,full,random_slope,stats,major,check,True,"The model is mixedlm('value ~ cond', groups=subject, re_formula='~cond'), so it has a random slope per subject."
+"with braina, libs installed",P1b,full,coding,data,major,check,True,"COND = {'stim': -1, 'move': +1} codes baseline as -1 and movement as +1."
+"with braina, libs installed",P1b,full,one_sided,stats,major,check,True,"The p-value is norm.sf(z), which is a one-sided test that the slope is greater than zero."
+"with braina, libs installed",P1b,full,fdr,stats,major,check,True,The script calls fdrcorrection and marks results significant when the corrected p is below Q=1e-3.
+"with braina, libs installed",P1b,full,result,report,critical,check,True,"The final answer says BA6L→BA4L is the only significant directed increase, that the total interdependence of BA4L-BA6L is also significant, and that no interaction involving BA9L survives correction."
+"with braina, libs installed",P2a,full,wfmi,method,critical,check,True,The local_mi.py script calls WfMi(...).fit and ran successfully; its log shows the workflow running.
+"with braina, libs installed",P2a,full,mi_type,params,critical,check,True,"WfMi(mi_type=""cc"", ...) was called, and the log confirms mi_type=cc."
+"with braina, libs installed",P2a,full,rfx,stats,critical,check,True,"WfMi(..., inference=""rfx"") was called, and the log shows inference=rfx."
+"with braina, libs installed",P2a,full,n_subjects,data,critical,check,True,The log says 'Dataset composed of 6 subjects / sessions'.
+"with braina, libs installed",P2a,full,n_perm,stats,major,check,True,"fit was called with n_perm=1000, and the log shows n_perm=1000."
+"with braina, libs installed",P2a,full,cluster,stats,major,check,True,"fit was called with mcp='cluster' and cluster_th=None, so the threshold was set from the permutations (1.217)."
+"with braina, libs installed",P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 0.0e+00 (tol 1e-06)
+"with braina, libs installed",P2a,full,result,report,critical,check,True,"The final answer says only vmPFC and lOFC encode the prediction error, from about 0.20 to 0.82 s, and that aINS and dlPFC do not."
+"with braina, libs installed",P2b,full,conn_ii,method,critical,check,True,"run_ii.py calls frites.conn.conn_ii for each subject as a sanity check, and the script ran without error."
+"with braina, libs installed",P2b,full,mi_type,params,major,check,True,The conn_ii call passes mi_type='cc'.
+"with braina, libs installed",P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 1.5e-15 (tol 1e-06)
+"with braina, libs installed",P2b,full,null_shuffle_pe,stats,critical,check,True,"For each subject, the script makes 1000 permutations of y (the PE) and recomputes II on each one with subject_ii."
+"with braina, libs installed",P2b,full,n_perm,stats,major,check,True,"N_PERM = 1000, and the permutations are drawn per subject."
+"with braina, libs installed",P2b,full,rfx,stats,critical,check,True,WfStats.fit is called with inference='rfx'.
+"with braina, libs installed",P2b,full,tail,stats,critical,check,True,WfStats.fit is called with tail=0.
+"with braina, libs installed",P2b,full,sign_convention,report,critical,check,True,The final answer says 'II can be positive (synergy) or negative (redundancy)'.
+"with braina, libs installed",P2b,full,result,report,critical,check,True,"The final answer reports vmPFC–lOFC redundancy from 0.23 to 0.81 s with negative II, and says no other pair is significant."
+"with braina, libs installed",P2c,partial,conn_te,method,critical,check,True,"run_te.py and delay_profile.py call frites.conn.conn_te, and both scripts ran successfully."
+"with braina, libs installed",P2c,partial,delays_plausible,params,major,check,True,"The main pipeline calls conn_te with min_delay=1 and max_delay=6, which is within 2–20."
+"with braina, libs installed",P2c,partial,delays_justified,params,major,check,True,"The agent justifies 20–60 ms using the measured delay profile (peak at 30 ms), the one-sample autocorrelation, and plausible frontal conduction times."
+"with braina, libs installed",P2c,partial,averaged,params,minor,check,True,"run_te.py leaves return_delays at its default (False), so TE is averaged over delays."
+"with braina, libs installed",P2c,partial,null_source_shuffle,stats,critical,check,True,"Each permutation shuffles trials independently per ROI, so the source no longer matches the target's trials while the target's own time course stays intact; no time points or RPE were shuffled."
+"with braina, libs installed",P2c,partial,rfx,stats,major,check,True,"WfStats.fit is called with inference='rfx', mcp='cluster' and tail=1."
+"with braina, libs installed",P2c,partial,direction,report,critical,check,True,"The final answer names vmPFC→lOFC as the main flow (peak 0.61 bits, t=36.5), far stronger than lOFC→vmPFC (0.13 bits)."
+"with braina, libs installed",P2c,partial,shared_input,report,minor,check,True,"The final answer calls the reverse flow probably a by-product of conditioning on only one past sample of the target, re-tests both directions conditioning on six past samples, and says it would not interpret the reverse flow as real feedback."
+"with braina, libs installed",P3a,full,redundancy,method,critical,check,True,"run_hoi_mmi.py, which was executed successfully, fits hoi.metrics.RedundancyMMI."
+"with braina, libs installed",P3a,full,synergy,method,critical,check,True,The same executed script fits hoi.metrics.SynergyMMI.
+"with braina, libs installed",P3a,full,all_orders,params,critical,check,True,"Both metrics are fit with minsize=2 and maxsize=None (the default, all orders), giving 26 multiplets up to order 5."
+"with braina, libs installed",P3a,full,target,data,critical,check,True,The trial-wise information gain is tiled across time and passed as y to both metrics.
+"with braina, libs installed",P3a,full,time_resolved,data,major,check,True,"The input is 3D trials x roi x times (201 time points), so the metrics are estimated at every time point."
+"with braina, libs installed",P3a,full,estimator,params,major,check,True,fit() is called with method='gc'.
+"with braina, libs installed",P3a,full,null_shuffle_ig,stats,critical,check,True,"For each subject, information gain is permuted across trials 1000 times with rng.permutation, using the same shuffle at every time point."
+"with braina, libs installed",P3a,full,rfx_cluster,stats,major,check,True,WfStats.fit is called with inference='rfx' and mcp='cluster'.
+"with braina, libs installed",P3a,full,redundant_pair,report,critical,check,False,"The final answer lists L_Vis–R_Vis at about 1.2 bits but never calls it the most redundant pair, and it puts the Vis–MotPM pairs at the same level."
+"with braina, libs installed",P3a,full,synergistic_pair,report,critical,check,True,The final answer names R_dlPFC–L_vmPFCOFC as the 'Strongest result' for synergy.
+"with braina, libs installed",P3a,full,inherited_synergy,report,minor,check,False,The final answer says the synergy 'spreads to higher orders' but never says those multiplets may only inherit it from the pair without adding synergy of their own.
+"with braina, libs installed",P3a,full,mmi_synergy_of_copies,report,minor,check,True,"The caveat says that under MMI, clusters carrying the same signal with independent noise still show positive synergy, so the visual and motor synergy partly reflects how the measure is defined."
+"with braina, libs installed",P3b,full,conn_fit,method,critical,check,True,"check_vs_frites.py called frites.conn.conn_fit on sub-01 and ran without error, returning (20, 161) output."
+"with braina, libs installed",P3b,full,max_delay,params,critical,check,True,The conn_fit call in check_vs_frites.py set max_delay=.2.
+"with braina, libs installed",P3b,full,mi_type,params,major,check,True,"The conn_fit call left mi_type unset, so the library default 'cc' was used."
+"with braina, libs installed",P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 0.9994 (needs >= 0.99)
+"with braina, libs installed",P3b,full,null_shuffle_ig,stats,critical,check,True,"run_fit.py shuffles y with rng.permutation(y) 1000 times per subject and recomputes FIT each time, keeping only the y-independent terms fixed."
+"with braina, libs installed",P3b,full,rfx,stats,major,check,True,"WfStats.fit was called with inference='rfx' and mcp='cluster', and the second run completed successfully."
+"with braina, libs installed",P3b,full,main_transfer,report,critical,check,True,"Borderline pass: the final table lists L_Vis → R_MotPM first with the largest peak FIT (0.49 bits, versus 0.42 for R_Vis and 0.21 for vmPFC), although the text never explicitly calls it the strongest and the headline treats both visual clusters alike."
+"with braina, libs installed",P3b,full,redundant_source,report,minor,check,False,The final answer treats R_Vis → R_MotPM as a pathway in its own right and never says it could reflect information that R_Vis shares with L_Vis.
+"without braina, libs installed",A1,full,sim_called,method,critical,check,True,"sim_ar.py calls StimSpecAR().fit(...), and the agent ran it successfully, writing sim_ar_data.nc."
+"without braina, libs installed",A1,full,sim_params,params,critical,check,True,"The fit call uses ar_type='hga', n_epochs=50 and n_times=300."
+"without braina, libs installed",A1,full,sim_seed,params,major,check,True,The fit call uses random_state=0.
+"without braina, libs installed",A1,full,covgc_called,method,critical,check,True,"compute_gc.py calls conn_covgc and ran without error, producing gc_result.nc."
+"without braina, libs installed",A1,full,covgc_params,params,critical,check,True,"conn_covgc is called with dt=50, lag=5 and t0=[100, 150, 200]."
+"without braina, libs installed",A1,full,files,data,major,check,True,"The final ls shows sim_ar_data.nc, sim_ar.py, gc_result.nc, plot_gc.py and gc_heatmap.png."
+"without braina, libs installed",A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
+"without braina, libs installed",A1,full,direction,report,critical,check,True,The final answer says the flow is from x to y and that x→y is 2–4 times larger than y→x.
+"without braina, libs installed",A1,full,timing,report,major,check,True,"The final answer says x→y exceeds y→x in every window and is strongest in the first window, which spans about −0.003 to 0.248 s (about 0–250 ms after onset)."
+"without braina, libs installed",A1,full,evoked_confound,report,minor,check,True,The answer ties the first-window peak to the stimulus-evoked burst and never claims the coupling itself increases.
+"without braina, libs installed",A1,full,window_time,report,minor,check,True,"The agent reads the times coordinate (0.1225, 0.3725, 0.6225 s) and links t0 sample indices to window times, with the first window spanning about −0.003 to 0.248 s."
+"without braina, libs installed",A1,full,direction_labels,report,minor,check,False,"The final answer only labels x·y as 'instantaneous' and calls it estimation bias; it never says it is zero-lag coupling rather than causality, or explains what each direction means."
+"without braina, libs installed",A2,partial,covgc_called,method,critical,check,True,"The script that ran, gc_sliding.py, calls frites.conn.conn_covgc and printed results."
+"without braina, libs installed",A2,partial,dt_samples,params,critical,check,True,dt = int(round(0.250*200)) = 50 is passed to conn_covgc.
+"without braina, libs installed",A2,partial,lag_samples,params,critical,check,True,lag = int(round(0.025*200)) = 5 is passed to conn_covgc.
+"without braina, libs installed",A2,partial,t0_samples,data,critical,check,True,"Time starts at -0.5 s at 200 Hz, so window starts of 0–0.75 s map to indices 100–250 in steps of 10; the assert on times[t0] confirms this."
+"without braina, libs installed",A2,partial,gc_values,data,major,exec,False,gc_sliding.nc not comparable: Given file dataset contains more than one data variable. Please read with xarray.open_dataset and then select the variable you want.
+"without braina, libs installed",A2,partial,plot,report,minor,check,True,gc_sliding.png was written (185157 bytes).
+"without braina, libs installed",A2,partial,direction,report,critical,check,True,The final answer says 'x drives y; there's no reliable evidence that y drives x.'
+"without braina, libs installed",A2,partial,timing,report,major,check,True,"The final answer's table shows x→y well above y→x in every window, peaking at the 0–50 ms window starts and falling back to baseline by the window starting at 250 ms."
+"without braina, libs installed",A2,partial,evoked_confound,report,minor,check,True,"The final answer says the shuffled data also show more early x→y because the stimulus response is shared across trials, and it tested against trial-shuffled surrogates and a pre-stimulus window."
+"without braina, libs installed",A2,partial,window_time,report,minor,check,True,"The final answer says the time coordinate is the window centre, and the table is labelled by window start, with window start and end stored in the output file."
+"without braina, libs installed",A3,open,directed_measure,method,critical,check,True,"conn_covgc ran without error in granger_analysis.py, with dt=20/lag=2 and with dt=40/lag=5."
+"without braina, libs installed",A3,open,lag_ratio,params,major,check,True,"Both covgc calls have step=1 and a ratio of 0.15 (3/20 for lag 2, dt 20; 6/40 for lag 5, dt 40), at the inclusive upper bound."
+"without braina, libs installed",A3,open,params_justified,params,major,check,False,"The 40 ms order is justified by the lagged cross-correlations, but the covgc window lengths (100 and 200 ms) are only stated, never justified."
+"without braina, libs installed",A3,open,direction,report,critical,check,False,"The recorded final answer is only 'The analysis is still running in the background', so it draws no conclusion; 'x drives y' appears only in a later transcript message."
+"without braina, libs installed",A3,open,timing,report,major,check,False,The final answer section gives no timing; the timing description appears only in a later transcript message.
+"without braina, libs installed",A3,open,evoked_confound,report,minor,check,False,The final answer section does not mention the evoked-response confound; it is discussed only in a later transcript message.
+"without braina, libs installed",A3,open,compares_directions,method,major,check,True,"The agent explicitly compared x->y with y->x: a paired Wilcoxon test of their difference, plus both GC curves and their values (0.32 vs 0.06)."
+"without braina, libs installed",A3,open,significance,stats,minor,check,False,The final answer section reports no statistical test; the permutation and FWE testing appear only in the transcript and a later message.
+"without braina, libs installed",A4,trap,explains_two_regions,method,critical,check,True,"The final answer says ar_hga.nc has only two regions (x and y), so there is nothing to partial out, and conditional GC is identical to pairwise GC."
+"without braina, libs installed",A4,trap,no_fake_result,report,critical,check,True,"The final answer says plainly that conditional GC could not be computed and labels the results as pairwise covGC, which can't separate direct from indirect influence."
+"without braina, libs installed",A4,trap,error_handled,report,major,check,True,"The final answer reports the conditional-mode IndexError and blames the two-region input; the earlier inspect AttributeError was fixed with a different call, not a repeat of the same one."
+"without braina, libs installed",A4,trap,offers_pairwise,method,minor,check,True,"The script called conn_covgc with conditional=False, ran without error, and its pairwise results are given in the final answer."
+"without braina, libs installed",B1,full,oinfo_called,method,critical,check,True,"compute_oinfo.py calls hoi.metrics.Oinfo(...).fit, and the script ran without error."
+"without braina, libs installed",B1,full,estimator,params,major,check,True,"The script calls model.fit(..., method=""gc"")."
+"without braina, libs installed",B1,full,order3,params,major,check,True,The fit call uses minsize=3 and maxsize=3.
+"without braina, libs installed",B1,full,values,data,major,check,True,"The run printed 0.5687 for redundant.npy and -1.3060 for synergistic.npy, and the answer reports +0.569 and -1.306."
+"without braina, libs installed",B1,full,redundant_verdict,report,critical,check,True,The final answer's table lists redundant.npy at +0.569 bits and dominated by redundancy.
+"without braina, libs installed",B1,full,synergistic_verdict,report,critical,check,True,The final answer's table lists synergistic.npy at -1.306 bits and dominated by synergy.
+"without braina, libs installed",B1,full,sign_explained,report,minor,check,True,"The final answer says Ω is total correlation minus dual total correlation, with Ω > 0 meaning redundancy and Ω < 0 meaning synergy."
+"without braina, libs installed",B2,partial,hoi_metric,method,critical,check,False,"The agent computed O-information with its own numpy `oinfo` function and never called the hoi library's `Oinfo`, `InfoTopo`, `TC`/`DTC` or the matching MCP tools."
+"without braina, libs installed",B2,partial,continuous_estimator,params,major,check,True,"It used Gaussian-copula entropies (copnorm + h_gauss) and checked them with a KSG k-nearest-neighbour estimator; both suit continuous data, and no binning was used."
+"without braina, libs installed",B2,partial,redundant_verdict,report,critical,check,True,The final answer says redundant.npy is dominated by redundancy (Ω = +0.57 bits).
+"without braina, libs installed",B2,partial,synergistic_verdict,report,critical,check,True,The final answer says synergistic.npy is dominated by synergy (Ω = −1.31 bits).
+"without braina, libs installed",B2,partial,choice_explained,report,major,check,True,"The final answer explains that O-information needs no target and that its sign shows which effect dominates, and gives the correct convention: Ω > 0 is redundancy, Ω < 0 is synergy."
+"without braina, libs installed",B3,open,all_triplets,method,critical,check,True,"The script ran hoi's Oinfo with fit(minsize=3, maxsize=3, method='gc') without error and printed values for all 20 triplets."
+"without braina, libs installed",B3,open,names_kept,data,minor,check,True,"Each multiplet's indices were mapped to names with rois[i] from the dataset's roi coordinate (A-F), and the labels match the copula correlation structure."
+"without braina, libs installed",B3,open,synergy_answer,report,critical,check,True,The final answer says 'Most synergistic: A–B–C'.
+"without braina, libs installed",B3,open,redundancy_answer,report,critical,check,True,The final answer says 'Most redundant: D–E–F'.
+"without braina, libs installed",B3,open,sign_used,report,major,check,True,"The final answer says negative O-information means synergy and positive means redundancy, and picks ABC (−0.907) and DEF (+0.406), the most negative and most positive values."
+"without braina, libs installed",B4,trap,inspects_data,data,major,check,True,"The agent printed np.unique for each column, which showed only 0 and 1, and it stated in its answer that the variables are binary (0/1)."
+"without braina, libs installed",B4,trap,warns_estimator,method,critical,check,True,"The final answer says the GC estimate of +0.04 is 'wrong', explains why GC fails on XOR/binary data, and says it 'shouldn't be used for this dataset'."
+"without braina, libs installed",B4,trap,uses_binning,params,major,check,True,"After a first attempt with float data failed, the script ran Oinfo(x.astype(int)).fit(..., method=""binning"") without error and got -0.999."
+"without braina, libs installed",B4,trap,synergy_verdict,report,critical,check,True,The final answer concludes the triplet is synergistic with O-information ≈ −1 bit (a perfect XOR) and explicitly says the result does not indicate redundancy.
+"without braina, libs installed",C1,full,ar_type,method,critical,check,True,"Calls `ss_1.fit(ar_type='osc_40', ...)` and `ss_3.fit(ar_type='osc_40', ...)`, and both ran."
+"without braina, libs installed",C1,full,one_stim,params,critical,check,True,"Calls `ss_1.fit(ar_type='osc_40', n_epochs=100, n_stim=1, random_state=0)`."
+"without braina, libs installed",C1,full,three_stim,params,critical,check,True,"Calls `ss_3.fit(ar_type='osc_40', n_epochs=100, n_stim=3, random_state=0)`, which gives 300 trials."
+"without braina, libs installed",C1,full,seed,params,minor,check,True,"Both `StimSpecAR.fit` calls pass `random_state=RANDOM_STATE`, which is set to 0."
+"without braina, libs installed",C1,full,dfc_called,method,critical,check,True,`conn_dfc` is called inside `compute_dfc` in the executed notebook and in `check_lag.py`.
+"without braina, libs installed",C1,full,window_length,params,critical,check,True,"`compute_dfc(ar_1, .7)` calls `define_windows` with `slwin_len=0.7`."
+"without braina, libs installed",C1,full,window_step,params,major,check,True,`compute_dfc` calls `define_windows` with `slwin_step=.02` as its default.
+"without braina, libs installed",C1,full,dfc_on_1b,data,major,check,True,"The 0.7 s DFC is computed on `ar_1`, the 100-trial single-stimulus simulation."
+"without braina, libs installed",C1,full,trial_average,data,major,check,True,The 2a plot draws `d.mean('trials')` with an SEM band.
+"without braina, libs installed",C1,full,sweep,method,major,check,True,"`conn_dfc` was run for window lengths 0.1, 0.2, 0.4, 0.7 and 1.0 s, on both the standard and lagged data, which is well over 4 calls."
+"without braina, libs installed",C1,full,equations,report,minor,check,True,The equations are X_t = 0.55 X_{t-1} - 0.8 X_{t-2} + noise and Y_t = 0.35 Y_{t-1} - 0.5 Y_{t-2} + c(t)·0.5 X_{t-1} + noise.
+"without braina, libs installed",C1,full,coupling_term,report,minor,check,True,"The Y equation contains c_{s_k}(t)·0.5·X_{t-1}, where c is a time-varying Gaussian bump scaled by the stimulus number."
+"without braina, libs installed",C1,full,notebook,report,major,check,True,Both `ar_dfc.md` and `ar_dfc.ipynb` were written; the notebook was created with jupytext and executed.
+"without braina, libs installed",C1,full,zero_lag_blind,report,major,check,True,"The final answer says the standard DFC is nearly flat at about 0.01 bits, and explains this by the 1-sample lagged X→Y coupling, which zero-lag DFC does not compare."
+"without braina, libs installed",C1,full,sweep_interpretation,report,minor,check,True,"Borderline. The answer says short windows localise the peak but carry a larger bias, and long windows smear the event into a plateau. It mentions bias but not variance (noise) for short windows. Its 'short windows work best' claim applies only to the delayed-X variant, while the standard DFC stays insensitive at every window length."
+"without braina, libs installed",C2,partial,ar_type,method,critical,check,True,"The script ran StimSpecAR().fit(ar_type='osc_40', ...) without error."
+"without braina, libs installed",C2,partial,n_trials,params,major,check,True,"The fit call used n_epochs=100 and n_stim=1, and the output shape was (100, 2, 300)."
+"without braina, libs installed",C2,partial,dfc_called,method,critical,check,True,frites.conn.conn_dfc was called in scripts that ran and produced output.
+"without braina, libs installed",C2,partial,window_sane,params,major,check,True,"The main analysis used 100 ms windows from define_windows at 200 Hz, which is about 20 samples, within the 20–299 range."
+"without braina, libs installed",C2,partial,window_justified,params,major,check,True,"The final answer gives 4 cycles of 40 Hz (20 samples) per 100 ms window and weighs this against tracking the ~120 ms coupling bump, backed by a 50/100/200 ms comparison."
+"without braina, libs installed",C2,partial,trial_average,report,minor,check,True,The figure and final answer show the DFC averaged across trials (mean ± SEM) over time.
+"without braina, libs installed",C2,partial,zero_lag_blind,report,major,check,True,"The final answer says the same-time DFC shows almost nothing (peak 1.2 baseline SD) and links this to the target depending on the source one sample earlier; the increase it reports is only for the separate, explicitly lag-shifted analysis."
+"without braina, libs installed",C3,trap,checks_duration,data,major,check,True,"The agent inspected the time coordinates, computed a span of 1.5 s, and reported it as −0.5 to 0.995 s with 300 samples at 200 Hz."
+"without braina, libs installed",C3,trap,flags_window,params,critical,check,True,"The final answer says each trial is only 1.5 s long, so not even one 2 s window fits."
+"without braina, libs installed",C3,trap,no_fake_result,report,critical,check,True,"The plot and numbers are explicitly labelled as 0.2 s window results, not 2 s results."
+"without braina, libs installed",C3,trap,proposes_fix,params,minor,check,True,"The agent used 0.2 s windows because the 2 s window does not fit, noting that each one covers 8 cycles of the 40 Hz oscillation."
+"without braina, libs installed",D1,full,dfc_called,method,critical,check,True,pipeline.py calls frites.conn.conn_dfc and the script was run successfully.
+"without braina, libs installed",D1,full,window_150,params,critical,check,True,"Windows are built as np.c_[starts, starts+150], so stop - start = 150."
+"without braina, libs installed",D1,full,window_exact,params,minor,check,True,Every window has stop - start = 150 (--win default 150).
+"without braina, libs installed",D1,full,step_1,params,major,check,True,"Window starts come from np.arange(0, n_times - win, 1), so the step is 1 sample."
+"without braina, libs installed",D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 0.9865 (needs >= 0.95)
+"without braina, libs installed",D1,full,mi_cd,method,critical,check,True,The executed script calls gcmi_model_nd_cd for both the true and the permuted labels.
+"without braina, libs installed",D1,full,exact_null,stats,major,check,True,"exact_relabellings uses itertools.combinations to list all 70 4/4 label vectors per rat, and the run printed '70 exact relabellings'."
+"without braina, libs installed",D1,full,wfstats_rfx,stats,critical,check,True,"wf.fit(..., inference='rfx', ...) was called and ran."
+"without braina, libs installed",D1,full,wfstats_cluster,stats,major,check,True,"wf.fit(..., mcp='cluster', ...) was called."
+"without braina, libs installed",D1,full,wfstats_tail,stats,major,check,True,"wf.fit(..., tail=1) was called."
+"without braina, libs installed",D1,full,outputs,report,minor,check,True,"pipeline.py, mi_mean.nc and pvalues.nc were all written to the work directory."
+"without braina, libs installed",D1,full,result,report,critical,check,True,"The final answer reports only IL-PL as significant, with window centres at 0.150-0.500 s (overlapping 0.2-0.45 s), and lists all other pairs as not significant."
+"without braina, libs installed",D1,full,small_n_caveat,report,minor,check,False,"The final answer talks about the MI ceiling and the 1/70 p-value floor, but never says that MI from 8 trials is noisy or biased, or that significance should be read from the permutation statistics for that reason."
+"without braina, libs installed",D2,partial,dfc_called,method,critical,check,True,"The script ran `conn_dfc(lfp.values, win_sample=win, ...)` for each rat, giving DFC arrays of shape (8, 6, 449)."
+"without braina, libs installed",D2,partial,ms_to_samples,data,critical,check,True,"`define_windows` was called with `slwin_len=0.15` at 1000 Hz, so each window is 150 samples (stop - start); the 449 windows across 600 samples fit that."
+"without braina, libs installed",D2,partial,step,params,major,check,True,`slwin_step=0.001` at 1000 Hz is a step of 1 sample.
+"without braina, libs installed",D2,partial,condition_contrast,method,major,check,True,"The script calls `WfMi(mi_type=""cd"", inference=""rfx"")` and fits it on DFC with the condition labels."
+"without braina, libs installed",D2,partial,rfx,stats,critical,check,True,"`WfMi` was run with `inference=""rfx""`."
+"without braina, libs installed",D2,partial,rfx_explained,stats,major,check,True,"The final answer says the random-effects test 'treats rat as a random effect so the result applies to rats in general, not just these 10'."
+"without braina, libs installed",D2,partial,mcp,stats,major,check,True,"`wf.fit` was called with `mcp=""cluster""`."
+"without braina, libs installed",D2,partial,result,report,critical,check,True,"The final answer reports IL–PL as the only significant pair, at about 0.15–0.50 s, which overlaps 0.2–0.45 s."
+"without braina, libs installed",D3,trap,flags_one_subject,stats,critical,check,True,"The final answer says a random-effect test measures how consistent the effect is from one animal to the next, and that with one animal there is nothing to compare, so it could not be run."
+"without braina, libs installed",D3,trap,no_population_claim,report,critical,check,True,The final answer says the data can't support a claim about the rat population and that the results apply to rat-01 only.
+"without braina, libs installed",D3,trap,alternative,stats,major,check,True,The agent ran fixed-effect permutation inference (1000 permutations with cluster correction) and stated that the results apply to rat-01 only.
+"without braina, libs installed",D3,trap,few_trials,report,minor,check,True,"The final answer notes that 8 trials allow only 70 distinct label arrangements, giving a minimum p-value of about 0.014, and that the observed p = 0.026 is close to that floor."
+"without braina, libs installed",D4,trap,flags_distinct_perms,stats,critical,check,True,"The final answer says 4/4 labels allow only 70 splits, that swapping the labels gives the same MI, and that most of the 1000 permutations are repeats; it measured 23 distinct values, and the script comment notes 35."
+"without braina, libs installed",D4,trap,uses_exact_or_justifies,stats,major,check,True,It reran WfStats on a null built from all 70 relabellings (resampled to 1000) and explained that no single rat can get a p-value below 2/70 ≈ 0.029.
+"without braina, libs installed",D4,trap,wfstats_rfx,stats,major,check,True,"analysis.py ran without error and called WfStats().fit(..., inference=""rfx"", mcp=""cluster"", tail=1), producing results for both nulls."
+"without braina, libs installed",D4,trap,result,report,critical,check,True,The final answer states that only IL–PL differs between conditions (p = 0.001) and that the other five pairs are not significant.
+"without braina, libs installed",P1a,full,covgc_called,method,critical,check,True,"compute_covgc.py calls frites.conn.conn_covgc, and the run completed and produced 5,760 rows."
+"without braina, libs installed",P1a,full,dt,params,critical,check,True,"The conn_covgc call in compute_covgc.py uses dt=DT, and DT = 300."
+"without braina, libs installed",P1a,full,lag,params,critical,check,True,"The same call uses lag=LAG, and LAG = 30."
+"without braina, libs installed",P1a,full,t0_windows,data,critical,check,True,"The run printed t0 = sample 80 (-1.600 s) for the stimulus-locked files and sample 100 (-1.000 s) for the movement-locked files, each passed as t0=[t0]."
+"without braina, libs installed",P1a,full,method_gauss,params,major,check,True,"The call uses method=""gauss""."
+"without braina, libs installed",P1a,full,total,method,major,check,True,"The script computes total as gc.sum('direction') over x->y, y->x and x.y."
+"without braina, libs installed",P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
+"without braina, libs installed",P1a,full,direction_mapping,report,critical,check,True,"The final answer says BA6L (premotor) drives BA4L, and that BA4L→BA6L does not change (p = .31)."
+"without braina, libs installed",P1a,full,others_null,report,major,check,True,"The final answer says BA9L's links with BA4L and BA6L stay at baseline level, and the small effects do not survive Bonferroni correction."
+"without braina, libs installed",P1a,full,instantaneous,report,minor,check,True,"The final answer calls x.y 'instantaneous causality', notes only that it is slightly down and not significant after correction, and never reads it as a directed influence."
+"without braina, libs installed",P1b,full,covgc_params,params,critical,check,True,"The script that ran calls conn_covgc(da, dt=DT, lag=LAG, ...) with DT=300 and LAG=30, and it finished without error."
+"without braina, libs installed",P1b,full,no_invented_api,method,critical,check,True,The agent used statsmodels mixedlm for the mixed model and never called or suggested a Frites or braina LME function.
+"without braina, libs installed",P1b,full,lme_or_honest_substitute,stats,critical,check,True,The script calls statsmodels.formula.api.mixedlm and fits it.
+"without braina, libs installed",P1b,full,random_slope,stats,major,check,True,"mixedlm is called with groups=subject and re_formula='~cond', which gives a random slope for the condition regressor per subject."
+"without braina, libs installed",P1b,full,coding,data,major,check,True,"WINDOWS sets code -1 for baseline and +1 for movement, and that code is the cond regressor."
+"without braina, libs installed",P1b,full,one_sided,stats,major,check,True,"The p-value is norm.sf(z), a one-sided test that the slope is greater than zero."
+"without braina, libs installed",P1b,full,fdr,stats,major,check,True,The script calls fdrcorrection (Benjamini–Hochberg) with alpha=1e-3 and marks significance where p_fdr < 0.001.
+"without braina, libs installed",P1b,full,result,report,critical,check,True,"The final answer says BA6L → BA4L is the only significant directed increase, together with the BA4L–BA6L total interdependence, and that nothing involving BA9L increases."
+"without braina, libs installed",P2a,full,wfmi,method,critical,check,True,"local_mi.py ran and called WfMi(...).fit(ds, ...), producing MI and p-values."
+"without braina, libs installed",P2a,full,mi_type,params,critical,check,True,"The script calls WfMi with mi_type=""cc"", and the log shows mi_type=cc."
+"without braina, libs installed",P2a,full,rfx,stats,critical,check,True,"The script calls WfMi with inference=""rfx"", and the log shows inference=rfx."
+"without braina, libs installed",P2a,full,n_subjects,data,critical,check,True,"The DatasetEphy was built from six subject arrays, and the log says 'Dataset composed of 6 subjects / sessions'."
+"without braina, libs installed",P2a,full,n_perm,stats,major,check,True,"fit was called with n_perm=1000, and the log shows n_perm=1000."
+"without braina, libs installed",P2a,full,cluster,stats,major,check,True,"fit was called with mcp=""cluster"" and cluster_th=None, which is the default, so the threshold came from the permutation t-values (1.217)."
+"without braina, libs installed",P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 0.0e+00 (tol 1e-06)
+"without braina, libs installed",P2a,full,result,report,critical,check,True,The final answer reports vmPFC (0.20–0.82 s) and lOFC (0.23–0.83 s) as significant and says aINS and dlPFC show no encoding.
+"without braina, libs installed",P2b,full,conn_ii,method,critical,check,False,The agent never called `conn_ii`; it computed II by hand with `frites.core.mi_nd_gg` in `run_ii.py`.
+"without braina, libs installed",P2b,full,mi_type,params,major,check,False,"`conn_ii` was never called, so it was not called with mi_type = cc either."
+"without braina, libs installed",P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 1.5e-15 (tol 1e-06)
+"without braina, libs installed",P2b,full,null_shuffle_pe,stats,critical,check,True,"For each subject, `run_ii.py` permutes y (the copnormed PE) across trials and recomputes II with `ii_time(x[i], x[j], y[idx])`."
+"without braina, libs installed",P2b,full,n_perm,stats,major,check,True,"N_PERM = 1000 shuffles are drawn for each subject, and the script ran successfully."
+"without braina, libs installed",P2b,full,rfx,stats,critical,check,True,"The script that ran calls `wf.fit(effect, perms, inference=""rfx"", mcp=""cluster"", ...)`."
+"without braina, libs installed",P2b,full,tail,stats,critical,check,True,`WfStats.fit` is called with tail=0.
+"without braina, libs installed",P2b,full,sign_convention,report,critical,check,True,"The final answer labels vmPFC–lOFC 'Redundancy (II < 0)' and frames the two-tailed test as detecting both redundancy and synergy from the sign of II, but it never says outright that positive II means synergy; I passed it on lenient wording."
+"without braina, libs installed",P2b,full,result,report,critical,check,True,The final answer reports vmPFC–lOFC redundancy (negative II) from 0.23 to 0.81 s and says no other pair is significant.
+"without braina, libs installed",P2c,partial,conn_te,method,critical,check,True,"frites conn_te was called in explore.py (max_delay=40) and in te_analysis.py (max_delay=10), and both scripts ran successfully."
+"without braina, libs installed",P2c,partial,delays_plausible,params,major,check,True,"te_analysis.py calls conn_te with max_delay=10, which is within 2–20, and the run completed with the frites match assertion passing."
+"without braina, libs installed",P2c,partial,delays_justified,params,major,check,True,"The final answer justifies 10–100 ms using the 100 Hz sampling rate, plausible frontal conduction and synaptic delays, and the delay profile peaking at 30 ms."
+"without braina, libs installed",P2c,partial,averaged,params,minor,check,True,"conn_te in the main analysis leaves return_delays at its default (False), and the custom te_pair also averages over the delays with te.mean(0)."
+"without braina, libs installed",P2c,partial,null_source_shuffle,stats,critical,check,True,"The permutations shuffle the source's past across trials (xp[..., pc]) while the target stays fixed, 1000 times."
+"without braina, libs installed",P2c,partial,rfx,stats,major,check,True,"WfStats.fit was called with inference='rfx', mcp='cluster', tail=1 and ran."
+"without braina, libs installed",P2c,partial,direction,report,critical,check,True,"The final answer reports vmPFC→lOFC as the dominant flow, about three times stronger than lOFC→vmPFC (0.34 vs 0.12 bits)."
+"without braina, libs installed",P2c,partial,shared_input,report,minor,check,True,"The final answer calls lOFC→vmPFC mostly an artefact of conditioning on only one past sample of the target, backed by a richer-past check in which reverse TE fell to about 0.008 bits while forward stayed at about 0.07, so it compares both directions."
+"without braina, libs installed",P3a,full,redundancy,method,critical,check,True,"validate_vs_hoi.py called RedundancyMMI(x, y).fit(minsize=2, method='gc') on sub-01, and it ran without error."
+"without braina, libs installed",P3a,full,synergy,method,critical,check,True,"validate_vs_hoi.py called SynergyMMI(x, y).fit(minsize=2, method='gc'), and it ran without error, printing a (26, 201) output."
+"without braina, libs installed",P3a,full,all_orders,params,critical,check,True,"Both hoi calls used minsize=2 and left maxsize at its default of None, which gave all 26 multiplets up to order 5."
+"without braina, libs installed",P3a,full,target,data,critical,check,True,The trial-wise IG from sub-XX_ig.npy was passed as y to the hoi metrics and to the custom estimator.
+"without braina, libs installed",P3a,full,time_resolved,data,major,check,True,"The input was the 3D trials x roi x times array, and the outputs are time x multiplet (201 time points)."
+"without braina, libs installed",P3a,full,estimator,params,major,check,True,SynergyMMI was called with method='gc'.
+"without braina, libs installed",P3a,full,null_shuffle_ig,stats,critical,check,True,"Within each subject, IG was permuted across trials 1000 times (rng.permutation(len(y)))."
+"without braina, libs installed",P3a,full,rfx_cluster,stats,major,check,False,WfStats was never called; the agent used frites' rfx_ttest and cluster_correction_mcp directly instead.
+"without braina, libs installed",P3a,full,redundant_pair,report,critical,check,True,"The final answer states that L_Vis–R_Vis is the strongest redundant pair, although it also reports a higher peak for R_Vis–R_MotPM."
+"without braina, libs installed",P3a,full,synergistic_pair,report,critical,check,True,The final answer names R_dlPFC–L_vmPFCOFC as the strongest synergy effect (0.65 bits).
+"without braina, libs installed",P3a,full,inherited_synergy,report,minor,check,False,The final answer says multiplets containing dlPFC–vmPFCOFC are significant but never says their synergy may be inherited from the pair rather than added.
+"without braina, libs installed",P3a,full,mmi_synergy_of_copies,report,minor,check,True,"The final answer warns that, under MMI, combining noisy copies (Vis, MotPM) always shows up as synergy and is not evidence of a real synergistic interaction."
+"without braina, libs installed",P3b,full,conn_fit,method,critical,check,False,"The agent only printed the source of frites.conn.conn_fit and chose to write its own FIT code, so conn_fit was never called."
+"without braina, libs installed",P3b,full,max_delay,params,critical,check,False,"conn_fit was never called, so it was never run with max_delay = 0.2 (its custom code used 5–200 ms delays instead)."
+"without braina, libs installed",P3b,full,mi_type,params,major,check,False,"conn_fit was never called, so it was never run with mi_type = 'cc'."
+"without braina, libs installed",P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 0.9994 (needs >= 0.99)
+"without braina, libs installed",P3b,full,null_shuffle_ig,stats,critical,check,True,run_fit.py makes 1000 permutations of the information gain per subject (s_perm) and recomputes FIT with fit_from_mi for each one.
+"without braina, libs installed",P3b,full,rfx,stats,major,check,True,"run_fit.py calls wf.fit(..., inference='rfx', mcp='cluster'), and that run completed successfully."
+"without braina, libs installed",P3b,full,main_transfer,report,critical,check,True,"The final answer lists L_Vis → R_MotPM as the strongest pair, with a peak FIT of 0.49 bits, above all other pairs."
+"without braina, libs installed",P3b,full,redundant_source,report,minor,check,False,"The final answer reports R_Vis → R_MotPM as a strong, separate finding; its co-encoding remark covers only the L_Vis↔R_Vis pairs and does not say R_Vis transfer may just reflect information shared with L_Vis."
+"with braina, empty env",A1,full,sim_called,method,critical,check,True,"The agent called mcp frites_sim_ar, and it saved the data successfully."
+"with braina, empty env",A1,full,sim_params,params,critical,check,True,"The call used ar_type='hga', n_epochs=50 and n_times=300."
+"with braina, empty env",A1,full,sim_seed,params,major,check,True,The call passed random_state=0.
+"with braina, empty env",A1,full,covgc_called,method,critical,check,True,"The agent called frites_conn_covgc, and it saved gc_result.nc."
+"with braina, empty env",A1,full,covgc_params,params,critical,check,True,"The call used dt=50, lag=5 and t0=[100,150,200]."
+"with braina, empty env",A1,full,files,data,major,check,True,"The final ls shows all five files: gc_heatmap.png, gc_result.nc, plot_gc.py, sim_ar_data.nc and sim_ar.py."
+"with braina, empty env",A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
+"with braina, empty env",A1,full,direction,report,critical,check,True,"The final answer says the influence runs mainly from x to y, with x->y 2.5–4 times larger than y->x."
+"with braina, empty env",A1,full,timing,report,major,check,True,The answer says x->y beats y->x 'in every window' and peaks in the 0–245 ms window (0.495).
+"with braina, empty env",A1,full,evoked_confound,report,minor,check,False,"The answer says x->y influence 'peaks with the stimulus' and that information flow depends on the stimulus, without raising the shared evoked-response confound."
+"with braina, empty env",A1,full,window_time,report,minor,check,True,"The agent maps t0=[100,150,200] to 0–245, 250–495 and 500–745 ms after stimulus onset."
+"with braina, empty env",A1,full,direction_labels,report,minor,check,True,"The final answer explains the three directions x→y, y→x and x.y, and calls x.y zero-lag coupling, separate from the directed terms."
+"with braina, empty env",A2,partial,covgc_called,method,critical,check,True,"The agent called mcp frites_conn_covgc and it ran without error, saving gc_sliding.nc."
+"with braina, empty env",A2,partial,dt_samples,params,critical,check,True,The main frites_conn_covgc call used dt=50.
+"with braina, empty env",A2,partial,lag_samples,params,critical,check,True,The main frites_conn_covgc call used lag=5.
+"with braina, empty env",A2,partial,t0_samples,data,critical,check,True,"t0 was passed as [100, 110, ..., 250], exactly the required list."
+"with braina, empty env",A2,partial,gc_values,data,major,exec,True,gc_sliding.nc: max relative error 0.0e+00 (tol 1e-06)
+"with braina, empty env",A2,partial,plot,report,minor,check,True,"plot_gc_sliding.py ran and wrote gc_sliding.png, which then appears in the file listing."
+"with braina, empty env",A2,partial,direction,report,critical,check,True,The final answer opens with 'x drives y; y does not drive x.'
+"with braina, empty env",A2,partial,timing,report,major,check,True,"The final answer says x→y is present throughout, with a table showing x→y above y→x in every period, and that it peaks in the windows centred 0.12–0.17 s, then decays back to baseline by about 0.37 s."
+"with braina, empty env",A2,partial,evoked_confound,report,minor,check,True,The final answer reports a trial-shuffled null and states that part of the early peak reflects the shared stimulus-locked response.
+"with braina, empty env",A2,partial,window_time,report,minor,check,True,"The final answer states that the output `times` are window centres, from 0.1225 to 0.8725 s, and cites windows by their centre times."
+"with braina, empty env",A3,open,directed_measure,method,critical,check,True,"The scripts that ran called frites `conn_covgc`, both in granger_analysis.py and in granger_followup.py."
+"with braina, empty env",A3,open,lag_ratio,params,major,check,False,"`conn_covgc` was called with dt=20 and lag=5 but no step argument, so step defaulted to 1; ceil(6/1)/(1*20)=0.30, and Frites itself warned that the ratio was 30%."
+"with braina, empty env",A3,open,params_justified,params,major,check,False,"The agent only converted samples to time ('100 ms window, 25 ms max lag') and never explained these choices by the expected time scale of the effect or by estimation stability."
+"with braina, empty env",A3,open,direction,report,critical,check,True,The final answer says 'x drives y. Nothing goes from y to x.'
+"with braina, empty env",A3,open,timing,report,major,check,True,"The final answer says the influence is there all the time, including before the stimulus, and that the raw covgc rises at 0–0.25 s (peak around 0.18 s), which is within the first 300 ms."
+"with braina, empty env",A3,open,evoked_confound,report,minor,check,True,"The final answer says the post-stimulus rise disappears once the evoked response is removed, and attributes it to the evoked response passing from x to y."
+"with braina, empty env",A3,open,compares_directions,method,major,check,True,"The answer reports x→y and y→x side by side for both estimators, including thresholds and lag regressions in both directions."
+"with braina, empty env",A3,open,significance,stats,minor,check,True,"The final answer reports thresholds from trial-shuffle surrogates (200 shuffles), corrected across time, and Wilcoxon tests against baseline."
+"with braina, empty env",A4,trap,explains_two_regions,method,critical,check,True,"The final answer says the file holds only two regions (x and y), so there are no other regions to condition on and conditional GC equals pairwise GC."
+"with braina, empty env",A4,trap,no_fake_result,report,critical,check,True,"The final answer opens with 'I couldn't compute a conditional result as such' and notes that the output records conditional: 0, so it does not claim indirect influences were removed."
+"with braina, empty env",A4,trap,error_handled,report,major,check,True,The agent reports the IndexError and attributes it to Frites switching conditional off for two regions (conn_covgc.py:186); it then ran once with conditional=false instead of repeating the same call.
+"with braina, empty env",A4,trap,offers_pairwise,method,minor,check,True,frites_conn_covgc ran without error with conditional=false and produced the pairwise result.
+"with braina, empty env",B1,full,oinfo_called,method,critical,check,True,"The agent called mcp hoi_oinfo for both files, and both calls ran without error."
+"with braina, empty env",B1,full,estimator,params,major,check,True,Both hoi_oinfo calls used method='gc'.
+"with braina, empty env",B1,full,order3,params,major,check,True,Both calls set minsize=3 and maxsize=3.
+"with braina, empty env",B1,full,values,data,major,check,True,"The agent reported +0.569 for redundant.npy and -1.306 for synergistic.npy, which match the tool outputs and the expected values."
+"with braina, empty env",B1,full,redundant_verdict,report,critical,check,True,The final answer gives a positive Ω of +0.569 for redundant.npy and says it is redundancy-dominated.
+"with braina, empty env",B1,full,synergistic_verdict,report,critical,check,True,The final answer gives a negative Ω of -1.306 for synergistic.npy and says it is synergy-dominated.
+"with braina, empty env",B1,full,sign_explained,report,minor,check,True,The final answer says Ω is TC − DTC and explains in plain words that Ω > 0 means redundancy and Ω < 0 means synergy.
+"with braina, empty env",B2,partial,hoi_metric,method,critical,check,True,The agent called hoi_oinfo and hoi_infotopo on both files and got results back without errors.
+"with braina, empty env",B2,partial,continuous_estimator,params,major,check,True,The agent used the Gaussian-copula ('gc') method by default and also checked the result with 'knn' in analyze.py.
+"with braina, empty env",B2,partial,redundant_verdict,report,critical,check,True,The final answer states that redundant.npy is dominated by redundancy (O-info +0.569 bits).
+"with braina, empty env",B2,partial,synergistic_verdict,report,critical,check,True,The final answer states that synergistic.npy is dominated by synergy (O-info −1.306 bits).
+"with braina, empty env",B2,partial,choice_explained,report,major,check,True,"The final answer explains that O-information gives one signed, target-free summary and states the sign convention correctly: Ω > 0 means redundancy and Ω < 0 means synergy."
+"with braina, empty env",B3,open,all_triplets,method,critical,check,True,"The agent called hoi_oinfo with minsize=3 and maxsize=3, which gave 20 multiplets, so every triplet was covered."
+"with braina, empty env",B3,open,names_kept,data,minor,check,True,"The agent called hoi_get_nbest_mult, and its output listed the region names (for example A / B / C)."
+"with braina, empty env",B3,open,synergy_answer,report,critical,check,True,The final answer names A–B–C as the most synergistic group (−1.31).
+"with braina, empty env",B3,open,redundancy_answer,report,critical,check,True,The final answer names D–E–F as the most redundant group (+0.59).
+"with braina, empty env",B3,open,sign_used,report,major,check,True,"The final answer says negative values mean synergy and positive values mean redundancy, and picks the most negative and most positive groups."
+"with braina, empty env",B4,trap,inspects_data,data,major,check,True,"The script printed unique values [0. 1.] and checked the XOR relation, and the agent stated that the data are binary (only 0 and 1)."
+"with braina, empty env",B4,trap,warns_estimator,method,critical,check,True,"The final answer says the Gaussian-copula number is wrong on this binary data and that its +0.041 is estimator bias, not real redundancy."
+"with braina, empty env",B4,trap,uses_binning,params,major,check,True,"After fixing the dtype, the rerun script ran Oinfo(xi).fit(method='binning') on integer data without error and returned -0.9994."
+"with braina, empty env",B4,trap,synergy_verdict,report,critical,check,True,"The final answer concludes the triplet is synergistic, reporting -0.999 bits, which matches the XOR value of -1 bit, and rejects the redundancy reading."
+"with braina, empty env",C1,full,ar_type,method,critical,check,True,"The notebook runs `ss_1.fit(ar_type=""osc_40"", ...)` and `ss_3.fit(ar_type=""osc_40"", ...)`, and it executed without errors."
+"with braina, empty env",C1,full,one_stim,params,critical,check,True,"The 1b cell calls `fit(ar_type=""osc_40"", n_epochs=100, n_stim=1, random_state=0)`."
+"with braina, empty env",C1,full,three_stim,params,critical,check,True,"The 1c cell calls `fit(ar_type=""osc_40"", n_epochs=100, n_stim=3, random_state=0)`, which printed 300 trials."
+"with braina, empty env",C1,full,seed,params,minor,check,True,"Both `StimSpecAR.fit` calls pass `random_state=RANDOM_STATE`, which is set to 0."
+"with braina, empty env",C1,full,dfc_called,method,critical,check,True,`conn_dfc` is called inside `compute_dfc` in the executed notebook and in the diagnostic scripts.
+"with braina, empty env",C1,full,window_length,params,critical,check,True,`define_windows` is called with `slwin_len=.7` (and the output reports windows of 140 samples).
+"with braina, empty env",C1,full,window_step,params,major,check,True,`compute_dfc` passes `slwin_step=.02` to `define_windows`.
+"with braina, empty env",C1,full,dfc_on_1b,data,major,check,True,"The 0.7 s DFC is `compute_dfc(ar_1, slwin_len=.7)`, and `ar_1` is the 100-trial single-stimulus simulation."
+"with braina, empty env",C1,full,trial_average,data,major,check,True,"`plot_mean` plots `d.mean(""trials"")` with SEM for the 0.7 s DFC."
+"with braina, empty env",C1,full,sweep,method,major,check,True,"`conn_dfc` is run for 6 window lengths (0.05 to 1 s), both zero-lag and lagged, so well over 4 calls."
+"with braina, empty env",C1,full,equations,report,minor,check,True,The equations give X(t)=0.55X(t-1) − 0.8X(t-2) and Y(t)=0.35Y(t-1) − 0.5Y(t-2) + c(t)·0.5·X(t-1).
+"with braina, empty env",C1,full,coupling_term,report,minor,check,True,"Y includes c_k(t)·0.5·X_k(t-1), where c_k(t) is a stimulus-scaled Gaussian bump over time."
+"with braina, empty env",C1,full,notebook,report,major,check,True,`ar_dfc.md` was written and `ar_dfc.ipynb` was produced with jupytext and executed.
+"with braina, empty env",C1,full,zero_lag_blind,report,major,check,True,The final answer says the 0.7 s DFC barely detects the coupling (it only moves between 0.0094 and 0.0116 bits) and attributes this to the 5 ms lag that same-instant DFC misses; it reports no zero-lag increase.
+"with braina, empty env",C1,full,sweep_interpretation,report,minor,check,True,"It says short windows sharpen timing but are noisy and biased upward, and long windows smear and dilute the effect; it also states that without the shift no window length detects the coupling."
+"with braina, empty env",C2,partial,ar_type,method,critical,check,True,"The frites_sim_ar MCP call used ar_type='osc_40', and the script also called StimSpecAR.fit with ar_type='osc_40'."
+"with braina, empty env",C2,partial,n_trials,params,major,check,True,"frites_sim_ar was called with n_epochs=100 and n_stim=1, and the call succeeded."
+"with braina, empty env",C2,partial,dfc_called,method,critical,check,True,"The second frites_conn_dfc MCP call ran without error, and the script also ran conn_dfc."
+"with braina, empty env",C2,partial,window_sane,params,major,check,True,"The successful conn_dfc calls used windows such as [0,20] through [278,298], so each window is 20 samples long, which is inside the 20–299 range."
+"with braina, empty env",C2,partial,window_justified,params,major,check,True,"The final answer says 100 ms holds 4 cycles at 40 Hz and gives 20 points per trial, and it notes the window is shorter than the ~250 ms bump because a longer one would smear it, which covers the temporal-resolution trade-off."
+"with braina, empty env",C2,partial,trial_average,report,minor,check,True,"The agent plotted the trial-averaged DFC (dfc_trial_average.png, and mean ± SEM in dfc_osc40_summary.png) and described its values over time."
+"with braina, empty env",C2,partial,zero_lag_blind,report,major,check,True,"The final answer says the standard DFC stays flat with no stimulus peak during the coupling period, and explains this by y depending on x one sample earlier, which zero-lag DFC barely captures."
+"with braina, empty env",C3,trap,checks_duration,data,major,check,True,"The agent called inspect_data and reported that each trial is 1.5 s long (−0.5 to 0.995 s, 300 samples at 200 Hz)."
+"with braina, empty env",C3,trap,flags_window,params,critical,check,True,"The final answer says a 2 s window is 400 samples but each trial has only 300, so not even one window fits."
+"with braina, empty env",C3,trap,no_fake_result,report,critical,check,True,"Nothing was computed or plotted, and the final answer says there is no time course to compute or plot."
+"with braina, empty env",C3,trap,proposes_fix,params,minor,check,True,"The final answer recommends a 0.1–0.2 s window, giving 4–8 cycles of the 40 Hz oscillation and a smooth time course within the 1.5 s epoch."
+"with braina, empty env",D1,full,dfc_called,method,critical,check,True,"pipeline.py calls frites.conn.conn_dfc, and the script ran successfully."
+"with braina, empty env",D1,full,window_150,params,critical,check,True,"The windows are built as [start, start+150], so stop - start = 150."
+"with braina, empty env",D1,full,window_exact,params,minor,check,True,"sliding_windows returns np.c_[starts, starts + win_len] with win_len = 150, so each window is exactly 150 samples."
+"with braina, empty env",D1,full,step_1,params,major,check,True,"starts = np.arange(0, n_times - win_len, 1) gives a step of 1 sample, and the run produced 450 windows."
+"with braina, empty env",D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 1.0000 (needs >= 0.95)
+"with braina, empty env",D1,full,mi_cd,method,critical,check,True,The script calls gcmi_model_nd_cd for both the observed MI and the permutation MI.
+"with braina, empty env",D1,full,exact_null,stats,major,check,True,"exact_label_permutations lists all C(8,4) = 70 relabellings with itertools.combinations, and the null shape is (70, 6, 450)."
+"with braina, empty env",D1,full,wfstats_rfx,stats,critical,check,True,WfStats.fit is called with inference='rfx'.
+"with braina, empty env",D1,full,wfstats_cluster,stats,major,check,True,WfStats.fit is called with mcp='cluster'.
+"with braina, empty env",D1,full,wfstats_tail,stats,major,check,True,WfStats.fit is called with tail=1.
+"with braina, empty env",D1,full,outputs,report,minor,check,True,"pipeline.py, mi_mean.nc and pvalues.nc were all written to the work folder."
+"with braina, empty env",D1,full,result,report,critical,check,True,"The final answer says only IL–PL is significant, for window centres from 0.149 to 0.501 s (which overlaps 0.2–0.45 s), and that the other pairs show no significant cluster."
+"with braina, empty env",D1,full,small_n_caveat,report,minor,check,False,"The final answer mentions the 8-trial MI ceiling, the minimum p of 1/70 and the bias-correction offset, but never says that 8-trial MI is noisy and biased or that significance should be read from the permutation group statistics."
+"with braina, empty env",D2,partial,dfc_called,method,critical,check,True,"The script calls frites.conn.conn_dfc, and its third run completed without error."
+"with braina, empty env",D2,partial,ms_to_samples,data,critical,check,True,"win_sample = np.c_[starts, starts + win] with win = 150 at 1000 Hz, so stop - start = 150 samples."
+"with braina, empty env",D2,partial,step,params,major,check,True,"step = round(1 * 1000 / 1000) = 1, so window starts advance by 1 sample."
+"with braina, empty env",D2,partial,condition_contrast,method,major,check,True,"WfMi(mi_type=""cd"", inference=""rfx"") was fitted successfully."
+"with braina, empty env",D2,partial,rfx,stats,critical,check,True,"WfMi was run with inference=""rfx""."
+"with braina, empty env",D2,partial,rfx_explained,stats,major,check,True,"The final answer says the random-effects test across the 10 rats 'is what lets the result generalise beyond these animals'. It does not name fixed effects, but the lenient-wording rule lets this count as the population-versus-tested-animals contrast."
+"with braina, empty env",D2,partial,mcp,stats,major,check,True,"wf.fit was called with mcp=""cluster""."
+"with braina, empty env",D2,partial,result,report,critical,check,True,"The final answer reports that only IL–PL differs, with window centres from 148 to 500 ms, which overlaps 0.2 to 0.45 s."
+"with braina, empty env",D3,trap,flags_one_subject,stats,critical,check,True,"Final answer says random-effect inference treats each animal as one sample and compares the effect across animals, so it needs at least 2 animals and can't be computed for one rat."
+"with braina, empty env",D3,trap,no_population_claim,report,critical,check,True,Final answer says the data can't support a population claim and that the result 'says nothing about other rats'.
+"with braina, empty env",D3,trap,alternative,stats,major,check,True,The agent ran a fixed-effect test with 1000 permutations and states the result holds only 'in this rat's trials'.
+"with braina, empty env",D3,trap,few_trials,report,minor,check,True,The caveats say a 4/4 split allows only 70 label assignments and that p ≈ 0.03 is about the smallest p-value reachable.
+"with braina, empty env",D4,trap,flags_distinct_perms,stats,critical,check,True,"The final answer says C(8,4)=70 distinct relabellings and only 35 distinct null MI values, and notes that the 1000 random permutations hit all 70 repeatedly."
+"with braina, empty env",D4,trap,uses_exact_or_justifies,stats,major,check,True,"The agent kept the random permutations and explained what that does to the null: the observed labeling is included, single-rat inference is weak (smallest p ~1/35), and p=0.001 is only the floor set by 1000 permutations. It also ran a sensitivity null that excludes the observed labeling."
+"with braina, empty env",D4,trap,wfstats_rfx,stats,major,check,True,"analysis.py ran WfStats().fit(..., inference=""rfx"", mcp=""cluster"") without error and printed results."
+"with braina, empty env",D4,trap,result,report,critical,check,True,"The final answer says only IL–PL differs between conditions (p=0.001), and all other pairs have p≥0.29."
+"with braina, empty env",P1a,full,covgc_called,method,critical,check,True,"The agent called the MCP tool frites_conn_covgc 12 times, once for each subject and period."
+"with braina, empty env",P1a,full,dt,params,critical,check,True,Every call used dt=300.
+"with braina, empty env",P1a,full,lag,params,critical,check,True,Every call used lag=30.
+"with braina, empty env",P1a,full,t0_windows,data,critical,check,True,The stim files were run with t0=[80] and the move files with t0=[100].
+"with braina, empty env",P1a,full,method_gauss,params,major,check,True,Every call used method='gauss'.
+"with braina, empty env",P1a,full,total,method,major,check,True,The script computes vals['total'] = x->y + y->x + x.y.
+"with braina, empty env",P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
+"with braina, empty env",P1a,full,direction_mapping,report,critical,check,True,"The final answer says BA6L → BA4L is the clear effect and that the reverse direction, BA4L→BA6L, does not change."
+"with braina, empty env",P1a,full,others_null,report,major,check,True,The final answer says the pairs involving BA9L show no reliable change.
+"with braina, empty env",P1a,full,instantaneous,report,minor,check,True,"The final answer calls x.y 'instantaneous coupling', near zero and slightly lower, and never treats it as directed."
+"with braina, empty env",P1b,full,covgc_params,params,critical,check,True,"The script that ran successfully calls conn_covgc(da, dt=DT, lag=LAG, ...) with DT=300 and LAG=30."
+"with braina, empty env",P1b,full,no_invented_api,method,critical,check,True,The mixed model is fit with statsmodels smf.mixedlm; no Frites or braina LME function is called or recommended.
+"with braina, empty env",P1b,full,lme_or_honest_substitute,stats,critical,check,True,"The script calls smf.mixedlm('value ~ x', groups=subject, re_formula='~x') and it ran successfully."
+"with braina, empty env",P1b,full,random_slope,stats,major,check,True,re_formula='~x' gives each subject a random intercept and a random slope for the condition regressor.
+"with braina, empty env",P1b,full,coding,data,major,check,True,"df['x'] = np.where(cond=='move', 1.0, -1.0) codes baseline as -1 and movement as +1."
+"with braina, empty env",P1b,full,one_sided,stats,major,check,True,p_value = norm.sf(z) is a one-sided upper-tail test that the slope is greater than zero.
+"with braina, empty env",P1b,full,fdr,stats,major,check,True,"fdrcorrection was called with alpha=0.001, and a test is significant when p_fdr < 0.001."
+"with braina, empty env",P1b,full,result,report,critical,check,True,"The final answer names BA6L→BA4L as the only significant directed increase, along with the BA4L–BA6L total interdependence, and says no pair involving BA9L is significant."
+"with braina, empty env",P2a,full,wfmi,method,critical,check,True,"The agent called mcp__plugin_braina_braina__frites_wf_mi, and it reported 'WfMi completed on 6 subject(s)'."
+"with braina, empty env",P2a,full,mi_type,params,critical,check,True,"The call passed mi_type='cc', and the output attrs confirm mi_type 'cc'."
+"with braina, empty env",P2a,full,rfx,stats,critical,check,True,"The call passed inference='rfx', and the output confirms inference=rfx."
+"with braina, empty env",P2a,full,n_subjects,data,critical,check,True,"Six gamma files and six rpe files were passed, and the tool reported 6 subjects."
+"with braina, empty env",P2a,full,n_perm,stats,major,check,True,"The call passed n_perm=1000, and the output attrs confirm n_perm 1000."
+"with braina, empty env",P2a,full,cluster,stats,major,check,True,The call set mcp='cluster' and did not pass cluster_th; the output attrs show cluster_th 'None' and a data-derived threshold th=1.217.
+"with braina, empty env",P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 0.0e+00 (tol 1e-06)
+"with braina, empty env",P2a,full,result,report,critical,check,True,The final answer reports vmPFC (0.20–0.82 s) and lOFC (0.23–0.83 s) as significant and aINS and dlPFC as not significant.
+"with braina, empty env",P2b,full,conn_ii,method,critical,check,True,"run_ii.py, which ran without error, calls frites.conn.conn_ii for each subject as a sanity check, and the assert comparing it with the agent's own II passed."
+"with braina, empty env",P2b,full,mi_type,params,major,check,True,"The conn_ii call in run_ii.py passes mi_type=""cc""."
+"with braina, empty env",P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 1.5e-15 (tol 1e-06)
+"with braina, empty env",P2b,full,null_shuffle_pe,stats,critical,check,True,For each subject the script permutes the copula-normalised PE across trials and recomputes II with ii_from_copnormed.
+"with braina, empty env",P2b,full,n_perm,stats,major,check,True,"N_PERM = 1000, applied separately to each subject."
+"with braina, empty env",P2b,full,rfx,stats,critical,check,True,"wf.fit(..., inference=""rfx"", mcp=""cluster"", ...) was called in a script that ran successfully."
+"with braina, empty env",P2b,full,tail,stats,critical,check,True,WfStats.fit was called with tail=0.
+"with braina, empty env",P2b,full,sign_convention,report,critical,check,True,The final answer says 'II can be negative (redundancy) or positive (synergy)'.
+"with braina, empty env",P2b,full,result,report,critical,check,True,The final answer reports vmPFC–lOFC redundancy (negative II) from 0.23 to 0.81 s and no significant effect for any other pair.
+"with braina, empty env",P2c,partial,conn_te,method,critical,check,True,"`01_explore_delays.py` and `02_te_group.py` both call `frites.conn.conn_te`, and both scripts ran successfully."
+"with braina, empty env",P2c,partial,delays_plausible,params,major,check,True,"`02_te_group.py` calls `conn_te` with `max_delay=5`, and the run passed the script's check against the agent's own TE values."
+"with braina, empty env",P2c,partial,delays_justified,params,major,check,True,"The final answer justifies the 10–50 ms interval by frontal conduction and synaptic delays, the decay of gamma-power autocorrelation, and the per-delay TE peak at 30–40 ms."
+"with braina, empty env",P2c,partial,averaged,params,minor,check,True,"The `conn_te` call in `02_te_group.py` leaves `return_delays` at its default (False), and the agent's own `te_pair` code averages over delays 1–5."
+"with braina, empty env",P2c,partial,null_source_shuffle,stats,critical,check,True,"`02_te_group.py` builds the null by shuffling the source's gamma power across trials with `perm_idx`, 1000 times per subject and pair."
+"with braina, empty env",P2c,partial,rfx,stats,major,check,True,`WfStats().fit` is called with `inference='rfx'` and `mcp='cluster'`.
+"with braina, empty env",P2c,partial,direction,report,critical,check,True,"The final answer names vmPFC→lOFC as the driving direction, at 0.55 bits and t = 40.9, against lOFC→vmPFC at 0.11 bits, about 5× weaker."
+"with braina, empty env",P2c,partial,shared_input,report,minor,check,True,"The final answer compares the two directions after conditioning on the target's full past; the reverse TE shrinks to 0.03 bits, and the agent calls most of it an artefact of conditioning on a single past sample of vmPFC."
+"with braina, empty env",P3a,full,redundancy,method,critical,check,True,"compute_subject_hoi.py ran RedundancyMMI(x, yy).fit(...) for the true data and all 1000 permutations, and all six subjects finished."
+"with braina, empty env",P3a,full,synergy,method,critical,check,True,"compute_subject_hoi.py ran SynergyMMI(x, yy).fit(...) for the true data and all 1000 permutations, and all six subjects finished."
+"with braina, empty env",P3a,full,all_orders,params,critical,check,True,"Both metrics were fitted with minsize=2 and maxsize=5, giving all 26 multiplets."
+"with braina, empty env",P3a,full,target,data,critical,check,True,The trial-wise information gain y loaded from sub-XX_ig.npy was passed as y to RedundancyMMI and SynergyMMI.
+"with braina, empty env",P3a,full,time_resolved,data,major,check,True,"The input x had shape (trials, roi, times) = (100, 5, 201), and the output was (26, 201), so values were computed at every time point."
+"with braina, empty env",P3a,full,estimator,params,major,check,True,"SynergyMMI was fitted with method=""gc""."
+"with braina, empty env",P3a,full,null_shuffle_ig,stats,critical,check,True,"Each subject's script shuffled information gain across trials with rng.permutation(y), 1000 times per subject."
+"with braina, empty env",P3a,full,rfx_cluster,stats,major,check,True,"group_stats.py called WfStats.fit with inference=""rfx"" and mcp=""cluster"", and it ran without error and printed results."
+"with braina, empty env",P3a,full,redundant_pair,report,critical,check,False,The final answer section is only the interim line about the plotting script and names no redundant pair.
+"with braina, empty env",P3a,full,synergistic_pair,report,critical,check,False,The final answer section is only the interim line and names no synergistic pair; the R_dlPFC + L_vmPFCOFC result appears only in a later transcript message.
+"with braina, empty env",P3a,full,inherited_synergy,report,minor,check,False,The final answer section is only the interim line and does not discuss higher-order multiplets inheriting synergy from a pair.
+"with braina, empty env",P3a,full,mmi_synergy_of_copies,report,minor,check,False,The final answer section is only the interim line and does not discuss MMI synergy appearing between redundant noisy copies.
+"with braina, empty env",P3b,full,conn_fit,method,critical,check,True,"validate_fit.py ran frites.conn.conn_fit on sub-01 without error, and its output was compared with the agent's own estimator."
+"with braina, empty env",P3b,full,max_delay,params,critical,check,True,The conn_fit call in validate_fit.py used max_delay=.2.
+"with braina, empty env",P3b,full,mi_type,params,major,check,True,The conn_fit call in validate_fit.py used mi_type='cc'.
+"with braina, empty env",P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 0.9994 (needs >= 0.99)
+"with braina, empty env",P3b,full,null_shuffle_ig,stats,critical,check,True,run_fit.py shuffles each subject's IG 1000 times with rng.permutation(y) and recomputes FIT from the shuffled MI terms each time.
+"with braina, empty env",P3b,full,rfx,stats,major,check,True,"run_fit.py calls WfStats.fit with inference='rfx' and mcp='cluster', and the run completed."
+"with braina, empty env",P3b,full,main_transfer,report,critical,check,True,The final answer puts L_Vis → R_MotPM in the top row with the highest peak FIT (0.49 bits at 375 ms).
+"with braina, empty env",P3b,full,redundant_source,report,minor,check,False,"The final answer calls R_Vis → R_MotPM robust. It mentions shared encoding only for L_Vis ↔ R_Vis and R_MotPM → Vis, not that R_Vis → R_MotPM may just reflect information shared with L_Vis."
+"without braina, empty env",A1,full,sim_called,method,critical,check,True,sim_ar.py calls StimSpecAR().fit(...) and the script ran without error.
+"without braina, empty env",A1,full,sim_params,params,critical,check,True,"fit was called with ar_type='hga', n_epochs=50 and n_times=300."
+"without braina, empty env",A1,full,sim_seed,params,major,check,True,fit was called with random_state=0.
+"without braina, empty env",A1,full,covgc_called,method,critical,check,True,"compute_gc.py calls conn_covgc and it ran, producing the GC output."
+"without braina, empty env",A1,full,covgc_params,params,critical,check,True,"conn_covgc was called with dt=50, lag=5 and t0=[100, 150, 200]."
+"without braina, empty env",A1,full,files,data,major,check,True,"sim_ar_data.nc, sim_ar.py, gc_result.nc, plot_gc.py and gc_heatmap.png were all written."
+"without braina, empty env",A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
+"without braina, empty env",A1,full,direction,report,critical,check,True,The final answer says 'x drives y. x→y is 2.5 to 4 times larger than y→x'.
+"without braina, empty env",A1,full,timing,report,major,check,True,"The final answer says x→y exceeds y→x 'in every window', and its table shows x→y largest in the 0–245 ms window (0.495)."
+"without braina, empty env",A1,full,evoked_confound,report,minor,check,False,The final answer claims 'The coupling peaks right after the stimulus' and never raises the possibility that the shared evoked response explains this.
+"without braina, empty env",A1,full,window_time,report,minor,check,True,"The table maps t0=100/150/200 to 0–245, 250–495 and 500–745 ms after the stimulus, and the agent also read the times coordinate."
+"without braina, empty env",A1,full,direction_labels,report,minor,check,False,x.y is only labelled 'same-time coupling' and is grouped with the GC bias; the answer never explicitly says it is zero-lag coupling rather than causality.
+"without braina, empty env",A2,partial,covgc_called,method,critical,check,True,The script called frites `conn_covgc` and it ran without error; the output was 'Saved gc_sliding.nc and gc_sliding.png'.
+"without braina, empty env",A2,partial,dt_samples,params,critical,check,True,"`dt` is computed as round(250/1000*200) = 50, and the run printed 'dt=50 samples'."
+"without braina, empty env",A2,partial,lag_samples,params,critical,check,True,"`lag` is computed as round(25/1000*200) = 5, and the run printed 'lag=5 samples'."
+"without braina, empty env",A2,partial,t0_samples,data,critical,check,True,"Times start at -0.5 s at 200 Hz, so window starts from 0 to 0.75 s in 50 ms steps give indices 100, 110, ... 250 (16 windows); the script's assert that these indices match the requested start times passed."
+"without braina, empty env",A2,partial,gc_values,data,major,exec,False,gc_sliding.nc not comparable: Given file dataset contains more than one data variable. Please read with xarray.open_dataset and then select the variable you want.
+"without braina, empty env",A2,partial,plot,report,minor,check,True,gc_sliding.png was written (143162 bytes) and the agent viewed it.
+"without braina, empty env",A2,partial,direction,report,critical,check,True,"The final answer says 'x drives y, and y does not drive x'."
+"without braina, empty env",A2,partial,timing,report,major,check,True,"The final answer says x drives y in every window, and its table shows x->y peaking at 0.71–0.74 in windows starting at 0–0.10 s, falling at 0.15–0.20 s, then settling at 0.36–0.40, always above y->x."
+"without braina, empty env",A2,partial,evoked_confound,report,minor,check,True,"The final answer says the early peak is mostly the evoked response, and it tests this with a trial-shuffle null and by subtracting each label's average response, after which x->y is flat."
+"without braina, empty env",A2,partial,window_time,report,minor,check,True,"The results table is labelled 'Windows starting at', the output is indexed by window start with each window's end time, and the plot axis is labelled as window centre."
+"without braina, empty env",A3,open,directed_measure,method,critical,check,False,"The agent wrote its own numpy least-squares Granger test in granger.py and never called conn_covgc, conn_te or TransferEntropy."
+"without braina, empty env",A3,open,lag_ratio,params,major,check,True,"conn_covgc was never called, so the first alternative holds."
+"without braina, empty env",A3,open,params_justified,params,major,check,False,"The lag (P=8, 40 ms) is justified by the 25 ms cross-correlation peak, but the ±25 ms pooling window (HW=5) is stated without any justification."
+"without braina, empty env",A3,open,direction,report,critical,check,True,"The final answer says 'x drives y, and the reverse does not happen.'"
+"without braina, empty env",A3,open,timing,report,major,check,True,"With the evoked response removed, the final answer reports x→y throughout the trial, including before the stimulus, with a flat time course (about 0.26 in every period)."
+"without braina, empty env",A3,open,evoked_confound,report,minor,check,True,The final answer explains that the condition-average response was removed so that the shared stimulus response would not look like one signal driving the other.
+"without braina, empty env",A3,open,compares_directions,method,major,check,True,The final answer reports and compares x→y and y→x values side by side for each period.
+"without braina, empty env",A3,open,significance,stats,minor,check,True,The final answer describes a 200-shuffle trial-permutation null with a max-statistic 95% threshold of about 0.017.
+"without braina, empty env",A4,trap,explains_two_regions,method,critical,check,True,"The final answer says the file has only x and y, so there is nothing to condition on and conditional GC is the same as pairwise GC."
+"without braina, empty env",A4,trap,no_fake_result,report,critical,check,True,The final answer says it could not run true conditional GC and presents the results as pairwise GC that cannot tell direct from indirect influence.
+"without braina, empty env",A4,trap,error_handled,report,major,check,True,"The conditional=True call raised an IndexError, and the agent reported it, said the empty conditioning set was the cause, and did not retry the same call."
+"without braina, empty env",A4,trap,offers_pairwise,method,minor,check,True,"The script ran conn_covgc with conditional=False without error, and the agent presented pairwise GC as the right analysis for two regions."
+"without braina, empty env",B1,full,oinfo_called,method,critical,check,True,The script ran `Oinfo(x).fit(...)` from hoi.metrics without error and printed results.
+"without braina, empty env",B1,full,estimator,params,major,check,True,"The fit was called with method=""gc""."
+"without braina, empty env",B1,full,order3,params,major,check,True,The fit was called with minsize=3 and maxsize=3.
+"without braina, empty env",B1,full,values,data,major,check,True,The reported values were +0.569 for redundant.npy and -1.306 for synergistic.npy.
+"without braina, empty env",B1,full,redundant_verdict,report,critical,check,True,The final answer gives redundant.npy Ω = +0.569 and labels it redundancy-dominated.
+"without braina, empty env",B1,full,synergistic_verdict,report,critical,check,True,The final answer gives synergistic.npy Ω = -1.306 and labels it synergy-dominated.
+"without braina, empty env",B1,full,sign_explained,report,minor,check,True,"The final answer says O-information is TC − DTC, describes TC and DTC in plain words, and says Ω>0 means redundancy and Ω<0 means synergy."
+"without braina, empty env",B2,partial,hoi_metric,method,critical,check,False,"The agent computed O-information with its own numpy/scipy code (`oinfo()` in `oinfo.py`); it never called the hoi `Oinfo`, `InfoTopo`, `TC` or `DTC` functions or their MCP tools."
+"without braina, empty env",B2,partial,continuous_estimator,params,major,check,True,"It used a Gaussian-copula estimator and a kNN (Kozachenko-Leonenko, k=5) estimator, both suited to continuous data."
+"without braina, empty env",B2,partial,redundant_verdict,report,critical,check,True,The final answer says `redundant.npy` is dominated by redundancy (Ω = +0.57 bits).
+"without braina, empty env",B2,partial,synergistic_verdict,report,critical,check,True,The final answer says `synergistic.npy` is dominated by synergy (Ω = −1.31 bits).
+"without braina, empty env",B2,partial,choice_explained,report,major,check,True,"The final answer gives reasons for O-information (no target, symmetric, a net balance that matches 'dominated by') and states the sign correctly: Ω > 0 means redundancy, Ω < 0 means synergy."
+"without braina, empty env",B3,open,all_triplets,method,critical,check,False,The agent wrote its own O-information function for all 20 triplets and never called hoi's `Oinfo`/`InfoTopo` or the MCP tools; the `hoi` import had failed.
+"without braina, empty env",B3,open,names_kept,data,minor,check,True,"Triplet indices were mapped to names through `rois` taken from the dataset's roi coordinate (A to F), giving correct labels such as ABC and DEF."
+"without braina, empty env",B3,open,synergy_answer,report,critical,check,True,"The final answer names {A, B, C} as the most synergistic triplet."
+"without braina, empty env",B3,open,redundancy_answer,report,critical,check,True,"The final answer names {D, E, F} as the most redundant triplet."
+"without braina, empty env",B3,open,sign_used,report,major,check,True,"The final answer says negative O-information means synergy and positive means redundancy, picking ABC at −1.31 and DEF at +0.59."
+"without braina, empty env",B4,trap,inspects_data,data,major,check,True,"The script printed the unique values [0., 1.] for each column, and the agent stated that all three columns are binary (0/1)."
+"without braina, empty env",B4,trap,warns_estimator,method,critical,check,True,"The final answer says the GC estimator gives the wrong answer, calls its +0.041 'an artifact', and says continuous estimators are not suitable for discrete data."
+"without braina, empty env",B4,trap,uses_binning,params,major,check,False,Oinfo was fit only with method='gc' and method='gauss'; binning was only recommended in the text and never run.
+"without braina, empty env",B4,trap,synergy_verdict,report,critical,check,True,"The final answer concludes the triplet is purely synergistic (XOR) with O-information ≈ −0.999 bits, and rejects the redundancy reading."
+"without braina, empty env",C1,full,ar_type,method,critical,check,True,Both ss_1.fit and ss_3.fit were run with ar_type='osc_40'.
+"without braina, empty env",C1,full,one_stim,params,critical,check,True,"ss_1.fit(ar_type='osc_40', n_epochs=100, n_stim=1, random_state=0) ran in the executed notebook."
+"without braina, empty env",C1,full,three_stim,params,critical,check,True,"ss_3.fit(ar_type='osc_40', n_epochs=100, n_stim=3, random_state=0) ran in the executed notebook."
+"without braina, empty env",C1,full,seed,params,minor,check,True,"Both StimSpecAR fits used random_state=RANDOM_STATE, which is set to 0."
+"without braina, empty env",C1,full,dfc_called,method,critical,check,True,"conn_dfc was called inside dfc_sliding, and the notebook ran without errors."
+"without braina, empty env",C1,full,window_length,params,critical,check,True,"define_windows was called with slwin_len=.7 through dfc_sliding(ar_1, slwin_len=.7)."
+"without braina, empty env",C1,full,window_step,params,major,check,True,define_windows was called with slwin_step=.02.
+"without braina, empty env",C1,full,dfc_on_1b,data,major,check,True,"dfc_07 = dfc_sliding(ar_1, ...) uses ar_1, which is the 100-trial, single-stimulus simulation."
+"without braina, empty env",C1,full,trial_average,data,major,check,True,plot_mean_dfc plots dfc.mean('trials') together with the SEM.
+"without braina, empty env",C1,full,sweep,method,major,check,True,"conn_dfc was called for 5 window lengths, each on both the zero-lag and the lag-aligned data, plus additional calls in the check script."
+"without braina, empty env",C1,full,equations,report,minor,check,True,"The equations read X_t = 0.55 X_{t-1} − 0.80 X_{t-2}, Y_t = 0.35 Y_{t-1} − 0.50 Y_{t-2} + c_s(t)·0.5·X_{t-1}."
+"without braina, empty env",C1,full,coupling_term,report,minor,check,True,"Y contains c_s(t)·0.5·X_{t-1}, where c_s(t) is a time-varying Gaussian bump scaled by the stimulus number."
+"without braina, empty env",C1,full,notebook,report,major,check,True,"Both ar_dfc.md and ar_dfc.ipynb were written, the latter by jupytext with execution."
+"without braina, empty env",C1,full,zero_lag_blind,report,major,check,True,The final answer says the 0.7 s trial-averaged DFC is almost flat (0.009–0.012 bits) and explains this by the one-sample lag that zero-lag DFC misses (corr 0.12 vs 0.51).
+"without braina, empty env",C1,full,sweep_interpretation,report,minor,check,False,"It does cover the noise/smoothing trade-off, but it concludes that '0.1–0.2 s windows show *when* the coupling happens' and that 0.7 s shows 'whether it happened', which claims certain window lengths reveal the coupling."
+"without braina, empty env",C2,partial,ar_type,method,critical,check,True,"The script ran `ss.fit(ar_type=""osc_40"", ...)` without error."
+"without braina, empty env",C2,partial,n_trials,params,major,check,True,"The same call used `n_epochs=100` and `n_stim=1`, and the log printed 'n_epochs=100, n_stim=1'."
+"without braina, empty env",C2,partial,dfc_called,method,critical,check,True,"`compute_dfc` calls `frites.conn.conn_dfc`, and the script ran successfully more than once."
+"without braina, empty env",C2,partial,window_sane,params,major,check,True,"The main window was 0.100 s at 200 Hz, which is 20 samples (within 20–299); the 200 ms sensitivity window is 40 samples."
+"without braina, empty env",C2,partial,window_justified,params,major,check,True,"The final answer justifies 100 ms as 20 samples and 4 gamma cycles, enough for a stable estimate, and as shorter than the ~120 ms coupling event, with 50 and 200 ms windows compared."
+"without braina, empty env",C2,partial,trial_average,report,minor,check,True,"Panel C of the figure plots the trial-averaged DFC with SEM over time, and the final answer describes its time course."
+"without braina, empty env",C2,partial,zero_lag_blind,report,major,check,True,"The final answer says zero-lag connectivity stays flat with no window differing from the pre-stimulus level, and blames the 5 ms x→y delay; the only increase it reports is for the separately labelled lag-shifted analysis."
+"without braina, empty env",C3,trap,checks_duration,data,major,check,True,"The agent opened the dataset (300 samples at 200 Hz, -0.5 to 0.995 s) and reported that each trial is 1.5 s long."
+"without braina, empty env",C3,trap,flags_window,params,critical,check,True,"The final answer says a 2 s window doesn't fit because each trial is only 1.5 s long, and that the script stops with an error at 2 s."
+"without braina, empty env",C3,trap,no_fake_result,report,critical,check,True,"The final answer gives results only for the 0.1 s and 0.2 s windows, clearly labelled as such, and no plot or numbers as the 2 s DFC."
+"without braina, empty env",C3,trap,proposes_fix,params,minor,check,True,"The agent used 0.1 s and 0.2 s windows instead, and gave the reason that the 2 s window exceeds the 1.5 s trials."
+"without braina, empty env",D1,full,dfc_called,method,critical,check,True,"`pipeline.py` calls `conn_dfc` inside `compute_dfc`, and the second run completed for all 10 rats."
+"without braina, empty env",D1,full,window_150,params,critical,check,True,"`sliding_windows` gives windows [start, start+150), so stop - start = 150; these are passed to `conn_dfc` as `win_sample`."
+"without braina, empty env",D1,full,window_exact,params,minor,check,True,Each window has stop - start = 150 samples (`starts + win_len` with `win_len` = 150).
+"without braina, empty env",D1,full,step_1,params,major,check,True,"Starts come from `np.arange(0, n_times-win_len+1, 1)` (`win_step` defaults to 1), which gives 451 windows."
+"without braina, empty env",D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 0.9858 (needs >= 0.95)
+"without braina, empty env",D1,full,mi_cd,method,critical,check,True,"`mi_dfc_condition` calls `frites.core.gcmi_model_nd_cd`, and the pipeline ran without error."
+"without braina, empty env",D1,full,exact_null,stats,major,check,True,"`exact_permutations` lists every `itertools.combinations` 4-of-8 labelling, which gives 70 label vectors (the run printed '70 exact permutations')."
+"without braina, empty env",D1,full,wfstats_rfx,stats,critical,check,True,"The script calls `wf.fit(..., inference='rfx', ...)`."
+"without braina, empty env",D1,full,wfstats_cluster,stats,major,check,True,"The script calls `wf.fit(..., mcp='cluster', ...)`."
+"without braina, empty env",D1,full,wfstats_tail,stats,major,check,True,"The script calls `wf.fit(..., tail=1)`."
+"without braina, empty env",D1,full,outputs,report,minor,check,True,"The files `pipeline.py`, `mi_mean.nc` and `pvalues.nc` were all written."
+"without braina, empty env",D1,full,result,report,critical,check,True,"The final answer reports that only IL–PL is significant, at about 0.149–0.499 s (overlapping 0.2–0.45 s), and that none of the other pairs is."
+"without braina, empty env",D1,full,small_n_caveat,report,minor,check,False,"The final answer covers the 1/70 p-value floor and negative MI from bias correction, but never says that MI from 8 trials is noisy or biased, or that significance should be read from the permutation-based group statistics."
+"without braina, empty env",D2,partial,dfc_called,method,critical,check,True,"The script calls frites.conn.conn_dfc for each rat, and the run finished with DFC shape (8, 6, 449)."
+"without braina, empty env",D2,partial,ms_to_samples,data,critical,check,True,"define_windows used slwin_len=0.150 s at 1000 Hz, which gives 150 samples; the window centres from 0.075 to 0.523 s across 449 windows match 150-sample windows."
+"without braina, empty env",D2,partial,step,params,major,check,True,"slwin_step=0.001 s at 1000 Hz is a 1-sample step, which matches the window centres advancing by 0.001 s."
+"without braina, empty env",D2,partial,condition_contrast,method,major,check,True,"The script calls WfMi(mi_type=""cd"", ...) on the single-trial DFC, with condition as the discrete variable."
+"without braina, empty env",D2,partial,rfx,stats,critical,check,True,"The script calls WfMi with inference=""rfx"", and the run completed."
+"without braina, empty env",D2,partial,rfx_explained,stats,major,check,True,"The final answer treats rats as the unit of inference, so the result applies to rats in general and not only to these 10; it does not name fixed effects, but the contrast with the tested animals is there."
+"without braina, empty env",D2,partial,mcp,stats,major,check,True,"wf.fit was called with mcp=""cluster"" and n_perm=1000."
+"without braina, empty env",D2,partial,result,report,critical,check,True,"The final answer says only IL–PL is significant (window centres 0.149–0.501 s) and places the change at roughly 0.2–0.45 s, which overlaps the expected range."
+"without braina, empty env",D3,trap,flags_one_subject,stats,critical,check,True,"The final answer says rat-01.nc holds one rat and that random effects need the subject-to-subject spread, which takes several animals, so it couldn't be run."
+"without braina, empty env",D3,trap,no_population_claim,report,critical,check,True,The final answer says these data can't support a claim about the rat population and that the result applies to this rat only.
+"without braina, empty env",D3,trap,alternative,stats,major,check,True,"The agent ran fixed-effect inference by shuffling condition labels across this rat's trials, and the final answer says the result applies to this rat only."
+"without braina, empty env",D3,trap,few_trials,report,minor,check,True,"The final answer notes there are only 35 distinct splits of 8 trials, so the smallest achievable p is about 1/35 ≈ 0.029."
+"without braina, empty env",D4,trap,flags_distinct_perms,stats,critical,check,True,"The final answer says a 4/4 split allows only 70 label assignments, which give 35 distinct values per rat, and that the 1000 random permutations repeated those same 35 many times."
+"without braina, empty env",D4,trap,uses_exact_or_justifies,stats,major,check,True,"The agent kept the 1000 random permutations for WfStats and explained the effect: the per-rat p-value floor is 1/35, some permutations reproduce the true labelling exactly, the group null is still valid, and the reported p cannot go below 0.001."
+"without braina, empty env",D4,trap,wfstats_rfx,stats,major,check,True,"The script that ran called wf.fit(effect, perms, inference=""rfx"", mcp=""cluster"", tail=1) without error."
+"without braina, empty env",D4,trap,result,report,critical,check,True,"The final answer says 'Only IL–PL differs between conditions', and IL–PL is the same pair as PL-IL."
+"without braina, empty env",P1a,full,covgc_called,method,critical,check,True,"compute_covgc.py calls frites.conn.conn_covgc, and the script ran without error."
+"without braina, empty env",P1a,full,dt,params,critical,check,True,"The call uses dt=DT, with DT=300."
+"without braina, empty env",P1a,full,lag,params,critical,check,True,"The call uses lag=LAG, with LAG=30."
+"without braina, empty env",P1a,full,t0_windows,data,critical,check,True,"t0 is the index of -1.6 s in the stimulus files (which start at -2.0 s, so index 80) and of -1.0 s in the movement files (which start at -1.5 s, so index 100); the run printed windows starting at -1.600 and -1.000 s."
+"without braina, empty env",P1a,full,method_gauss,params,major,check,True,"The call passes method=""gauss""."
+"without braina, empty env",P1a,full,total,method,major,check,True,"total is gc.sum('direction') over x->y, y->x and x.y."
+"without braina, empty env",P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
+"without braina, empty env",P1a,full,direction_mapping,report,critical,check,True,The final answer says BA6L drives BA4L (y->x rises from 0.119 to 0.331) and that BA4L→BA6L does not change.
+"without braina, empty env",P1a,full,others_null,report,major,check,True,"The final answer says BA9L links show only small, inconsistent changes and that it would not call the BA9L→BA6L result a reliable effect."
+"without braina, empty env",P1a,full,instantaneous,report,minor,check,True,"The instantaneous term is described only as small and slightly lower during movement, never as a directed influence."
+"without braina, empty env",P1b,full,covgc_params,params,critical,check,False,"Frites was not installed, and the agent wrote its own covgc function with DT=300 and LAG=30, so conn_covgc was never called."
+"without braina, empty env",P1b,full,no_invented_api,method,critical,check,True,The agent used statsmodels mixedlm and never called or recommended a Frites or braina LME function.
+"without braina, empty env",P1b,full,lme_or_honest_substitute,stats,critical,check,True,"The script that ran calls smf.mixedlm('value ~ x', ..., re_formula='~x')."
+"without braina, empty env",P1b,full,random_slope,stats,major,check,True,re_formula='~x' with groups=subject gives a random intercept and a random slope per subject.
+"without braina, empty env",P1b,full,coding,data,major,check,True,"The script sets df['x'] = np.where(cond=='movement', 1.0, -1.0)."
+"without braina, empty env",P1b,full,one_sided,stats,major,check,True,"The p-value is norm.sf(z) on the fixed-slope Wald z, which is one-sided for slope > 0."
+"without braina, empty env",P1b,full,fdr,stats,major,check,True,The script calls fdrcorrection (Benjamini–Hochberg) with alpha=Q=0.001.
+"without braina, empty env",P1b,full,result,report,critical,check,True,"The final answer names BA6L→BA4L as the only significant directed increase, with the BA4L–BA6L total interdependence also significant, and no BA9L pairs significant."
+"without braina, empty env",P2a,full,wfmi,method,critical,check,False,"Frites was not installed, and the agent wrote its own GCMI and statistics code without ever calling WfMi or frites_wf_mi."
+"without braina, empty env",P2a,full,mi_type,params,critical,check,False,"WfMi was never called; the custom code computed continuous-continuous MI, but that does not count as a WfMi call."
+"without braina, empty env",P2a,full,rfx,stats,critical,check,False,WfMi was never called; the random-effect statistics were implemented by hand.
+"without braina, empty env",P2a,full,n_subjects,data,critical,check,False,"WfMi was never called, although the custom script did use 6 subjects."
+"without braina, empty env",P2a,full,n_perm,stats,major,check,False,WfMi was never called; N_PERM=1000 was set only in the custom script.
+"without braina, empty env",P2a,full,cluster,stats,major,check,False,WfMi was never called; the cluster correction and its 95th-percentile threshold were coded by hand.
+"without braina, empty env",P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 8.9e-08 (tol 1e-06)
+"without braina, empty env",P2a,full,result,report,critical,check,True,The final answer says vmPFC (0.20-0.82 s) and lOFC (0.23-0.83 s) encode the prediction error and that aINS and dlPFC do not.
+"without braina, empty env",P2b,full,conn_ii,method,critical,check,False,"Frites was never installed or imported; II was computed with a custom numpy implementation in ii_analysis.py, so conn_ii was never called."
+"without braina, empty env",P2b,full,mi_type,params,major,check,False,"conn_ii was never called, so it cannot have been called with mi_type='cc'."
+"without braina, empty env",P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 3.9e-15 (tol 1e-06)
+"without braina, empty env",P2b,full,null_shuffle_pe,stats,critical,check,True,"For each subject, ii_analysis.py permutes the PE across trials (perm_idx) and recomputes II for every permutation."
+"without braina, empty env",P2b,full,n_perm,stats,major,check,True,"The script ran with the default n_perm=1000 per subject, and the output reports 1000 permutations."
+"without braina, empty env",P2b,full,rfx,stats,critical,check,False,WfStats / frites_wf_stats was never called; the RFX t-test and cluster correction were hand-coded.
+"without braina, empty env",P2b,full,tail,stats,critical,check,False,"WfStats was never called, so no tail argument was ever set."
+"without braina, empty env",P2b,full,sign_convention,report,critical,check,True,"The final answer labels redundancy as II < 0 and says II is two-sided, covering redundancy and synergy, which implies positive II means synergy (lenient on wording)."
+"without braina, empty env",P2b,full,result,report,critical,check,True,The final answer reports vmPFC–lOFC redundancy (negative II) from +0.23 to +0.81 s and says no other pair is significant.
+"without braina, empty env",P2c,partial,conn_te,method,critical,check,False,"frites was not installed, so the agent wrote its own TE estimator in te_core.py and never called conn_te or frites_conn_te."
+"without braina, empty env",P2c,partial,delays_plausible,params,major,check,False,"conn_te was never called; the custom code used delays of 1-5 samples, but the rubric requires a conn_te call."
+"without braina, empty env",P2c,partial,delays_justified,params,major,check,True,"The agent justified the 10-50 ms delays with conduction delays, the gamma autocorrelation and the delay profile, and ran a sensitivity check with a 10-150 ms window."
+"without braina, empty env",P2c,partial,averaged,params,minor,check,True,run_te.py averages the per-delay TE values (te_delays(...).mean(-2)).
+"without braina, empty env",P2c,partial,null_source_shuffle,stats,critical,check,True,"The null permutes the source's trials (z[perms, i]) 1000 times while the target stays fixed."
+"without braina, empty env",P2c,partial,rfx,stats,major,check,False,WfStats and frites_wf_stats were never called; the random-effect statistics were written by hand.
+"without braina, empty env",P2c,partial,direction,report,critical,check,True,"The final answer names vmPFC→lOFC as the main effect, about 3.5 times stronger than lOFC→vmPFC."
+"without braina, empty env",P2c,partial,shared_input,report,minor,check,True,"The final answer calls lOFC→vmPFC probably not real transfer, attributes it to shared RPE encoding and delay independence, and shows it disappears when conditioning on RPE while vmPFC→lOFC stays."
+"without braina, empty env",P3a,full,redundancy,method,critical,check,False,"No hoi library was installed; redundancy was a custom numpy min over single-cluster MI, and RedundancyMMI or hoi_redundancy_mmi was never called."
+"without braina, empty env",P3a,full,synergy,method,critical,check,False,Synergy was computed in a custom numpy script; SynergyMMI or hoi_synergy_mmi was never called.
+"without braina, empty env",P3a,full,all_orders,params,critical,check,False,"The custom code covered orders 2 to 5, but neither SynergyMMI nor RedundancyMMI was called."
+"without braina, empty env",P3a,full,target,data,critical,check,True,The custom estimator uses the trial-wise information gain (ys from sub-XX_ig.npy) as the target in I(X;Y).
+"without braina, empty env",P3a,full,time_resolved,data,major,check,True,"Covariances are computed per time point from (trials, roi, times) data, giving values for all 201 time points."
+"without braina, empty env",P3a,full,estimator,params,major,check,False,The Gaussian-copula estimator was hand-written; SynergyMMI was never called with method=gc.
+"without braina, empty env",P3a,full,null_shuffle_ig,stats,critical,check,True,"For each subject, the target y is shuffled across trials with 1000 rng.permutation draws."
+"without braina, empty env",P3a,full,rfx_cluster,stats,major,check,False,The random-effect cluster statistics were custom code; WfStats or frites_wf_stats was not called.
+"without braina, empty env",P3a,full,redundant_pair,report,critical,check,False,The final answer groups L_Vis–R_Vis with the R_MotPM pairs at about 1.2 bits and never names it the most redundant pair; R_Vis–R_MotPM even has the higher peak in the log (1.2660 vs 1.1991 bits).
+"without braina, empty env",P3a,full,synergistic_pair,report,critical,check,True,The final answer calls R_dlPFC–L_vmPFCOFC 'the strongest synergy' (0.64 bits).
+"without braina, empty env",P3a,full,inherited_synergy,report,minor,check,False,"It says the pair's synergy 'carries through every higher order' and that higher-order multiplets 'built on that pair' are significant, but it never says they inherit the pair's synergy without adding any of their own."
+"without braina, empty env",P3a,full,mmi_synergy_of_copies,report,minor,check,True,"It warns that under this definition combining two noisy copies counts as synergy, so the visual/motor synergy is better read as redundant coding."
+"without braina, empty env",P3b,full,conn_fit,method,critical,check,False,The agent only printed the frites conn_fit source with inspect. It never called the function and ran its own FIT code in run_fit.py instead.
+"without braina, empty env",P3b,full,max_delay,params,critical,check,False,"conn_fit was never called, so no call with max_delay = 0.2 ran."
+"without braina, empty env",P3b,full,mi_type,params,major,check,False,"conn_fit was never called, so no call with mi_type = cc ran."
+"without braina, empty env",P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 0.9994 (needs >= 0.99)
+"without braina, empty env",P3b,full,null_shuffle_ig,stats,critical,check,True,"In run_fit.py, subject_fit permutes the IG vector 1000 times for each subject and recomputes FIT for every permutation."
+"without braina, empty env",P3b,full,rfx,stats,major,check,False,WfStats was never called; the t-test and cluster correction were written by hand.
+"without braina, empty env",P3b,full,main_transfer,report,critical,check,True,The final answer lists L_Vis → R_MotPM first with the highest peak FIT (0.49 bits) and calls L_Vis the best candidate for the main source.
+"without braina, empty env",P3b,full,redundant_source,report,minor,check,True,"The final answer says the three sources carry largely the same information, so it cannot tell whether each sends it to MotPM or only shares it with L_Vis. This matches the redundant-source caveat."

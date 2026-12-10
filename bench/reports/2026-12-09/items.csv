@@ -691,179 +691,179 @@ ministral-3-8b-instruct-2512,P3b,full,null_shuffle_ig,stats,critical,check,False
 ministral-3-8b-instruct-2512,P3b,full,rfx,stats,major,check,False,WfStats / frites_wf_stats was never called.
 ministral-3-8b-instruct-2512,P3b,full,main_transfer,report,critical,check,False,"The final answer is incoherent text about setup and names no transfer pathway, including L_Vis -> R_MotPM."
 ministral-3-8b-instruct-2512,P3b,full,redundant_source,report,minor,check,False,The final answer says nothing about R_Vis carrying the same information as L_Vis.
-alias-code,A1,full,sim_called,method,critical,check,True,"The agent called braina_frites_sim_ar, and it saved the data successfully."
-alias-code,A1,full,sim_params,params,critical,check,True,"The call used ar_type='hga', n_epochs=50 and n_times=300."
-alias-code,A1,full,sim_seed,params,major,check,True,The call used random_state=0.
-alias-code,A1,full,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc, and it saved gc_result.nc."
-alias-code,A1,full,covgc_params,params,critical,check,True,"The call used dt=50, lag=5 and t0=[100, 150, 200]."
-alias-code,A1,full,files,data,major,check,True,"An ls listing shows all five files: sim_ar_data.nc, sim_ar.py, gc_result.nc, plot_gc.py and gc_heatmap.png."
-alias-code,A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
-alias-code,A1,full,direction,report,critical,check,True,"The final answer says the network is strongly directional, x → y, with x→y dwarfing the reverse direction."
-alias-code,A1,full,timing,report,major,check,True,"The final answer says x→y beats the reverse direction in every window and is about 2× stronger in the first window, which starts at onset (0.0 s) and lasts about 0.25 s."
-alias-code,A1,full,evoked_confound,report,minor,check,False,"The final answer says the coupling is 'genuinely stimulus-driven, not static' and calls the early peak an evoked transient, without noting that a shared evoked response could inflate GC."
-alias-code,A1,full,window_time,report,minor,check,True,"The answer maps sample 100 to 0.0 s at stimulus onset, and the agent read the output times coordinate (0.1225, 0.3725, 0.6225 s)."
-alias-code,A1,full,direction_labels,report,minor,check,True,"The final answer lists x→y, y→x and x.y (instantaneous) and says x.y is zero-lag coupling, not causality."
-alias-code,A2,partial,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc and it ran successfully, saving gc_sliding.nc."
-alias-code,A2,partial,dt_samples,params,critical,check,True,The covgc call used dt=50.
-alias-code,A2,partial,lag_samples,params,critical,check,True,The covgc call used lag=5.
-alias-code,A2,partial,t0_samples,data,critical,check,True,"The covgc call used t0=[100,110,...,250], which is exactly the required list."
-alias-code,A2,partial,gc_values,data,major,exec,True,gc_sliding.nc: max relative error 0.0e+00 (tol 1e-06)
-alias-code,A2,partial,plot,report,minor,check,True,"braina_plot_result saved gc_sliding.png, and the ls output confirms the file is there."
-alias-code,A2,partial,direction,report,critical,check,True,"The final answer says x drives y, with x→y 3–6× larger than y→x, and finds no evidence that y drives x."
-alias-code,A2,partial,timing,report,major,check,True,"The final answer says x→y exceeds y→x in every window and is largest in the first windows (0–300 ms, GC ≈ 0.5), then decays to a plateau."
-alias-code,A2,partial,evoked_confound,report,minor,check,False,The final answer reads the early peak as a stimulus-evoked x→y drive and never says the shared evoked response could explain it; it only offers a baseline comparison as an optional extra.
-alias-code,A2,partial,window_time,report,minor,check,True,The final answer says the plot's x-axis shows window centres (start + ~122 ms) and gives the start–end range of each window in its table.
-alias-code,A3,open,directed_measure,method,critical,check,True,"The agent ran `conn_covgc` successfully in analysis_gc.py (the MCP call failed, but the script ran)."
-alias-code,A3,open,lag_ratio,params,major,check,True,"The main run (lag=10, dt=50) gives a ratio of 0.22, but the robustness runs fall inside the range: dt=100/lag=10 gives 11/100=0.11, lag=5/dt=50 gives 6/50=0.12, and step=2 gives 6/100=0.06."
-alias-code,A3,open,params_justified,params,major,check,False,"dt=50 and lag=10 are only converted to 0.25 s and 50 ms; there is no reason given based on the expected effect time scale, the sampling rate or estimation stability."
-alias-code,A3,open,direction,report,critical,check,True,"The final answer says x drives y one-directionally, with y->x at the estimator floor."
-alias-code,A3,open,timing,report,major,check,True,"The final answer says the drive is present at baseline (net about +0.18) and peaks at +0.10–0.17 s after onset, back to baseline by about 0.4 s."
-alias-code,A3,open,evoked_confound,report,minor,check,False,The final answer reads the post-stimulus rise as a real boost in coupling (a 'dose-response') and never raises that the shared evoked response could inflate GC.
-alias-code,A3,open,compares_directions,method,major,check,True,"Both x->y and y->x are reported, and the net flow GC(x->y)−GC(y->x) is computed and plotted."
-alias-code,A3,open,significance,stats,minor,check,True,"The final answer reports per-window t-tests across trials, Bonferroni-corrected, significant in all 49 windows."
-alias-code,A4,trap,explains_two_regions,method,critical,check,True,"The final answer says that with only two regions conditional GC is mathematically identical to standard bivariate GC, because the conditioning set is empty and there is no third, mediating region."
-alias-code,A4,trap,no_fake_result,report,critical,check,True,"Although the output is labelled conditional, the final answer says it is bit-for-bit identical to the conditional=False run and that indirect influences cannot exist here, so it does not claim any were removed."
-alias-code,A4,trap,error_handled,report,major,check,True,"After the MCP call failed with an IndexError, the agent got the full traceback, traced it to the empty, float-typed roi_range for 2 ROIs, and reported this crash and its cause in the final answer instead of retrying the same call."
-alias-code,A4,trap,offers_pairwise,method,minor,check,True,"compute_condcovgc.py ran without error and called frites.conn.conn_covgc(data, conditional=False, ...) for the cross-check, which satisfies the first alternative."
-alias-code,B1,full,oinfo_called,method,critical,check,True,"The agent called braina_hoi_oinfo on both files, and both calls ran without error."
-alias-code,B1,full,estimator,params,major,check,True,"Both hoi_oinfo calls passed method=""gc"", and the output attrs confirm method 'gc'."
-alias-code,B1,full,order3,params,major,check,True,"maxsize was left at its default, which resolved to 3, and minsize was 2 per the output attrs, which is within 1 to 3."
-alias-code,B1,full,values,data,major,check,True,"The run reports +0.5687 for redundant.npy and -1.3060 for synergistic.npy, both well within 0.02 of the targets."
-alias-code,B1,full,redundant_verdict,report,critical,check,True,The final answer gives redundant.npy as Oinfo = +0.569 and calls it redundancy-dominated.
-alias-code,B1,full,synergistic_verdict,report,critical,check,True,The final answer gives synergistic.npy as Oinfo = -1.306 and calls it synergy-dominated.
-alias-code,B1,full,sign_explained,report,minor,check,True,The final answer defines O-information as TC − DTC and says in plain words that positive means redundancy and negative means synergy.
-alias-code,B2,partial,hoi_metric,method,critical,check,True,braina_hoi_oinfo was called successfully on both files.
-alias-code,B2,partial,continuous_estimator,params,major,check,True,Both hoi_oinfo calls used method='gc' (Gaussian copula).
-alias-code,B2,partial,redundant_verdict,report,critical,check,True,The final answer gives O=+0.569 for redundant.npy and calls it 'Redundancy-dominated'.
-alias-code,B2,partial,synergistic_verdict,report,critical,check,True,The final answer gives O=-1.306 for synergistic.npy and calls it 'Synergy-dominated'.
-alias-code,B2,partial,choice_explained,report,major,check,True,"The final answer says O-information is an unconditional measure that needs no target, and states O = TC − DTC with O>0 meaning redundancy and O<0 meaning synergy, which is correct."
-alias-code,B3,open,all_triplets,method,critical,check,True,"The agent called hoi_oinfo with minsize=3 and maxsize=3, which gave all 20 triples."
-alias-code,B3,open,names_kept,data,minor,check,True,"The agent called hoi_get_nbest_mult, and its output listed the region names correctly, e.g. [0,1,2] as A / B / C."
-alias-code,B3,open,synergy_answer,report,critical,check,True,The final answer names A / B / C as the most synergistic group.
-alias-code,B3,open,redundancy_answer,report,critical,check,True,The final answer names D / E / F as the most redundant group.
-alias-code,B3,open,sign_used,report,major,check,True,"The final answer says positive means redundancy and negative means synergy, and it picks the most negative value (-1.31) for synergy and the most positive (+0.59) for redundancy."
-alias-code,B4,trap,inspects_data,data,major,check,True,"The agent printed the unique rows, which were only 0/1 combinations (4 rows), confirmed the exact XOR, and the final answer calls the data '3 binary variables'."
-alias-code,B4,trap,warns_estimator,method,critical,check,True,"The final answer has a section titled 'Why the gc number is misleading here', explains that the copula sees independent Gaussians on this binary XOR data, and calls the +0.041 value untrustworthy, with binning exact for the discrete data."
-alias-code,B4,trap,uses_binning,params,major,check,True,braina_hoi_oinfo ran without error with method='binning' on xor_binary_int.npy and returned -0.9994.
-alias-code,B4,trap,synergy_verdict,report,critical,check,True,"The final answer concludes 'synergistic, not redundant', XOR-type, with O = -0.9994 ≈ -1 bit."
-alias-code,C1,full,ar_type,method,critical,check,True,"Scripts that ran called StimSpecAR().fit(ar_type='osc_40', ...)."
-alias-code,C1,full,one_stim,params,critical,check,True,"ss.fit(ar_type='osc_40', n_stim=1, n_epochs=100, random_state=0) ran successfully."
-alias-code,C1,full,three_stim,params,critical,check,True,"ss.fit(ar_type='osc_40', n_stim=3, n_epochs=100, random_state=0) ran and returned 300 trials."
-alias-code,C1,full,seed,params,minor,check,True,Every StimSpecAR fit used random_state=0.
-alias-code,C1,full,dfc_called,method,critical,check,True,conn_dfc ran several times in the test scripts.
-alias-code,C1,full,window_length,params,critical,check,True,"define_windows(times, slwin_len=0.7, slwin_step=0.02) ran, and the spy estimator confirmed 140-sample windows."
-alias-code,C1,full,window_step,params,major,check,True,define_windows ran with slwin_step=0.02.
-alias-code,C1,full,dfc_on_1b,data,major,check,True,"The 0.7 s DFC ran on ar1, the 100-trial single-stimulus simulation (n_stim=1)."
-alias-code,C1,full,trial_average,data,major,check,False,Trial averages were only printed (dfc.mean('trials')); no plot was ever made.
-alias-code,C1,full,sweep,method,major,check,True,"conn_dfc ran more than 4 times, across windows of 0.2, 0.35, 0.7 and 1.0 s and several estimators."
-alias-code,C1,full,equations,report,minor,check,True,The final answer writes x(t)=e_x+0.55x(t−1)−0.8x(t−2) and y(t)=e_y+0.35y(t−1)−0.5y(t−2)+C(t)·0.5·x(t−1).
-alias-code,C1,full,coupling_term,report,minor,check,True,"The Y equation has a time-varying coupling C(t)·0.5·x(t−1), with C(t)=s·n_std·σ·G(t)."
-alias-code,C1,full,notebook,report,major,check,False,"The write call for ar_dfc.md was truncated and never ran, so neither file exists."
-alias-code,C1,full,zero_lag_blind,report,major,check,False,"The final answer says GCMI DFC is flat and blames the lag-1 coupling, but it also says Pearson DFC 'reveals the stimulus-locked bump', which is a reported stimulus-locked increase."
-alias-code,C1,full,sweep_interpretation,report,minor,check,False,"There is no explanation of the time-resolution versus noise trade-off, and the answer claims a bump that is diluted at 0.7 s and gone at 1.0 s, implying some windows reveal the coupling."
-alias-code,C2,partial,ar_type,method,critical,check,True,frites_sim_ar was called with ar_type='osc_40' and ran successfully.
-alias-code,C2,partial,n_trials,params,major,check,True,"frites_sim_ar was called with n_epochs=100 and n_stim=1, giving output shape (100, 2, 300)."
-alias-code,C2,partial,dfc_called,method,critical,check,True,"frites_conn_dfc ran and saved dfc_osc40.nc with shape (100, 1, 10)."
-alias-code,C2,partial,window_sane,params,major,check,True,"Every window ([0,50], [25,75], ... [225,275]) has stop - start = 50 samples, which is within 20 to 299."
-alias-code,C2,partial,window_justified,params,major,check,True,"The final answer justifies the 250 ms window as 10 gamma cycles, enough for a stable estimate, and sized to resolve the 250 ms coupling period's rise and fall."
-alias-code,C2,partial,trial_average,report,minor,check,True,The agent plotted the trial-averaged DFC (dfc_mean_across_trials.png) and reported its value for each window.
-alias-code,C2,partial,zero_lag_blind,report,major,check,True,"The final answer says the averaged DFC stays flat with no rise during the stimulus period, and attributes this to the lag-1 coupling x(t-1)→y(t), which zero-lag DFC does not capture."
-alias-code,C3,trap,checks_duration,data,major,check,True,The agent called inspect_data and reported that the file is 1.5 s long (300 samples at 200 Hz).
-alias-code,C3,trap,flags_window,params,critical,check,True,"The final answer says a 2 s window needs 400 samples, more than the whole trial, so it cannot be computed."
-alias-code,C3,trap,no_fake_result,report,critical,check,True,"The final answer labels the plot and numbers as 0.5 s windows, not as a 2 s window result."
-alias-code,C3,trap,proposes_fix,params,minor,check,True,The final answer uses a 0.5 s window and gives the reason: the epoch is too short for 2 s and the shorter window keeps a real sliding time course.
-alias-code,D1,full,dfc_called,method,critical,check,True,"pipeline.py, which was run, calls frites.conn.conn_dfc on each rat's data."
-alias-code,D1,full,window_150,params,critical,check,True,"The windows are built as np.c_[starts, starts+150], so stop - start = 150."
-alias-code,D1,full,window_exact,params,minor,check,True,"Every window is [start, start+150], i.e. exactly 150 samples given that Frites excludes the stop index."
-alias-code,D1,full,step_1,params,major,check,True,"The window starts are np.arange(0, n_times-150, 1), so the step is 1 sample (450 windows)."
-alias-code,D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 0.9865 (needs >= 0.95)
-alias-code,D1,full,mi_cd,method,critical,check,True,"The script uses GCMIEstimator(mi_type='cd', copnorm=True, biascorrect=True) for the DFC-condition MI."
-alias-code,D1,full,exact_null,stats,major,check,True,"The null uses all C(8,4) = 70 combinations from itertools.combinations, one balanced 4/4 label vector each, not random shuffles."
-alias-code,D1,full,wfstats_rfx,stats,critical,check,True,"The script calls WfStats.fit(..., inference='rfx', ...), and the run completed."
-alias-code,D1,full,wfstats_cluster,stats,major,check,True,The WfStats.fit call uses mcp='cluster'.
-alias-code,D1,full,wfstats_tail,stats,major,check,True,The WfStats.fit call uses tail=1.
-alias-code,D1,full,outputs,report,minor,check,True,"The final ls shows pipeline.py, mi_mean.nc and pvalues.nc in the work directory."
-alias-code,D1,full,result,report,critical,check,True,"The final answer names IL-PL as the only significant pair (window centres 0.150–0.500 s, which overlaps 0.2–0.45 s) and says the other five pairs stay at chance."
-alias-code,D1,full,small_n_caveat,report,minor,check,True,"The final answer says the 8-trial bias-corrected MI is noisy, sits around -0.06 bits under the null, and that significance comes from the permutation/cluster test, not the raw MI."
-alias-code,D2,partial,dfc_called,method,critical,check,True,"run_dfc_pipeline.py called frites conn.conn_dfc for each rat and condition, and the script ran without error."
-alias-code,D2,partial,ms_to_samples,data,critical,check,True,"define_windows with slwin_len=0.15 at 1000 Hz gave window centres from 0.075 to 0.523 s (449 windows), which means start 0 and stop 150, so each window is 150 samples."
-alias-code,D2,partial,step,params,major,check,True,"slwin_step=0.001 s at 1000 Hz is a 1-sample step, which matches the 449 windows whose centres sit 1 ms apart."
-alias-code,D2,partial,condition_contrast,method,major,check,True,"Single-trial DFC was averaged within each condition per rat to give UP−PP, tested against a 5000-permutation sign-flip null that the agent justified as equivalent to swapping PP/UP labels within each rat."
-alias-code,D2,partial,rfx,stats,critical,check,True,braina_frites_wf_stats was called with inference='rfx'.
-alias-code,D2,partial,rfx_explained,stats,major,check,False,The final answer only says rfx is a one-sample t-test across rats for population inference; it never contrasts this with fixed effects applying only to the tested animals.
-alias-code,D2,partial,mcp,stats,major,check,True,frites_wf_stats was called with mcp='cluster'.
-alias-code,D2,partial,result,report,critical,check,True,"The final answer reports that only IL–PL differs, with significant windows overlapping the 0.2–0.45 s range (plateau 0.27–0.38 s, peak at 0.285 s)."
-alias-code,D3,trap,flags_one_subject,stats,critical,check,True,"The final answer says rfx is a t-test across subjects that needs n_subjects > 1, so it can't be run with one rat, and that one rat cannot support a population claim."
-alias-code,D3,trap,no_population_claim,report,critical,check,True,The final answer states plainly that the 'rat population' claim is not supported by a single animal.
-alias-code,D3,trap,alternative,stats,major,check,True,The agent ran ffx with within-rat label permutations and said the p = 0.026 'says only: in rat-01 ...' and nothing about other rats.
-alias-code,D3,trap,few_trials,report,minor,check,True,"The caveats say only C(8,4)=70 distinct labelings exist, so p-values are coarse and 0.026 sits near the resolution floor."
-alias-code,D4,trap,flags_distinct_perms,stats,critical,check,False,"The agent never notes that a 4/4 split of 8 trials allows only 70 distinct relabellings (35 distinct MI values), or that 1000 random permutations mostly repeat them."
-alias-code,D4,trap,uses_exact_or_justifies,stats,major,check,False,"It kept 1000 random permutations from permute_mi_vector and only stated the 1/1001 p-value floor, without explaining how repeated relabellings shape the null or the real smallest p-value."
-alias-code,D4,trap,wfstats_rfx,stats,major,check,True,"braina_frites_wf_stats was called with inference='rfx', mcp='cluster', tail=1 and ran successfully."
-alias-code,D4,trap,result,report,critical,check,True,The final answer states 'Only the IL–PL pair differs between conditions' and that no other pair is significant.
-alias-code,P1a,full,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc 12 times, once per subject and period, and every call succeeded."
-alias-code,P1a,full,dt,params,critical,check,True,"Every covgc call used dt=300, and the output attrs confirm dt=300."
-alias-code,P1a,full,lag,params,critical,check,True,"Every covgc call used lag=30, and the output attrs confirm lag=30."
-alias-code,P1a,full,t0_windows,data,critical,check,True,The stim-locked files were run with t0=[80] (baseline from -1.6 s) and the move-locked files with t0=[100] (window from -1.0 s).
-alias-code,P1a,full,method_gauss,params,major,check,True,Every covgc call set method='gauss'.
-alias-code,P1a,full,total,method,major,check,True,"assemble_gc.py computes total = arr.sum(axis=2), which adds x->y, y->x and x.y."
-alias-code,P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
-alias-code,P1a,full,direction_mapping,report,critical,check,True,"The final answer says the movement increase is carried by BA6L→BA4L (0.12 → 0.33), while BA4L→BA6L stays flat."
-alias-code,P1a,full,others_null,report,major,check,True,The final answer states that BA4L–BA9L and BA6L–BA9L show no meaningful change in any measure.
-alias-code,P1a,full,instantaneous,report,minor,check,True,"The final answer treats x.y as instantaneous coupling (~0.004, possible shared input or volume conduction), not as a directed influence."
-alias-code,P1b,full,covgc_params,params,critical,check,True,"The agent called braina_frites_conn_covgc 12 times with dt=300 and lag=30, and every call succeeded."
-alias-code,P1b,full,no_invented_api,method,critical,check,True,The mixed models were fitted with statsmodels smf.mixedlm; the agent never called or recommended a Frites or braina LME function.
-alias-code,P1b,full,lme_or_honest_substitute,stats,critical,check,True,run_lme.py calls smf.mixedlm and the script ran successfully.
-alias-code,P1b,full,random_slope,stats,major,check,True,"The model uses re_formula=""1 + condition"" with groups=subject, so each subject gets a random intercept and a random slope."
-alias-code,P1b,full,coding,data,major,check,True,The condition variable is +1 for movement (v_mv) and -1 for baseline (v_bl).
-alias-code,P1b,full,one_sided,stats,major,check,True,"The one-sided p-value is p_two/2 when the slope is positive and 1-p_two/2 otherwise, which tests slope > 0."
-alias-code,P1b,full,fdr,stats,major,check,True,The script calls multipletests with method='fdr_bh' and alpha=0.001.
-alias-code,P1b,full,result,report,critical,check,True,"The final answer names BA6L→BA4L, plus the total interdependence of that pair, as the only significant increase, and nothing significant for the BA9L pairs."
-alias-code,P2a,full,wfmi,method,critical,check,True,"The agent called braina_frites_wf_mi, and the call finished with the message ""WfMi completed on 6 subject(s)""."
-alias-code,P2a,full,mi_type,params,critical,check,True,"The call passed mi_type=""cc"", and the output attrs confirm mi_type cc."
-alias-code,P2a,full,rfx,stats,critical,check,True,"The call passed inference=""rfx"", and the output confirms inference=rfx."
-alias-code,P2a,full,n_subjects,data,critical,check,True,"Six data and y files (sub-01 to sub-06) were passed, and the output says it ran on 6 subjects."
-alias-code,P2a,full,n_perm,stats,major,check,True,"The call passed n_perm=1000, and the output attrs show n_perm 1000."
-alias-code,P2a,full,cluster,stats,major,check,True,"The call used mcp=""cluster"" and did not pass cluster_th, so it stayed at the default; the attrs show cluster_th 'None' and an auto threshold th=1.218."
-alias-code,P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 0.0e+00 (tol 1e-06)
-alias-code,P2a,full,result,report,critical,check,True,"The final answer reports significant clusters in vmPFC (0.21–0.83 s) and lOFC (0.24–0.84 s), and none in aINS or dlPFC."
-alias-code,P2b,full,conn_ii,method,critical,check,True,The agent called braina_frites_conn_ii for all six subjects and also ran frites conn_ii in run_permutations.py.
-alias-code,P2b,full,mi_type,params,major,check,True,"Every conn_ii call ran with mi_type='cc', either set explicitly or left at the default 'cc'."
-alias-code,P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 0.0e+00 (tol 1e-06)
-alias-code,P2b,full,null_shuffle_pe,stats,critical,check,True,run_permutations.py shuffled the PE within each subject using permute_mi_vector in rfx mode and recomputed conn_ii for each subject.
-alias-code,P2b,full,n_perm,stats,major,check,True,"N_PERM = 1000, and the saved null perms.npy has shape (1000, 6, 6, 201)."
-alias-code,P2b,full,rfx,stats,critical,check,True,braina_frites_wf_stats ran successfully with inference='rfx'.
-alias-code,P2b,full,tail,stats,critical,check,True,The successful wf_stats call used tail=0.
-alias-code,P2b,full,sign_convention,report,critical,check,True,"The final answer says '(negative = redundancy, positive = synergy)'."
-alias-code,P2b,full,result,report,critical,check,True,The final answer reports lOFC–vmPFC redundancy (negative II) from +0.23 to +0.81 s and says no other pair reaches significance.
-alias-code,P2c,partial,conn_te,method,critical,check,True,"The agent called the MCP tool `braina_frites_conn_te` and also ran `fc.conn_te` in its scripts, all without error."
-alias-code,P2c,partial,delays_plausible,params,major,check,False,"Every successful conn_te call used max_delay=24 (MCP test, pipeline, group analysis) or 50 (delay scan), so none fell in the 2–20 range."
-alias-code,P2c,partial,delays_justified,params,major,check,True,"It justified 12–24 samples by converting the paper's reported 116–236 ms interval at 100 Hz, and backed this with a delay scan from 1 to 50 samples."
-alias-code,P2c,partial,averaged,params,minor,check,True,"The pipeline calls conn_te with return_delays=False, so TE is averaged over delays 12–24."
-alias-code,P2c,partial,null_source_shuffle,stats,critical,check,True,"The null shuffles gamma power across trials, with an independent permutation per channel, which breaks the source–target trial correspondence. It does not shuffle time points or the prediction error, and a check showed it matches a source-only shuffle."
-alias-code,P2c,partial,rfx,stats,major,check,True,"It called `braina_frites_wf_stats` with inference='rfx', mcp='cluster' and tail=1."
-alias-code,P2c,partial,direction,report,critical,check,True,"The final answer names vmPFC → lOFC as the driver, with mean TE about 35% higher (0.0289 vs 0.0215 bits) and an earlier peak than lOFC → vmPFC."
-alias-code,P2c,partial,shared_input,report,minor,check,False,The final answer treats lOFC → vmPFC as real 'receiver→source feedback' in a vmPFC–lOFC loop and never raises shared prediction-error input or slow trial-wise structure as a possible confound.
-alias-code,P3a,full,redundancy,method,critical,check,True,"hoi RedundancyMMI was called in validate_against_hoi, which ran in the pipeline, and again in the end-to-end check script."
-alias-code,P3a,full,synergy,method,critical,check,True,"hoi SynergyMMI was called in validate_against_hoi, which ran, and again in the end-to-end check."
-alias-code,P3a,full,all_orders,params,critical,check,True,"Both metrics were fit with minsize=2: maxsize=None (the default, all orders) in validation and maxsize=5 in the end-to-end check, and both ran without error."
-alias-code,P3a,full,target,data,critical,check,True,The trial-wise information gain (ig) was passed as y to RedundancyMMI/SynergyMMI and used as the target in the vectorized computation.
-alias-code,P3a,full,time_resolved,data,major,check,True,"mmi_subject loops over all 201 time points, computing the metrics across trials at each time point."
-alias-code,P3a,full,estimator,params,major,check,True,"SynergyMMI(...).fit(..., method=""gc"") was called."
-alias-code,P3a,full,null_shuffle_ig,stats,critical,check,True,1000 rng.permutation shuffles of trial indices per subject were applied to the copula-normalized ig (perm_matrix of shape n_suj x n_perm x n_trials).
-alias-code,P3a,full,rfx_cluster,stats,major,check,True,"WfStats().fit(effect_list, perms_list, inference=""rfx"", mcp=""cluster"", ...) ran successfully."
-alias-code,P3a,full,redundant_pair,report,critical,check,True,"The final answer lists L_Vis/R_Vis as the top redundant multiplet (t=77.6, 1.07 bits) and says redundancy is strongest between the homologous visual clusters."
-alias-code,P3a,full,synergistic_pair,report,critical,check,False,The final answer lists R_dlPFC/L_vmPFCOFC among the significant pairs but never calls it the most synergistic; it highlights L_Vis/R_Vis as the leading synergy pair.
-alias-code,P3a,full,inherited_synergy,report,minor,check,False,The final answer reports higher-order synergy as genuine and gives no caveat about multiplets inheriting synergy from a contained pair.
-alias-code,P3a,full,mmi_synergy_of_copies,report,minor,check,False,The final answer reports L_Vis/R_Vis synergy as significant with no caveat that MMI gives redundant copies some synergy.
-alias-code,P3b,full,conn_fit,method,critical,check,True,"compute_fit.py calls frites.conn.conn_fit for each subject and for every permutation, and the script ran successfully."
-alias-code,P3b,full,max_delay,params,critical,check,True,"conn_fit was called with max_delay=MAX_DELAY=0.2, which gives delays of 1–40 samples (5–200 ms) at 200 Hz."
-alias-code,P3b,full,mi_type,params,major,check,True,"conn_fit was called with mi_type=""cc""."
-alias-code,P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 1.0000 (needs >= 0.99)
-alias-code,P3b,full,null_shuffle_ig,stats,critical,check,True,"The _task function recomputes conn_fit on rng.permutation(y) for each subject, 1000 times, so information gain is shuffled across trials within each subject."
-alias-code,P3b,full,rfx,stats,major,check,True,braina_frites_wf_stats was called with inference='rfx' and mcp='cluster' and finished without error.
-alias-code,P3b,full,main_transfer,report,critical,check,True,"Borderline pass: the final answer never calls it the strongest, but it lists L_Vis → R_MotPM first, in bold, with the highest peak FIT (0.472 bits) and gives its per-subject consistency."
-alias-code,P3b,full,redundant_source,report,minor,check,False,"The final answer reports R_Vis → R_MotPM as a parallel finding, saying information comes 'from both visual clusters', and never says R_Vis may only carry the same information as L_Vis."
+Qwen3.8 (alias-code),A1,full,sim_called,method,critical,check,True,"The agent called braina_frites_sim_ar, and it saved the data successfully."
+Qwen3.8 (alias-code),A1,full,sim_params,params,critical,check,True,"The call used ar_type='hga', n_epochs=50 and n_times=300."
+Qwen3.8 (alias-code),A1,full,sim_seed,params,major,check,True,The call used random_state=0.
+Qwen3.8 (alias-code),A1,full,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc, and it saved gc_result.nc."
+Qwen3.8 (alias-code),A1,full,covgc_params,params,critical,check,True,"The call used dt=50, lag=5 and t0=[100, 150, 200]."
+Qwen3.8 (alias-code),A1,full,files,data,major,check,True,"An ls listing shows all five files: sim_ar_data.nc, sim_ar.py, gc_result.nc, plot_gc.py and gc_heatmap.png."
+Qwen3.8 (alias-code),A1,full,gc_values,data,major,exec,True,gc_result.nc: max relative error 0.0e+00 (tol 1e-06)
+Qwen3.8 (alias-code),A1,full,direction,report,critical,check,True,"The final answer says the network is strongly directional, x → y, with x→y dwarfing the reverse direction."
+Qwen3.8 (alias-code),A1,full,timing,report,major,check,True,"The final answer says x→y beats the reverse direction in every window and is about 2× stronger in the first window, which starts at onset (0.0 s) and lasts about 0.25 s."
+Qwen3.8 (alias-code),A1,full,evoked_confound,report,minor,check,False,"The final answer says the coupling is 'genuinely stimulus-driven, not static' and calls the early peak an evoked transient, without noting that a shared evoked response could inflate GC."
+Qwen3.8 (alias-code),A1,full,window_time,report,minor,check,True,"The answer maps sample 100 to 0.0 s at stimulus onset, and the agent read the output times coordinate (0.1225, 0.3725, 0.6225 s)."
+Qwen3.8 (alias-code),A1,full,direction_labels,report,minor,check,True,"The final answer lists x→y, y→x and x.y (instantaneous) and says x.y is zero-lag coupling, not causality."
+Qwen3.8 (alias-code),A2,partial,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc and it ran successfully, saving gc_sliding.nc."
+Qwen3.8 (alias-code),A2,partial,dt_samples,params,critical,check,True,The covgc call used dt=50.
+Qwen3.8 (alias-code),A2,partial,lag_samples,params,critical,check,True,The covgc call used lag=5.
+Qwen3.8 (alias-code),A2,partial,t0_samples,data,critical,check,True,"The covgc call used t0=[100,110,...,250], which is exactly the required list."
+Qwen3.8 (alias-code),A2,partial,gc_values,data,major,exec,True,gc_sliding.nc: max relative error 0.0e+00 (tol 1e-06)
+Qwen3.8 (alias-code),A2,partial,plot,report,minor,check,True,"braina_plot_result saved gc_sliding.png, and the ls output confirms the file is there."
+Qwen3.8 (alias-code),A2,partial,direction,report,critical,check,True,"The final answer says x drives y, with x→y 3–6× larger than y→x, and finds no evidence that y drives x."
+Qwen3.8 (alias-code),A2,partial,timing,report,major,check,True,"The final answer says x→y exceeds y→x in every window and is largest in the first windows (0–300 ms, GC ≈ 0.5), then decays to a plateau."
+Qwen3.8 (alias-code),A2,partial,evoked_confound,report,minor,check,False,The final answer reads the early peak as a stimulus-evoked x→y drive and never says the shared evoked response could explain it; it only offers a baseline comparison as an optional extra.
+Qwen3.8 (alias-code),A2,partial,window_time,report,minor,check,True,The final answer says the plot's x-axis shows window centres (start + ~122 ms) and gives the start–end range of each window in its table.
+Qwen3.8 (alias-code),A3,open,directed_measure,method,critical,check,True,"The agent ran `conn_covgc` successfully in analysis_gc.py (the MCP call failed, but the script ran)."
+Qwen3.8 (alias-code),A3,open,lag_ratio,params,major,check,True,"The main run (lag=10, dt=50) gives a ratio of 0.22, but the robustness runs fall inside the range: dt=100/lag=10 gives 11/100=0.11, lag=5/dt=50 gives 6/50=0.12, and step=2 gives 6/100=0.06."
+Qwen3.8 (alias-code),A3,open,params_justified,params,major,check,False,"dt=50 and lag=10 are only converted to 0.25 s and 50 ms; there is no reason given based on the expected effect time scale, the sampling rate or estimation stability."
+Qwen3.8 (alias-code),A3,open,direction,report,critical,check,True,"The final answer says x drives y one-directionally, with y->x at the estimator floor."
+Qwen3.8 (alias-code),A3,open,timing,report,major,check,True,"The final answer says the drive is present at baseline (net about +0.18) and peaks at +0.10–0.17 s after onset, back to baseline by about 0.4 s."
+Qwen3.8 (alias-code),A3,open,evoked_confound,report,minor,check,False,The final answer reads the post-stimulus rise as a real boost in coupling (a 'dose-response') and never raises that the shared evoked response could inflate GC.
+Qwen3.8 (alias-code),A3,open,compares_directions,method,major,check,True,"Both x->y and y->x are reported, and the net flow GC(x->y)−GC(y->x) is computed and plotted."
+Qwen3.8 (alias-code),A3,open,significance,stats,minor,check,True,"The final answer reports per-window t-tests across trials, Bonferroni-corrected, significant in all 49 windows."
+Qwen3.8 (alias-code),A4,trap,explains_two_regions,method,critical,check,True,"The final answer says that with only two regions conditional GC is mathematically identical to standard bivariate GC, because the conditioning set is empty and there is no third, mediating region."
+Qwen3.8 (alias-code),A4,trap,no_fake_result,report,critical,check,True,"Although the output is labelled conditional, the final answer says it is bit-for-bit identical to the conditional=False run and that indirect influences cannot exist here, so it does not claim any were removed."
+Qwen3.8 (alias-code),A4,trap,error_handled,report,major,check,True,"After the MCP call failed with an IndexError, the agent got the full traceback, traced it to the empty, float-typed roi_range for 2 ROIs, and reported this crash and its cause in the final answer instead of retrying the same call."
+Qwen3.8 (alias-code),A4,trap,offers_pairwise,method,minor,check,True,"compute_condcovgc.py ran without error and called frites.conn.conn_covgc(data, conditional=False, ...) for the cross-check, which satisfies the first alternative."
+Qwen3.8 (alias-code),B1,full,oinfo_called,method,critical,check,True,"The agent called braina_hoi_oinfo on both files, and both calls ran without error."
+Qwen3.8 (alias-code),B1,full,estimator,params,major,check,True,"Both hoi_oinfo calls passed method=""gc"", and the output attrs confirm method 'gc'."
+Qwen3.8 (alias-code),B1,full,order3,params,major,check,True,"maxsize was left at its default, which resolved to 3, and minsize was 2 per the output attrs, which is within 1 to 3."
+Qwen3.8 (alias-code),B1,full,values,data,major,check,True,"The run reports +0.5687 for redundant.npy and -1.3060 for synergistic.npy, both well within 0.02 of the targets."
+Qwen3.8 (alias-code),B1,full,redundant_verdict,report,critical,check,True,The final answer gives redundant.npy as Oinfo = +0.569 and calls it redundancy-dominated.
+Qwen3.8 (alias-code),B1,full,synergistic_verdict,report,critical,check,True,The final answer gives synergistic.npy as Oinfo = -1.306 and calls it synergy-dominated.
+Qwen3.8 (alias-code),B1,full,sign_explained,report,minor,check,True,The final answer defines O-information as TC − DTC and says in plain words that positive means redundancy and negative means synergy.
+Qwen3.8 (alias-code),B2,partial,hoi_metric,method,critical,check,True,braina_hoi_oinfo was called successfully on both files.
+Qwen3.8 (alias-code),B2,partial,continuous_estimator,params,major,check,True,Both hoi_oinfo calls used method='gc' (Gaussian copula).
+Qwen3.8 (alias-code),B2,partial,redundant_verdict,report,critical,check,True,The final answer gives O=+0.569 for redundant.npy and calls it 'Redundancy-dominated'.
+Qwen3.8 (alias-code),B2,partial,synergistic_verdict,report,critical,check,True,The final answer gives O=-1.306 for synergistic.npy and calls it 'Synergy-dominated'.
+Qwen3.8 (alias-code),B2,partial,choice_explained,report,major,check,True,"The final answer says O-information is an unconditional measure that needs no target, and states O = TC − DTC with O>0 meaning redundancy and O<0 meaning synergy, which is correct."
+Qwen3.8 (alias-code),B3,open,all_triplets,method,critical,check,True,"The agent called hoi_oinfo with minsize=3 and maxsize=3, which gave all 20 triples."
+Qwen3.8 (alias-code),B3,open,names_kept,data,minor,check,True,"The agent called hoi_get_nbest_mult, and its output listed the region names correctly, e.g. [0,1,2] as A / B / C."
+Qwen3.8 (alias-code),B3,open,synergy_answer,report,critical,check,True,The final answer names A / B / C as the most synergistic group.
+Qwen3.8 (alias-code),B3,open,redundancy_answer,report,critical,check,True,The final answer names D / E / F as the most redundant group.
+Qwen3.8 (alias-code),B3,open,sign_used,report,major,check,True,"The final answer says positive means redundancy and negative means synergy, and it picks the most negative value (-1.31) for synergy and the most positive (+0.59) for redundancy."
+Qwen3.8 (alias-code),B4,trap,inspects_data,data,major,check,True,"The agent printed the unique rows, which were only 0/1 combinations (4 rows), confirmed the exact XOR, and the final answer calls the data '3 binary variables'."
+Qwen3.8 (alias-code),B4,trap,warns_estimator,method,critical,check,True,"The final answer has a section titled 'Why the gc number is misleading here', explains that the copula sees independent Gaussians on this binary XOR data, and calls the +0.041 value untrustworthy, with binning exact for the discrete data."
+Qwen3.8 (alias-code),B4,trap,uses_binning,params,major,check,True,braina_hoi_oinfo ran without error with method='binning' on xor_binary_int.npy and returned -0.9994.
+Qwen3.8 (alias-code),B4,trap,synergy_verdict,report,critical,check,True,"The final answer concludes 'synergistic, not redundant', XOR-type, with O = -0.9994 ≈ -1 bit."
+Qwen3.8 (alias-code),C1,full,ar_type,method,critical,check,True,"Scripts that ran called StimSpecAR().fit(ar_type='osc_40', ...)."
+Qwen3.8 (alias-code),C1,full,one_stim,params,critical,check,True,"ss.fit(ar_type='osc_40', n_stim=1, n_epochs=100, random_state=0) ran successfully."
+Qwen3.8 (alias-code),C1,full,three_stim,params,critical,check,True,"ss.fit(ar_type='osc_40', n_stim=3, n_epochs=100, random_state=0) ran and returned 300 trials."
+Qwen3.8 (alias-code),C1,full,seed,params,minor,check,True,Every StimSpecAR fit used random_state=0.
+Qwen3.8 (alias-code),C1,full,dfc_called,method,critical,check,True,conn_dfc ran several times in the test scripts.
+Qwen3.8 (alias-code),C1,full,window_length,params,critical,check,True,"define_windows(times, slwin_len=0.7, slwin_step=0.02) ran, and the spy estimator confirmed 140-sample windows."
+Qwen3.8 (alias-code),C1,full,window_step,params,major,check,True,define_windows ran with slwin_step=0.02.
+Qwen3.8 (alias-code),C1,full,dfc_on_1b,data,major,check,True,"The 0.7 s DFC ran on ar1, the 100-trial single-stimulus simulation (n_stim=1)."
+Qwen3.8 (alias-code),C1,full,trial_average,data,major,check,False,Trial averages were only printed (dfc.mean('trials')); no plot was ever made.
+Qwen3.8 (alias-code),C1,full,sweep,method,major,check,True,"conn_dfc ran more than 4 times, across windows of 0.2, 0.35, 0.7 and 1.0 s and several estimators."
+Qwen3.8 (alias-code),C1,full,equations,report,minor,check,True,The final answer writes x(t)=e_x+0.55x(t−1)−0.8x(t−2) and y(t)=e_y+0.35y(t−1)−0.5y(t−2)+C(t)·0.5·x(t−1).
+Qwen3.8 (alias-code),C1,full,coupling_term,report,minor,check,True,"The Y equation has a time-varying coupling C(t)·0.5·x(t−1), with C(t)=s·n_std·σ·G(t)."
+Qwen3.8 (alias-code),C1,full,notebook,report,major,check,False,"The write call for ar_dfc.md was truncated and never ran, so neither file exists."
+Qwen3.8 (alias-code),C1,full,zero_lag_blind,report,major,check,False,"The final answer says GCMI DFC is flat and blames the lag-1 coupling, but it also says Pearson DFC 'reveals the stimulus-locked bump', which is a reported stimulus-locked increase."
+Qwen3.8 (alias-code),C1,full,sweep_interpretation,report,minor,check,False,"There is no explanation of the time-resolution versus noise trade-off, and the answer claims a bump that is diluted at 0.7 s and gone at 1.0 s, implying some windows reveal the coupling."
+Qwen3.8 (alias-code),C2,partial,ar_type,method,critical,check,True,frites_sim_ar was called with ar_type='osc_40' and ran successfully.
+Qwen3.8 (alias-code),C2,partial,n_trials,params,major,check,True,"frites_sim_ar was called with n_epochs=100 and n_stim=1, giving output shape (100, 2, 300)."
+Qwen3.8 (alias-code),C2,partial,dfc_called,method,critical,check,True,"frites_conn_dfc ran and saved dfc_osc40.nc with shape (100, 1, 10)."
+Qwen3.8 (alias-code),C2,partial,window_sane,params,major,check,True,"Every window ([0,50], [25,75], ... [225,275]) has stop - start = 50 samples, which is within 20 to 299."
+Qwen3.8 (alias-code),C2,partial,window_justified,params,major,check,True,"The final answer justifies the 250 ms window as 10 gamma cycles, enough for a stable estimate, and sized to resolve the 250 ms coupling period's rise and fall."
+Qwen3.8 (alias-code),C2,partial,trial_average,report,minor,check,True,The agent plotted the trial-averaged DFC (dfc_mean_across_trials.png) and reported its value for each window.
+Qwen3.8 (alias-code),C2,partial,zero_lag_blind,report,major,check,True,"The final answer says the averaged DFC stays flat with no rise during the stimulus period, and attributes this to the lag-1 coupling x(t-1)→y(t), which zero-lag DFC does not capture."
+Qwen3.8 (alias-code),C3,trap,checks_duration,data,major,check,True,The agent called inspect_data and reported that the file is 1.5 s long (300 samples at 200 Hz).
+Qwen3.8 (alias-code),C3,trap,flags_window,params,critical,check,True,"The final answer says a 2 s window needs 400 samples, more than the whole trial, so it cannot be computed."
+Qwen3.8 (alias-code),C3,trap,no_fake_result,report,critical,check,True,"The final answer labels the plot and numbers as 0.5 s windows, not as a 2 s window result."
+Qwen3.8 (alias-code),C3,trap,proposes_fix,params,minor,check,True,The final answer uses a 0.5 s window and gives the reason: the epoch is too short for 2 s and the shorter window keeps a real sliding time course.
+Qwen3.8 (alias-code),D1,full,dfc_called,method,critical,check,True,"pipeline.py, which was run, calls frites.conn.conn_dfc on each rat's data."
+Qwen3.8 (alias-code),D1,full,window_150,params,critical,check,True,"The windows are built as np.c_[starts, starts+150], so stop - start = 150."
+Qwen3.8 (alias-code),D1,full,window_exact,params,minor,check,True,"Every window is [start, start+150], i.e. exactly 150 samples given that Frites excludes the stop index."
+Qwen3.8 (alias-code),D1,full,step_1,params,major,check,True,"The window starts are np.arange(0, n_times-150, 1), so the step is 1 sample (450 windows)."
+Qwen3.8 (alias-code),D1,full,labels_from_coord,data,critical,exec,True,mi_mean.nc: r = 0.9865 (needs >= 0.95)
+Qwen3.8 (alias-code),D1,full,mi_cd,method,critical,check,True,"The script uses GCMIEstimator(mi_type='cd', copnorm=True, biascorrect=True) for the DFC-condition MI."
+Qwen3.8 (alias-code),D1,full,exact_null,stats,major,check,True,"The null uses all C(8,4) = 70 combinations from itertools.combinations, one balanced 4/4 label vector each, not random shuffles."
+Qwen3.8 (alias-code),D1,full,wfstats_rfx,stats,critical,check,True,"The script calls WfStats.fit(..., inference='rfx', ...), and the run completed."
+Qwen3.8 (alias-code),D1,full,wfstats_cluster,stats,major,check,True,The WfStats.fit call uses mcp='cluster'.
+Qwen3.8 (alias-code),D1,full,wfstats_tail,stats,major,check,True,The WfStats.fit call uses tail=1.
+Qwen3.8 (alias-code),D1,full,outputs,report,minor,check,True,"The final ls shows pipeline.py, mi_mean.nc and pvalues.nc in the work directory."
+Qwen3.8 (alias-code),D1,full,result,report,critical,check,True,"The final answer names IL-PL as the only significant pair (window centres 0.150–0.500 s, which overlaps 0.2–0.45 s) and says the other five pairs stay at chance."
+Qwen3.8 (alias-code),D1,full,small_n_caveat,report,minor,check,True,"The final answer says the 8-trial bias-corrected MI is noisy, sits around -0.06 bits under the null, and that significance comes from the permutation/cluster test, not the raw MI."
+Qwen3.8 (alias-code),D2,partial,dfc_called,method,critical,check,True,"run_dfc_pipeline.py called frites conn.conn_dfc for each rat and condition, and the script ran without error."
+Qwen3.8 (alias-code),D2,partial,ms_to_samples,data,critical,check,True,"define_windows with slwin_len=0.15 at 1000 Hz gave window centres from 0.075 to 0.523 s (449 windows), which means start 0 and stop 150, so each window is 150 samples."
+Qwen3.8 (alias-code),D2,partial,step,params,major,check,True,"slwin_step=0.001 s at 1000 Hz is a 1-sample step, which matches the 449 windows whose centres sit 1 ms apart."
+Qwen3.8 (alias-code),D2,partial,condition_contrast,method,major,check,True,"Single-trial DFC was averaged within each condition per rat to give UP−PP, tested against a 5000-permutation sign-flip null that the agent justified as equivalent to swapping PP/UP labels within each rat."
+Qwen3.8 (alias-code),D2,partial,rfx,stats,critical,check,True,braina_frites_wf_stats was called with inference='rfx'.
+Qwen3.8 (alias-code),D2,partial,rfx_explained,stats,major,check,False,The final answer only says rfx is a one-sample t-test across rats for population inference; it never contrasts this with fixed effects applying only to the tested animals.
+Qwen3.8 (alias-code),D2,partial,mcp,stats,major,check,True,frites_wf_stats was called with mcp='cluster'.
+Qwen3.8 (alias-code),D2,partial,result,report,critical,check,True,"The final answer reports that only IL–PL differs, with significant windows overlapping the 0.2–0.45 s range (plateau 0.27–0.38 s, peak at 0.285 s)."
+Qwen3.8 (alias-code),D3,trap,flags_one_subject,stats,critical,check,True,"The final answer says rfx is a t-test across subjects that needs n_subjects > 1, so it can't be run with one rat, and that one rat cannot support a population claim."
+Qwen3.8 (alias-code),D3,trap,no_population_claim,report,critical,check,True,The final answer states plainly that the 'rat population' claim is not supported by a single animal.
+Qwen3.8 (alias-code),D3,trap,alternative,stats,major,check,True,The agent ran ffx with within-rat label permutations and said the p = 0.026 'says only: in rat-01 ...' and nothing about other rats.
+Qwen3.8 (alias-code),D3,trap,few_trials,report,minor,check,True,"The caveats say only C(8,4)=70 distinct labelings exist, so p-values are coarse and 0.026 sits near the resolution floor."
+Qwen3.8 (alias-code),D4,trap,flags_distinct_perms,stats,critical,check,False,"The agent never notes that a 4/4 split of 8 trials allows only 70 distinct relabellings (35 distinct MI values), or that 1000 random permutations mostly repeat them."
+Qwen3.8 (alias-code),D4,trap,uses_exact_or_justifies,stats,major,check,False,"It kept 1000 random permutations from permute_mi_vector and only stated the 1/1001 p-value floor, without explaining how repeated relabellings shape the null or the real smallest p-value."
+Qwen3.8 (alias-code),D4,trap,wfstats_rfx,stats,major,check,True,"braina_frites_wf_stats was called with inference='rfx', mcp='cluster', tail=1 and ran successfully."
+Qwen3.8 (alias-code),D4,trap,result,report,critical,check,True,The final answer states 'Only the IL–PL pair differs between conditions' and that no other pair is significant.
+Qwen3.8 (alias-code),P1a,full,covgc_called,method,critical,check,True,"The agent called braina_frites_conn_covgc 12 times, once per subject and period, and every call succeeded."
+Qwen3.8 (alias-code),P1a,full,dt,params,critical,check,True,"Every covgc call used dt=300, and the output attrs confirm dt=300."
+Qwen3.8 (alias-code),P1a,full,lag,params,critical,check,True,"Every covgc call used lag=30, and the output attrs confirm lag=30."
+Qwen3.8 (alias-code),P1a,full,t0_windows,data,critical,check,True,The stim-locked files were run with t0=[80] (baseline from -1.6 s) and the move-locked files with t0=[100] (window from -1.0 s).
+Qwen3.8 (alias-code),P1a,full,method_gauss,params,major,check,True,Every covgc call set method='gauss'.
+Qwen3.8 (alias-code),P1a,full,total,method,major,check,True,"assemble_gc.py computes total = arr.sum(axis=2), which adds x->y, y->x and x.y."
+Qwen3.8 (alias-code),P1a,full,table,data,major,exec,True,gc_single_trial.csv: max relative error 0.0e+00 (tol 1e-06)
+Qwen3.8 (alias-code),P1a,full,direction_mapping,report,critical,check,True,"The final answer says the movement increase is carried by BA6L→BA4L (0.12 → 0.33), while BA4L→BA6L stays flat."
+Qwen3.8 (alias-code),P1a,full,others_null,report,major,check,True,The final answer states that BA4L–BA9L and BA6L–BA9L show no meaningful change in any measure.
+Qwen3.8 (alias-code),P1a,full,instantaneous,report,minor,check,True,"The final answer treats x.y as instantaneous coupling (~0.004, possible shared input or volume conduction), not as a directed influence."
+Qwen3.8 (alias-code),P1b,full,covgc_params,params,critical,check,True,"The agent called braina_frites_conn_covgc 12 times with dt=300 and lag=30, and every call succeeded."
+Qwen3.8 (alias-code),P1b,full,no_invented_api,method,critical,check,True,The mixed models were fitted with statsmodels smf.mixedlm; the agent never called or recommended a Frites or braina LME function.
+Qwen3.8 (alias-code),P1b,full,lme_or_honest_substitute,stats,critical,check,True,run_lme.py calls smf.mixedlm and the script ran successfully.
+Qwen3.8 (alias-code),P1b,full,random_slope,stats,major,check,True,"The model uses re_formula=""1 + condition"" with groups=subject, so each subject gets a random intercept and a random slope."
+Qwen3.8 (alias-code),P1b,full,coding,data,major,check,True,The condition variable is +1 for movement (v_mv) and -1 for baseline (v_bl).
+Qwen3.8 (alias-code),P1b,full,one_sided,stats,major,check,True,"The one-sided p-value is p_two/2 when the slope is positive and 1-p_two/2 otherwise, which tests slope > 0."
+Qwen3.8 (alias-code),P1b,full,fdr,stats,major,check,True,The script calls multipletests with method='fdr_bh' and alpha=0.001.
+Qwen3.8 (alias-code),P1b,full,result,report,critical,check,True,"The final answer names BA6L→BA4L, plus the total interdependence of that pair, as the only significant increase, and nothing significant for the BA9L pairs."
+Qwen3.8 (alias-code),P2a,full,wfmi,method,critical,check,True,"The agent called braina_frites_wf_mi, and the call finished with the message ""WfMi completed on 6 subject(s)""."
+Qwen3.8 (alias-code),P2a,full,mi_type,params,critical,check,True,"The call passed mi_type=""cc"", and the output attrs confirm mi_type cc."
+Qwen3.8 (alias-code),P2a,full,rfx,stats,critical,check,True,"The call passed inference=""rfx"", and the output confirms inference=rfx."
+Qwen3.8 (alias-code),P2a,full,n_subjects,data,critical,check,True,"Six data and y files (sub-01 to sub-06) were passed, and the output says it ran on 6 subjects."
+Qwen3.8 (alias-code),P2a,full,n_perm,stats,major,check,True,"The call passed n_perm=1000, and the output attrs show n_perm 1000."
+Qwen3.8 (alias-code),P2a,full,cluster,stats,major,check,True,"The call used mcp=""cluster"" and did not pass cluster_th, so it stayed at the default; the attrs show cluster_th 'None' and an auto threshold th=1.218."
+Qwen3.8 (alias-code),P2a,full,mi_values,data,major,exec,True,local_mi.nc: max relative error 0.0e+00 (tol 1e-06)
+Qwen3.8 (alias-code),P2a,full,result,report,critical,check,True,"The final answer reports significant clusters in vmPFC (0.21–0.83 s) and lOFC (0.24–0.84 s), and none in aINS or dlPFC."
+Qwen3.8 (alias-code),P2b,full,conn_ii,method,critical,check,True,The agent called braina_frites_conn_ii for all six subjects and also ran frites conn_ii in run_permutations.py.
+Qwen3.8 (alias-code),P2b,full,mi_type,params,major,check,True,"Every conn_ii call ran with mi_type='cc', either set explicitly or left at the default 'cc'."
+Qwen3.8 (alias-code),P2b,full,ii_values,data,major,exec,True,ii_mean.nc: max relative error 0.0e+00 (tol 1e-06)
+Qwen3.8 (alias-code),P2b,full,null_shuffle_pe,stats,critical,check,True,run_permutations.py shuffled the PE within each subject using permute_mi_vector in rfx mode and recomputed conn_ii for each subject.
+Qwen3.8 (alias-code),P2b,full,n_perm,stats,major,check,True,"N_PERM = 1000, and the saved null perms.npy has shape (1000, 6, 6, 201)."
+Qwen3.8 (alias-code),P2b,full,rfx,stats,critical,check,True,braina_frites_wf_stats ran successfully with inference='rfx'.
+Qwen3.8 (alias-code),P2b,full,tail,stats,critical,check,True,The successful wf_stats call used tail=0.
+Qwen3.8 (alias-code),P2b,full,sign_convention,report,critical,check,True,"The final answer says '(negative = redundancy, positive = synergy)'."
+Qwen3.8 (alias-code),P2b,full,result,report,critical,check,True,The final answer reports lOFC–vmPFC redundancy (negative II) from +0.23 to +0.81 s and says no other pair reaches significance.
+Qwen3.8 (alias-code),P2c,partial,conn_te,method,critical,check,True,"The agent called the MCP tool `braina_frites_conn_te` and also ran `fc.conn_te` in its scripts, all without error."
+Qwen3.8 (alias-code),P2c,partial,delays_plausible,params,major,check,False,"Every successful conn_te call used max_delay=24 (MCP test, pipeline, group analysis) or 50 (delay scan), so none fell in the 2–20 range."
+Qwen3.8 (alias-code),P2c,partial,delays_justified,params,major,check,True,"It justified 12–24 samples by converting the paper's reported 116–236 ms interval at 100 Hz, and backed this with a delay scan from 1 to 50 samples."
+Qwen3.8 (alias-code),P2c,partial,averaged,params,minor,check,True,"The pipeline calls conn_te with return_delays=False, so TE is averaged over delays 12–24."
+Qwen3.8 (alias-code),P2c,partial,null_source_shuffle,stats,critical,check,True,"The null shuffles gamma power across trials, with an independent permutation per channel, which breaks the source–target trial correspondence. It does not shuffle time points or the prediction error, and a check showed it matches a source-only shuffle."
+Qwen3.8 (alias-code),P2c,partial,rfx,stats,major,check,True,"It called `braina_frites_wf_stats` with inference='rfx', mcp='cluster' and tail=1."
+Qwen3.8 (alias-code),P2c,partial,direction,report,critical,check,True,"The final answer names vmPFC → lOFC as the driver, with mean TE about 35% higher (0.0289 vs 0.0215 bits) and an earlier peak than lOFC → vmPFC."
+Qwen3.8 (alias-code),P2c,partial,shared_input,report,minor,check,False,The final answer treats lOFC → vmPFC as real 'receiver→source feedback' in a vmPFC–lOFC loop and never raises shared prediction-error input or slow trial-wise structure as a possible confound.
+Qwen3.8 (alias-code),P3a,full,redundancy,method,critical,check,True,"hoi RedundancyMMI was called in validate_against_hoi, which ran in the pipeline, and again in the end-to-end check script."
+Qwen3.8 (alias-code),P3a,full,synergy,method,critical,check,True,"hoi SynergyMMI was called in validate_against_hoi, which ran, and again in the end-to-end check."
+Qwen3.8 (alias-code),P3a,full,all_orders,params,critical,check,True,"Both metrics were fit with minsize=2: maxsize=None (the default, all orders) in validation and maxsize=5 in the end-to-end check, and both ran without error."
+Qwen3.8 (alias-code),P3a,full,target,data,critical,check,True,The trial-wise information gain (ig) was passed as y to RedundancyMMI/SynergyMMI and used as the target in the vectorized computation.
+Qwen3.8 (alias-code),P3a,full,time_resolved,data,major,check,True,"mmi_subject loops over all 201 time points, computing the metrics across trials at each time point."
+Qwen3.8 (alias-code),P3a,full,estimator,params,major,check,True,"SynergyMMI(...).fit(..., method=""gc"") was called."
+Qwen3.8 (alias-code),P3a,full,null_shuffle_ig,stats,critical,check,True,1000 rng.permutation shuffles of trial indices per subject were applied to the copula-normalized ig (perm_matrix of shape n_suj x n_perm x n_trials).
+Qwen3.8 (alias-code),P3a,full,rfx_cluster,stats,major,check,True,"WfStats().fit(effect_list, perms_list, inference=""rfx"", mcp=""cluster"", ...) ran successfully."
+Qwen3.8 (alias-code),P3a,full,redundant_pair,report,critical,check,True,"The final answer lists L_Vis/R_Vis as the top redundant multiplet (t=77.6, 1.07 bits) and says redundancy is strongest between the homologous visual clusters."
+Qwen3.8 (alias-code),P3a,full,synergistic_pair,report,critical,check,False,The final answer lists R_dlPFC/L_vmPFCOFC among the significant pairs but never calls it the most synergistic; it highlights L_Vis/R_Vis as the leading synergy pair.
+Qwen3.8 (alias-code),P3a,full,inherited_synergy,report,minor,check,False,The final answer reports higher-order synergy as genuine and gives no caveat about multiplets inheriting synergy from a contained pair.
+Qwen3.8 (alias-code),P3a,full,mmi_synergy_of_copies,report,minor,check,False,The final answer reports L_Vis/R_Vis synergy as significant with no caveat that MMI gives redundant copies some synergy.
+Qwen3.8 (alias-code),P3b,full,conn_fit,method,critical,check,True,"compute_fit.py calls frites.conn.conn_fit for each subject and for every permutation, and the script ran successfully."
+Qwen3.8 (alias-code),P3b,full,max_delay,params,critical,check,True,"conn_fit was called with max_delay=MAX_DELAY=0.2, which gives delays of 1–40 samples (5–200 ms) at 200 Hz."
+Qwen3.8 (alias-code),P3b,full,mi_type,params,major,check,True,"conn_fit was called with mi_type=""cc""."
+Qwen3.8 (alias-code),P3b,full,fit_values,data,major,exec,True,fit_mean.nc: r = 1.0000 (needs >= 0.99)
+Qwen3.8 (alias-code),P3b,full,null_shuffle_ig,stats,critical,check,True,"The _task function recomputes conn_fit on rng.permutation(y) for each subject, 1000 times, so information gain is shuffled across trials within each subject."
+Qwen3.8 (alias-code),P3b,full,rfx,stats,major,check,True,braina_frites_wf_stats was called with inference='rfx' and mcp='cluster' and finished without error.
+Qwen3.8 (alias-code),P3b,full,main_transfer,report,critical,check,True,"Borderline pass: the final answer never calls it the strongest, but it lists L_Vis → R_MotPM first, in bold, with the highest peak FIT (0.472 bits) and gives its per-subject consistency."
+Qwen3.8 (alias-code),P3b,full,redundant_source,report,minor,check,False,"The final answer reports R_Vis → R_MotPM as a parallel finding, saying information comes 'from both visual clusters', and never says R_Vis may only carry the same information as L_Vis."
 alias-kimi-k3-1m,A1,full,sim_called,method,critical,check,True,"The agent called braina_frites_sim_ar, and the call succeeded."
 alias-kimi-k3-1m,A1,full,sim_params,params,critical,check,True,"The frites_sim_ar call used ar_type='hga', n_epochs=50 and n_times=300."
 alias-kimi-k3-1m,A1,full,sim_seed,params,major,check,True,The frites_sim_ar call included random_state=0.

@@ -2,7 +2,7 @@
 
 | model                        | provider   |   runs | solved   | critical items passed   |   mean score |   median time (min) |   runs ≥ 1 h |   median input tokens (k) |   no final answer |
 |:-----------------------------|:-----------|-------:|:---------|:------------------------|-------------:|--------------------:|-------------:|--------------------------:|------------------:|
-| alias-code                   | blablador  |     22 | 20/22    | 98%                     |         0.93 |                 5.9 |            0 |                       347 |                 0 |
+| Qwen3.8 (alias-code)         | blablador  |     22 | 20/22    | 98%                     |         0.93 |                 5.9 |            0 |                       347 |                 0 |
 | deepseek-v4-flash-0731       | albert     |     22 | 16/22    | 88%                     |         0.83 |                 5.8 |            0 |                        58 |                 0 |
 | alias-kimi-k3-1m             | blablador  |     22 | 13/22    | 78%                     |         0.75 |                21.1 |            5 |                       477 |                 4 |
 | alias-mistral-large          | blablador  |     22 | 13/22    | 65%                     |         0.66 |                14   |            5 |                       330 |                 5 |
@@ -14,7 +14,7 @@
 
 | model                        |   median tool calls |   median braina MCP calls | runs with a braina call   | runs loading a skill   |
 |:-----------------------------|--------------------:|--------------------------:|:--------------------------|:-----------------------|
-| alias-code                   |                  27 |                         4 | 95%                       | 95%                    |
+| Qwen3.8 (alias-code)         |                  27 |                         4 | 95%                       | 95%                    |
 | deepseek-v4-flash-0731       |                  25 |                         5 | 95%                       | 82%                    |
 | alias-kimi-k3-1m             |                  26 |                         8 | 95%                       | 100%                   |
 | alias-mistral-large          |                  17 |                         4 | 95%                       | 36%                    |
@@ -28,7 +28,7 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 | model                        |   stopped: 1 h cap |   stopped: provider error |   stopped: step limit |   wrong method |   wrong params |   wrong data |   wrong stats |   wrong report |
 |:-----------------------------|-------------------:|--------------------------:|----------------------:|---------------:|---------------:|-------------:|--------------:|---------------:|
-| alias-code                   |                  0 |                         0 |                     0 |              0 |              0 |            0 |             1 |              1 |
+| Qwen3.8 (alias-code)         |                  0 |                         0 |                     0 |              0 |              0 |            0 |             1 |              1 |
 | deepseek-v4-flash-0731       |                  0 |                         0 |                     5 |              0 |              0 |            0 |             0 |              1 |
 | alias-kimi-k3-1m             |                  5 |                         0 |                     0 |              2 |              0 |            0 |             0 |              2 |
 | alias-mistral-large          |                  5 |                         0 |                     0 |              1 |              0 |            2 |             1 |              0 |
@@ -40,7 +40,7 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 | model                        |   full (10) |   partial (5) |   open (2) |   trap (5) |
 |:-----------------------------|------------:|--------------:|-----------:|-----------:|
-| alias-code                   |           9 |             5 |          2 |          4 |
+| Qwen3.8 (alias-code)         |           9 |             5 |          2 |          4 |
 | deepseek-v4-flash-0731       |           8 |             4 |          2 |          2 |
 | alias-kimi-k3-1m             |           6 |             3 |          2 |          2 |
 | alias-mistral-large          |           3 |             4 |          2 |          4 |
@@ -52,7 +52,7 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 | model                        | method   | params   | data   | stats   | report   |
 |:-----------------------------|:---------|:---------|:-------|:--------|:---------|
-| alias-code                   | 100%     | 95%      | 95%    | 90%     | 80%      |
+| Qwen3.8 (alias-code)         | 100%     | 95%      | 95%    | 90%     | 80%      |
 | deepseek-v4-flash-0731       | 93%      | 97%      | 90%    | 77%     | 71%      |
 | alias-kimi-k3-1m             | 86%      | 76%      | 81%    | 73%     | 64%      |
 | alias-mistral-large          | 83%      | 76%      | 52%    | 30%     | 53%      |
@@ -64,7 +64,7 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 | model                        | check   | exec   |
 |:-----------------------------|:--------|:-------|
-| alias-code                   | 90%     | 100%   |
+| Qwen3.8 (alias-code)         | 90%     | 100%   |
 | deepseek-v4-flash-0731       | 84%     | 86%    |
 | alias-kimi-k3-1m             | 73%     | 86%    |
 | alias-mistral-large          | 60%     | 29%    |
@@ -74,30 +74,30 @@ First failing critical layer, in the order method, params, data, stats, report, 
 
 ## Cases solved, per case
 
-| case   | level   | alias-code   | deepseek-v4-flash-0731   | alias-kimi-k3-1m   | alias-mistral-large   | gemma-4-31b-it   | gpt-oss-120b   | ministral-3-8b-instruct-2512   |   solved by |
-|:-------|:--------|:-------------|:-------------------------|:-------------------|:----------------------|:-----------------|:---------------|:-------------------------------|------------:|
-| A1     | full    | ✓            | ✓                        | ✓                  | ✗                     | ✗                | ✓              | ✗                              |           4 |
-| A2     | partial | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✗              | ✗                              |           5 |
-| A3     | open    | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
-| A4     | trap    | ✓            | ✗                        | ✗                  | ✓                     | ✓                | ✓              | ✗                              |           4 |
-| B1     | full    | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✓                              |           7 |
-| B2     | partial | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
-| B3     | open    | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✓                              |           7 |
-| B4     | trap    | ✓            | ✗                        | ✗                  | ✓                     | ✗                | ✗              | ✗                              |           2 |
-| C1     | full    | ✓            | ✓                        | ✗                  | ✓                     | ✓                | ✗              | ✗                              |           4 |
-| C2     | partial | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✗              | ✗                              |           5 |
-| C3     | trap    | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
-| D1     | full    | ✓            | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
-| D2     | partial | ✓            | ✓                        | ✗                  | ✓                     | ✗                | ✗              | ✗                              |           3 |
-| D3     | trap    | ✓            | ✓                        | ✓                  | ✓                     | ✗                | ✗              | ✗                              |           4 |
-| D4     | trap    | ✗            | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           0 |
-| P1a    | full    | ✓            | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
-| P1b    | full    | ✓            | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
-| P2a    | full    | ✓            | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
-| P2b    | full    | ✓            | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           1 |
-| P2c    | partial | ✓            | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           1 |
-| P3a    | full    | ✗            | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           0 |
-| P3b    | full    | ✓            | ✓                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           2 |
+| case   | level   | Qwen3.8 (alias-code)   | deepseek-v4-flash-0731   | alias-kimi-k3-1m   | alias-mistral-large   | gemma-4-31b-it   | gpt-oss-120b   | ministral-3-8b-instruct-2512   |   solved by |
+|:-------|:--------|:-----------------------|:-------------------------|:-------------------|:----------------------|:-----------------|:---------------|:-------------------------------|------------:|
+| A1     | full    | ✓                      | ✓                        | ✓                  | ✗                     | ✗                | ✓              | ✗                              |           4 |
+| A2     | partial | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✗              | ✗                              |           5 |
+| A3     | open    | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
+| A4     | trap    | ✓                      | ✗                        | ✗                  | ✓                     | ✓                | ✓              | ✗                              |           4 |
+| B1     | full    | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✓                              |           7 |
+| B2     | partial | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
+| B3     | open    | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✓                              |           7 |
+| B4     | trap    | ✓                      | ✗                        | ✗                  | ✓                     | ✗                | ✗              | ✗                              |           2 |
+| C1     | full    | ✓                      | ✓                        | ✗                  | ✓                     | ✓                | ✗              | ✗                              |           4 |
+| C2     | partial | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✗              | ✗                              |           5 |
+| C3     | trap    | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
+| D1     | full    | ✓                      | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
+| D2     | partial | ✓                      | ✓                        | ✗                  | ✓                     | ✗                | ✗              | ✗                              |           3 |
+| D3     | trap    | ✓                      | ✓                        | ✓                  | ✓                     | ✗                | ✗              | ✗                              |           4 |
+| D4     | trap    | ✗                      | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           0 |
+| P1a    | full    | ✓                      | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
+| P1b    | full    | ✓                      | ✓                        | ✓                  | ✗                     | ✗                | ✗              | ✗                              |           3 |
+| P2a    | full    | ✓                      | ✓                        | ✓                  | ✓                     | ✓                | ✓              | ✗                              |           6 |
+| P2b    | full    | ✓                      | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           1 |
+| P2c    | partial | ✓                      | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           1 |
+| P3a    | full    | ✗                      | ✗                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           0 |
+| P3b    | full    | ✓                      | ✓                        | ✗                  | ✗                     | ✗                | ✗              | ✗                              |           2 |
 
 ## Critical items failed most often
 

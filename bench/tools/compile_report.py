@@ -104,7 +104,7 @@ def main():
     if (folder / "tables.md").exists():
         extra = appendix((folder / "tables.md").read_text(), md)
         if extra:
-            body += ('<div class="appendix"><h2>Appendix: other tables</h2>'
+            body += ('<div class="appendix"><h2>Appendix B. Other tables</h2>'
                      + markdown.markdown(extra, extensions=ext) + "</div>")
     body = polish_tables(embed_images(body, folder))
     html = (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'

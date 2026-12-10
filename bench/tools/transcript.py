@@ -90,8 +90,9 @@ def parse_opencode(events):
 
 
 def _env_dirs(work):
-    """Python environments and caches an agent may create in its folder."""
+    """Python environments, package folders (pip --target) and caches an agent may create."""
     return {d.parent for d in work.rglob("pyvenv.cfg")} | \
+        {d.parent for d in work.rglob("*.dist-info")} | \
         {d for d in work.rglob("*") if d.is_dir() and d.name in ("site-packages", "node_modules")}
 
 

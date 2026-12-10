@@ -8,6 +8,8 @@
 
 Each LABEL_DIR is bench/results/<label> with graded runs (<case>/grades.json).
 Writes OUT_DIR/tables.md, OUT_DIR/runs.csv, OUT_DIR/items.csv and figures.
+An optional OUT_DIR/names.json maps model ids to display names, e.g.
+{"alias-code": "Qwen3.8 (alias-code)"} for a Blablador alias.
 """
 import json
 import re
@@ -50,6 +52,8 @@ def load(dirs):
             model = gr["model"].split("/")[-1]
             if meta.get("agent") == "claude":  # arms of the with/without-braina test
                 model += " + braina" if meta.get("plugin", "on") == "on" else " without braina"
+                env = meta.get("pyenv", "")
+                model += ", empty env" if env == "empty" else ", libs installed" if env else ""
             tok = f.get("tokens") or {}
             turns = int(next(l.split(":")[1] for l in (Path(__file__).parents[1] / "cases" / meta["case"]
                                                        / "case.yaml").read_text().splitlines()
@@ -180,6 +184,9 @@ def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     r, it = load([Path(p) for p in sys.argv[2:]])
+    if (out / "names.json").exists():
+        names = json.loads((out / "names.json").read_text())
+        r["model"], it["model"] = r.model.replace(names), it.model.replace(names)
     r.to_csv(out / "runs.csv", index=False)
     it.to_csv(out / "items.csv", index=False)
     models = list(r.groupby("model").success.mean().sort_values(ascending=False).index)
@@ -194,7 +201,7 @@ def main():
         "median time (min)": g.wall_min.median().map("{:.1f}".format),
         "runs ≥ 1 h": g.wall_min.apply(lambda w: int((w >= 59.5).sum())),
         "median input tokens (k)": (g.tokens_in.median() / 1e3).map("{:.0f}".format),
-        "no final answer": g.status.apply(lambda s: int((s != "ok").sum())),
+        "no final answer": g.status.apply(lambda s: int((~s.isin(["ok", "success"])).sum())),
     }).reindex(models)
     tools = pd.DataFrame({
         "median tool calls": g.tool_calls.median().astype(int),
