@@ -4,13 +4,18 @@
 #   bench/tools/run_case.sh bench/cases/B1_oinfo_full [label] [model]
 #
 # model: a Claude model id (default claude-opus-5-5) runs Claude Code;
-#        provider/model (e.g. blablador/alias-large) runs OpenCode.
+#        provider/model (e.g. blablador/alias-large) runs OpenCode;
+#        hermes/provider/model (e.g. hermes/albert/gpt-oss-120b) runs Hermes Agent.
 #
 # BENCH_PLUGIN=off runs without braina (default on): for Claude Code the
 # plugin is disabled, for OpenCode the braina MCP server and skills are left
 # out. The research-desk plugin is always off, so braina is the only difference.
 # BENCH_VARIANT=<id> picks an OpenCode model variant (reasoning effort),
-# passed as provider/model#id. bench/models.json maps model ids to the model
+# passed as provider/model#id; for Hermes it is passed as --reasoning <id>.
+# Hermes runs use one profile per model and arm (bench-on-*/bench-off-*),
+# copied from the template profiles bench-braina (braina MCP server + skills)
+# and bench (terminal and file tools only); both have memory, session search
+# and skill creation off. The case's max_turns is written into the profile. bench/models.json maps model ids to the model
 # actually served (filled by hand); both are recorded in meta.json.
 # BENCH_PYENV=<venv> puts that Python environment first on PATH, for both
 # agents (used to give runs with and without braina the same libraries).
@@ -27,7 +32,7 @@ set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 case_dir=$(cd "$1" && pwd)
 model=${3:-claude-opus-5-5}
-case $model in */*) agent=opencode ;; *) agent=claude ;; esac
+case $model in hermes/*) agent=hermes ;; */*) agent=opencode ;; *) agent=claude ;; esac
 label=${2:-$(echo "$model" | tr '/' '_')-$(date +%F)}
 name=$(basename "$case_dir")
 yq() { grep -E "^$1:" "$case_dir/case.yaml" | sed "s/^$1: *//"; }
@@ -73,10 +78,13 @@ else
   settings='{"enabledPlugins":{"research-desk@synced":false}}'
 fi
 
-if [ $agent = claude ]; then agent_version=$(claude --version 2>/dev/null | head -1)
-else agent_version=$(opencode --version 2>/dev/null | head -1); fi
+case $agent in
+  claude) agent_version=$(claude --version 2>/dev/null | head -1) ;;
+  opencode) agent_version=$(opencode --version 2>/dev/null | head -1) ;;
+  hermes) agent_version=$(hermes --version 2>/dev/null | head -1 | cut -d' ' -f1-3) ;;
+esac
 served=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],''))" \
-  "$REPO/bench/models.json" "$model" 2>/dev/null)
+  "$REPO/bench/models.json" "${model#hermes/}" 2>/dev/null)
 start=$(date +%s)
 if [ $agent = claude ]; then
   timeout 3600 claude -p --output-format stream-json --verbose --settings "$settings" \
@@ -84,7 +92,8 @@ if [ $agent = claude ]; then
     --allowedTools 'Bash Read Write Edit Glob Grep NotebookEdit Skill mcp__plugin_braina_braina__*' \
     --disallowedTools 'mcp__claude_ai_*' \
     <<< "$prompt" > "$out/transcript.jsonl" 2> "$out/stderr.log"
-else
+  code=$?
+elif [ $agent = opencode ]; then
   # Same tools as the Claude Code plugin: the braina MCP server and the five
   # braina skills only. codemode=false exposes each tool as a direct call.
   mkdir -p .opencode
@@ -118,11 +127,44 @@ EOF
 }
 EOF
   fi
+fi
+if [ $agent = hermes ]; then
+  hm=${model#hermes/}; hprov=${hm%%/*}; hmodel=${hm#*/}
+  case $hprov in
+    albert) hprov=custom:Albert.api.etalab.gouv.fr ;;
+  esac
+  tmpl=bench; [ "$plugin" = on ] && tmpl=bench-braina
+  prof=bench-$plugin-$(echo "$hm" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | cut -c1-40)
+  hh=$HOME/.hermes/profiles
+  [ -d "$hh/$prof" ] || hermes profile create "$prof" --no-skills --no-alias \
+    --description "braina bench: $hm, braina $plugin" > /dev/null || exit 4
+  rm -rf "$hh/$prof/skills"/*
+  sed "s/^  max_turns: .*/  max_turns: $turns/" "$hh/$tmpl/config.yaml" > "$hh/$prof/config.yaml"
+  # Hermes puts its own folders first on the shell tool's PATH; bash reads
+  # BASH_ENV at start and puts the bench environment back in front.
+  if [ -n "$pyenv" ]; then
+    export BENCH_VENV=$pyenv BASH_ENV=$root/$label/$name/bashenv
+    printf '%s\n' 'case ":$PATH:" in ":$BENCH_VENV/bin:"*) ;; *) export PATH="$BENCH_VENV/bin:$PATH" ;; esac' > "$BASH_ENV"
+  fi
+  timeout 3600 hermes -p "$prof" -z "$prompt" -m "$hmodel" --provider "$hprov" \
+    ${BENCH_VARIANT:+--reasoning "$BENCH_VARIANT"} --ignore-rules --usage-file "$out/usage.json" \
+    > "$out/final.txt" 2> "$out/stderr.log"
+  code=$?
+  sid=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('session_id',''))" "$out/usage.json" 2>/dev/null)
+  if [ -n "$sid" ]; then
+    hermes -p "$prof" sessions export --format jsonl --session-id "$sid" "$out/transcript.jsonl" --yes > /dev/null 2>&1
+  else  # killed before usage.json: the latest session started in this work folder
+    hermes -p "$prof" sessions export --format jsonl --cwd "$work" "$out/all.jsonl" --yes > /dev/null 2>&1
+    python3 -c "import json,sys;l=[json.loads(x) for x in open(sys.argv[1]) if x.strip()];l.sort(key=lambda d:d.get('started_at') or 0);print(json.dumps(l[-1]) if l else '')" \
+      "$out/all.jsonl" > "$out/transcript.jsonl" 2>/dev/null; rm -f "$out/all.jsonl"
+  fi
+  [ -s "$out/transcript.jsonl" ] || : > "$out/transcript.jsonl"
+elif [ $agent = opencode ]; then
   timeout 3600 opencode run --standalone --format json --auto --archived \
     --model "$model${BENCH_VARIANT:+#$BENCH_VARIANT}" --title "bench $label $name" "$prompt" \
     > "$out/transcript.jsonl" 2> "$out/stderr.log"
+  code=$?
 fi
-code=$?
 secs=$(( $(date +%s) - start ))
 
 # Agents sometimes install packages in their folder: keep only their own files.

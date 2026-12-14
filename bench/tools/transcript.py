@@ -6,8 +6,8 @@
 
     uv run bench/tools/transcript.py bench/results/<label>/<case>
 
-Reads transcript.jsonl (Claude Code stream-json or OpenCode NDJSON, detected
-automatically), meta.json and work/, and writes transcript.md with: run
+Reads transcript.jsonl (Claude Code stream-json, OpenCode NDJSON or a Hermes
+session export, detected automatically; for Hermes also usage.json), meta.json and work/, and writes transcript.md with: run
 facts, the final answer, every message and tool call in order, and the files
 the agent wrote (text files in full up to a limit, others by name). Prints
 the run facts as JSON.
@@ -83,9 +83,56 @@ def parse_opencode(events):
     # final answer: the text after the last tool call
     last_tool = max((i for i, s in enumerate(steps) if s[0] == "tool"), default=-1)
     answer = "\n\n".join(s[1] for s in steps[last_tool + 1:] if s[0] == "text")
-    status = "ok" if answer else (f"error: {errors[-1]}" if errors else "no final answer")
+    status = "ok" if answer else (f"error: {errors[-1]}" if errors else
+                                  "no final answer" if events else "error: no output")
     facts = {"turns": n_steps, "tokens": tok,
              "duration_s": round((t1 - t0) / 1000) if t0 and t1 else None, "status": status}
+    return steps, answer, facts
+
+
+def parse_hermes(events, run):
+    """Hermes `sessions export --format jsonl`: one session record with its messages."""
+    sess = events[0] if events else {}
+    msgs = sess.get("messages", [])
+    outputs = {m.get("tool_call_id"): m.get("content") for m in msgs if m.get("role") == "tool"}
+    steps = []
+    for m in msgs:
+        if m.get("role") != "assistant":
+            continue
+        if (m.get("content") or "").strip():
+            steps.append(["text", m["content"]])
+        for tc in m.get("tool_calls") or []:
+            f = tc.get("function", {})
+            try:
+                args = json.loads(f.get("arguments") or "{}")
+            except ValueError:
+                args = f.get("arguments")
+            out = outputs.get(tc.get("id"), outputs.get(tc.get("call_id"), "[no result]"))
+            inner = args.get("calls") if f.get("name") == "tool_call" and isinstance(args, dict) else None
+            if isinstance(inner, list) and inner:
+                # Hermes's on-demand tools (here the braina MCP tools) are invoked through
+                # tool_call: list each inner call under its own name; the combined result
+                # goes with the first.
+                for k, c in enumerate(inner):
+                    steps.append(["tool", c.get("name"), c.get("arguments"),
+                                  out if k == 0 else "[result combined with the call above]"])
+            else:
+                steps.append(["tool", f.get("name"), args, out])
+    u = json.loads((run / "usage.json").read_text()) if (run / "usage.json").exists() else {}
+    last_tool = max((i for i, s in enumerate(steps) if s[0] == "tool"), default=-1)
+    answer = "\n\n".join(s[1] for s in steps[last_tool + 1:] if s[0] == "text")
+    reason = u.get("turn_exit_reason") or ""
+    if u.get("failed") or not msgs:
+        status = f"error: {reason or u.get('error') or 'no output'}"
+        answer = "" if u.get("failed") else answer
+    else:
+        status = "ok" if answer else f"no final answer ({reason})" if reason else "no final answer"
+    t0, t1 = sess.get("started_at"), sess.get("ended_at") or sess.get("last_activity_at")
+    facts = {"turns": u.get("api_calls"),
+             "tokens": {"input": u.get("input_tokens"), "output": u.get("output_tokens"),
+                        "reasoning": u.get("reasoning_tokens")},
+             "duration_s": round(t1 - t0) if t0 and t1 else None, "status": status,
+             "exit_reason": reason}
     return steps, answer, facts
 
 
@@ -121,9 +168,13 @@ def main(run):
     run = Path(run)
     events = [json.loads(l) for l in (run / "transcript.jsonl").read_text().split("\n") if l.strip()]
     meta = json.loads((run / "meta.json").read_text()) if (run / "meta.json").exists() else {}
-    opencode = any("part" in e for e in events)
-    steps, answer, facts = (parse_opencode if opencode else parse_claude)(events)
-    facts = {"agent": "opencode" if opencode else "claude", **meta, **facts,
+    if meta.get("agent") == "hermes" or (events and "messages" in events[0]):
+        agent, (steps, answer, facts) = "hermes", parse_hermes(events, run)
+    elif meta.get("agent") == "opencode" or any("part" in e for e in events):
+        agent, (steps, answer, facts) = "opencode", parse_opencode(events)
+    else:
+        agent, (steps, answer, facts) = "claude", parse_claude(events)
+    facts = {"agent": agent, **meta, **facts,
              "tool_calls": sum(s[0] == "tool" for s in steps)}
     case = BENCH / "cases" / meta.get("case", run.name) / "case.yaml"
     inputs = set(yaml.safe_load(case.read_text())["inputs"]) if case.exists() else set()
