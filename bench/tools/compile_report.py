@@ -6,7 +6,8 @@
 
     uv run bench/tools/compile_report.py bench/reports/2026-12-09 [--no-pdf]
 
-Reads report.md (and tables.md, appended as an appendix), embeds every
+Reads report.md (and tables.md, or each data subfolder's tables.md, appended
+as appendices), embeds every
 figure in the HTML so the file stands alone, and prints the PDF from it.
 """
 import argparse
@@ -80,6 +81,9 @@ def nest_lists(md):
                   lambda m: " " * 4 * -(-len(m.group(1)) // 3), md, flags=re.M)
 
 
+NAMES = {"opencode": "OpenCode", "hermes": "Hermes Agent", "claude": "Claude Code"}  # also the appendix order
+
+
 def appendix(tables, report):
     """Sections of tables.md whose table is not already shown in the report."""
     keep = []
@@ -101,11 +105,20 @@ def main():
     title = md.splitlines()[0].lstrip("# ").strip()
     ext = ["tables", "sane_lists", "attr_list"]
     body = markdown.markdown(nest_lists(md), extensions=ext)
-    if (folder / "tables.md").exists():
-        extra = appendix((folder / "tables.md").read_text(), md)
+    # tables.md in the folder, or else one per data subfolder (opencode/, hermes/)
+    top = folder / "tables.md"
+    sources = [(top, "")] if top.exists() else [
+        (t, f": {NAMES.get(t.parent.name, t.parent.name)}")
+        for t in sorted(folder.glob("*/tables.md"), key=lambda t: (
+            list(NAMES).index(t.parent.name) if t.parent.name in NAMES else len(NAMES), t))]
+    used = re.findall(r"^## Appendix ([A-Z])\b", md, flags=re.M)
+    letter = ord(max(used)) + 1 if used else ord("A")
+    for path, suffix in sources:
+        extra = appendix(path.read_text(), md)
         if extra:
-            body += ('<div class="appendix"><h2>Appendix B. Other tables</h2>'
+            body += (f'<div class="appendix"><h2>Appendix {chr(letter)}. Other tables{suffix}</h2>'
                      + markdown.markdown(extra, extensions=ext) + "</div>")
+            letter += 1
     body = polish_tables(embed_images(body, folder))
     html = (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">'

@@ -1,9 +1,12 @@
-# Braina bench: does braina help open models? (OpenCode, with and without braina)
+# Braina bench: does braina help open models? With and without braina, in OpenCode and Hermes
 
-*2026-12-14, updated 2026-12-15 (second harness: Hermes Agent). 8 open
-models × 22 cases × with/without braina in OpenCode, one run each, 340 runs,
-plus 44 runs of DeepSeek V4 Flash in Hermes Agent; graded automatically. Raw data: `runs.csv` (one row per run),
-`items.csv` (one row per rubric item), `tables.md` (all tables).*
+*2026-12-15. Runs from 11 to 15 December 2026. OpenCode: 8 open models ×
+22 cases × with/without braina, one run each, 340 runs (result folders
+`bench/results/full-*-2026-12-11`). Hermes Agent: DeepSeek V4 Flash × 22
+cases × with/without braina, 44 runs (`bench/results/hfull-*-2026-12-14`).
+Graded automatically. Data per harness in `opencode/` and `hermes/`:
+`runs.csv` (one row per run), `items.csv` (one row per rubric item),
+`tables.md` (all tables).*
 
 ## Summary
 
@@ -77,7 +80,7 @@ plus 44 runs of DeepSeek V4 Flash in Hermes Agent; graded automatically. Raw dat
 
 ### braina effect, per model
 
-![Cases solved with and without braina](fig5_braina.png)
+![Cases solved with and without braina](opencode/fig5_braina.png)
 
 |                                 |   pairs |   solved with |   solved without |   only with |   only without |   McNemar p |   mean score with |   mean score without |   Wilcoxon p | result checks with   | result checks without   |
 |:--------------------------------|--------:|--------------:|-----------------:|------------:|---------------:|------------:|------------------:|---------------------:|-------------:|:---------------------|:------------------------|
@@ -109,11 +112,11 @@ method or convert parameters themselves: they write their own estimator, use
 the wrong unit for lags and windows (A2, D2), or skip the statistics. braina's
 skills and tool descriptions supply exactly those choices.
 
-![Every run](fig1_runs.png)
+![Every run](opencode/fig1_runs.png)
 
 ### Where runs fail
 
-![Items passed per layer](fig3_layers.png)
+![Items passed per layer](opencode/fig3_layers.png)
 
 - **Without braina, the method is the first thing to break** for the weaker
   models: 9–13 of their failed runs fail first on method (Gemma, Mistral,
@@ -154,7 +157,7 @@ braina tool.
 
 ### Time and tokens
 
-![Time per run](fig4_time.png)
+![Time per run](opencode/fig4_time.png)
 
 braina runs are shorter (median 8.5 vs 12.8 min) because the agent does not
 write and debug estimators, but read more input (median 239 k vs 173 k
@@ -256,7 +259,7 @@ model.
 | P3b | full | ✗ | ✓ | ✓ | ✓ |
 
 Hermes tables and CSVs: `hermes/` (`tables.md`, `runs.csv`, `items.csv`,
-figures).
+figures); the remaining Hermes tables are in Appendix B.
 
 ## Limitations
 
