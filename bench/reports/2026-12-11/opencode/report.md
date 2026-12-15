@@ -1,7 +1,8 @@
 # Braina bench: does braina help open models? (OpenCode, with and without braina)
 
-*2026-12-14. 8 open models × 22 cases × with/without braina, one run each,
-340 runs, graded automatically. Raw data: `runs.csv` (one row per run),
+*2026-12-14, updated 2026-12-15 (second harness: Hermes Agent). 8 open
+models × 22 cases × with/without braina in OpenCode, one run each, 340 runs,
+plus 44 runs of DeepSeek V4 Flash in Hermes Agent; graded automatically. Raw data: `runs.csv` (one row per run),
 `items.csv` (one row per rubric item), `tables.md` (all tables).*
 
 ## Summary
@@ -32,6 +33,10 @@
   the right quantities but names the wrong peak pair.
 - **braina runs are faster but read more.** Median 8.5 min per run with braina
   vs 12.8 without; median input tokens 239 k vs 173 k (tool and skill text).
+- **The effect holds in a second harness.** DeepSeek V4 Flash in Hermes Agent
+  solved 18/22 with braina vs 13/22 without (OpenCode: 19 vs 11). On the
+  partial and open cases both harnesses give the same result: 7/7 with braina,
+  1/7 without. Hermes and OpenCode do not differ measurably in either arm.
 
 ## Setup
 
@@ -155,6 +160,104 @@ braina runs are shorter (median 8.5 vs 12.8 min) because the agent does not
 write and debug estimators, but read more input (median 239 k vs 173 k
 tokens), mainly tool descriptions and skill text.
 
+## Second harness: Hermes Agent
+
+To check that the braina effect is not specific to OpenCode, DeepSeek V4 Flash
+(Albert) ran the same 22 cases with and without braina in Hermes Agent v1.0.2,
+on 2026-12-14/15. gpt-oss-120b and Gemma 4 31B were planned too but dropped:
+their Albert daily quota would have stretched the run over several days, and
+the pilot showed nothing that needed them. This result therefore rests on one
+model.
+
+**Setup, kept as close to OpenCode as Hermes allows.**
+
+- Same prompts, cases, step caps, 1 h cap, judge and Python environment
+  (Frites, HOI, MNE and statsmodels installed, rebuilt per run).
+- A dedicated Hermes profile per model and arm, built from two templates
+  (`bench`, `bench-braina`). Memory, user profile and automatic skill
+  creation are off, and the profile's skills folder is emptied before every
+  run, so nothing is learned between runs (checked: no memories or skills
+  after the run). Tools: shell and files only; the braina arm adds the braina
+  MCP server and skills. `--ignore-rules` skips Hermes's own rule files.
+- Hermes puts its own Python first on the shell's `PATH`; a `BASH_ENV` file
+  puts the bench environment back in front.
+- **One difference cannot be switched off:** Hermes does not hand braina's
+  tools to the model directly. It lists them in a catalog, and the model
+  calls them through `tool_describe` / `tool_call`. The transcripts are
+  unwrapped so that grading and tool counts see the real braina calls.
+- DeepSeek V4 Flash on Albert ignores the reasoning-effort setting, so both
+  harnesses ran it at its default.
+- The 3 pilot cases (A2, B2, P2b) were run first and reused as is.
+- **Hermes lets the agent edit skills.** In the last braina run (P3b), the
+  agent used Hermes's `skill_manage` tool to add a section on fast
+  permutation nulls to braina's `workflows` skill. Because the profile linked
+  the repository's skill folder, the edit landed in the repository. No later
+  braina run read it (P3b was the last case), so the results are unaffected.
+  The edit was reverted, and the runner now copies the skills into the
+  throw-away profile for each run instead of linking them.
+
+**Results, same model and cases in four arms.**
+
+| | OpenCode + braina | OpenCode without | Hermes + braina | Hermes without |
+|---|---|---|---|---|
+| Cases solved | 19/22 | 11/22 | 18/22 | 13/22 |
+| Mean rubric score | 0.91 | 0.72 | 0.88 | 0.79 |
+| Partial + open cases solved | 7/7 | 1/7 | 7/7 | 1/7 |
+| Fully specified cases solved | 8/10 | 7/10 | 8/10 | 9/10 |
+| Traps solved | 4/5 | 3/5 | 3/5 | 3/5 |
+| Result checks passed | 100 % | 71 % | 100 % | 86 % |
+| Median time per run (min) | 3.2 | 4.8 | 6.8 | 7.9 |
+| Median input tokens (k) | 83 | 61 | 1065 | 611 |
+
+- **braina effect within each harness.** OpenCode: 11 cases solved only with
+  braina, 3 only without (McNemar p = 0.057). Hermes: 6 vs 1 (p = 0.13).
+  Neither reaches p < 0.05 for this single model, as in the OpenCode run for
+  the same model; the direction is the same in both.
+- **Where braina helps, the harnesses agree exactly.** The six partial and
+  open cases that fail without braina (A2, A3, B2, B3, C2, D2) fail in both
+  harnesses, and all are solved with braina in both. The same model makes the
+  same mistakes without braina: lags and windows in seconds instead of
+  samples, a hand-written estimator instead of the requested measure.
+- **No measurable harness effect.** With braina, OpenCode and Hermes differ
+  on 3 cases (2 for OpenCode, 1 for Hermes); without braina, on 6 (2 vs 4).
+  Wilcoxon on scores: p = 0.43 and 0.17.
+- **Hermes without braina does a little better on fully specified cases**
+  (D1, P2a and P2b solved, where OpenCode missed them), which is
+  where the smaller braina gap in Hermes comes from. With one run per case,
+  this is within run-to-run noise.
+- **Hermes is slower and reads far more.** About 1.6–2× the time per run and
+  10–13× the input tokens, mostly its larger system prompt and tool catalog
+  resent at every step. Skills were loaded in every braina run (OpenCode:
+  86 %).
+
+| case | level | OpenCode + braina | OpenCode without | Hermes + braina | Hermes without |
+|---|---|---|---|---|---|
+| A1 | full | ✓ | ✓ | ✓ | ✓ |
+| A2 | partial | ✓ | ✗ | ✓ | ✗ |
+| A3 | open | ✓ | ✗ | ✓ | ✗ |
+| A4 | trap | ✗ | ✓ | ✗ | ✗ |
+| B1 | full | ✓ | ✓ | ✓ | ✓ |
+| B2 | partial | ✓ | ✗ | ✓ | ✗ |
+| B3 | open | ✓ | ✗ | ✓ | ✗ |
+| B4 | trap | ✓ | ✓ | ✓ | ✓ |
+| C1 | full | ✓ | ✓ | ✓ | ✓ |
+| C2 | partial | ✓ | ✗ | ✓ | ✗ |
+| C3 | trap | ✓ | ✗ | ✓ | ✓ |
+| D1 | full | ✓ | ✗ | ✓ | ✓ |
+| D2 | partial | ✓ | ✗ | ✓ | ✗ |
+| D3 | trap | ✓ | ✓ | ✓ | ✓ |
+| D4 | trap | ✓ | ✗ | ✗ | ✗ |
+| P1a | full | ✓ | ✓ | ✓ | ✓ |
+| P1b | full | ✓ | ✓ | ✓ | ✓ |
+| P2a | full | ✓ | ✗ | ✓ | ✓ |
+| P2b | full | ✓ | ✗ | ✗ | ✓ |
+| P2c | partial | ✓ | ✓ | ✓ | ✓ |
+| P3a | full | ✗ | ✓ | ✗ | ✗ |
+| P3b | full | ✗ | ✓ | ✓ | ✓ |
+
+Hermes tables and CSVs: `hermes/` (`tables.md`, `runs.csv`, `items.csv`,
+figures).
+
 ## Limitations
 
 - **One run per case and arm.** Per-model differences of 1–3 cases are within
@@ -182,9 +285,8 @@ tokens), mainly tool descriptions and skill text.
 
 ## Next steps
 
-- Same comparison in a second harness (Hermes Agent) on Albert's models, to
-  check that the braina effect does not depend on OpenCode. Profiles and a
-  smoke test are ready.
+- If the harness question matters for a publication, extend the Hermes run
+  to a second model (Gemma 4 31B or a Blablador model) once quota allows.
 - Improve the skills where braina-assisted runs still fail: statistics and
   reporting steps, and explicit checks for trap conditions (two regions for
   conditional GC, binary data for the Gaussian copula).

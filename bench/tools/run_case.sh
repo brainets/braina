@@ -139,6 +139,9 @@ if [ $agent = hermes ]; then
   [ -d "$hh/$prof" ] || hermes profile create "$prof" --no-skills --no-alias \
     --description "braina bench: $hm, braina $plugin" > /dev/null || exit 4
   rm -rf "$hh/$prof/skills"/*
+  # braina skills are copied into the throw-away profile, never linked: Hermes's
+  # skill_manage can edit skills, and an agent once patched the repo's own copy.
+  if [ "$plugin" = on ]; then cp -r "$REPO/plugin/skills"/* "$hh/$prof/skills"/; fi
   sed "s/^  max_turns: .*/  max_turns: $turns/" "$hh/$tmpl/config.yaml" > "$hh/$prof/config.yaml"
   # Hermes puts its own folders first on the shell tool's PATH; bash reads
   # BASH_ENV at start and puts the bench environment back in front.
