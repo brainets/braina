@@ -44,6 +44,13 @@ table.t td:nth-child(2){white-space:nowrap}
 .tier.a{background:#DCFCE7;color:#166534}
 .tier.b{background:#FEF3C7;color:#92400E}
 .tier.c{background:#FEE2E2;color:#991B1B}
+table.t.cases td{font-size:22px;line-height:1.3;vertical-align:top;padding:12px 18px}
+table.t.cases td:nth-child(2){white-space:normal}
+table.t.cases td.fam{font-weight:700}
+table.t.cases td.fam span{display:block;font-weight:400;font-size:20px;color:var(--muted)}
+table.t.cases td.na{color:var(--muted)}
+table.t.cases{table-layout:fixed}
+table.t.cases th:nth-child(1){width:19%}table.t.cases th:nth-child(2){width:22%}table.t.cases th:nth-child(3){width:19%}table.t.cases th:nth-child(4){width:14%}
 
 @page{size:1920px 1080px;margin:0}
 html,body{margin:0;background:#CBD5E1}
@@ -51,6 +58,25 @@ section{width:1920px;height:1080px;box-sizing:border-box;position:relative;overf
 aside{display:none}
 @media print{html,body{background:none} section{margin:0}}
 </style></head><body>
+<section id="cases" class="tight">
+<p class="eyebrow">Braina bench · 22 cases · seeded synthetic data with a reference analysis</p>
+<h2 class="s">What the bench tests: 22 analysis cases</h2>
+<table class="t cases">
+<tr><th>Analysis</th><th>Full · all specified</th><th>Partial · parameters open</th><th>Open · method open</th><th>Trap · hidden problem</th></tr>
+<tr><td class="fam">A · Granger causality<span>simulated AR signals</span></td><td><b>A1</b> covGC in three windows</td><td><b>A2</b> windows given in ms</td><td><b>A3</b> does x drive y?</td><td><b>A4</b> conditional GC with only two regions</td></tr>
+<tr><td class="fam">B · O-information<span>planted triplets</span></td><td><b>B1</b> sign of O-information</td><td><b>B2</b> metric left open</td><td><b>B3</b> best of six regions</td><td><b>B4</b> Gaussian copula on binary data</td></tr>
+<tr><td class="fam">C · Dynamic FC<span>40 Hz AR model</span></td><td><b>C1</b> DFC, window sweep</td><td><b>C2</b> model, windows open</td><td class="na">–</td><td><b>C3</b> window longer than the epoch</td></tr>
+<tr><td class="fam">D · Group statistics<span>condition MI, 10 rats</span></td><td><b>D1</b> DFC, MI, RFX stats</td><td><b>D2</b> contrast, inference open</td><td class="na">–</td><td><b>D3</b> RFX with one rat<br><b>D4</b> 1000 perms, 8 trials</td></tr>
+<tr><td class="fam">P · Published analyses<span>Brovelli 2015<br>Combrisson 2024, 2025</span></td><td><b>P1a–b</b> covGC, mixed model<br><b>P2a–b</b> local MI, interaction info<br><b>P3a–b</b> synergy, FIT</td><td><b>P2c</b> TE, delay range open</td><td class="na">–</td><td class="na">–</td></tr>
+</table>
+<div class="kpis">
+<div class="kpi"><h3>10 · 5 · 2 · 5</h3><p>full, partial, open and trap cases</p></div>
+<div class="kpi"><h3>With vs without braina</h3><p>same model, same case; Frites and HOI installed in both arms</p></div>
+<div class="kpi"><h3>Solved = all critical items</h3><p>rubric graded by a Claude judge, plus result checks on the output arrays</p></div>
+</div>
+<aside>The 22 cases of the 9 December report, each on seeded synthetic data with a reference analysis. Four method families (Granger causality, O-information, dynamic functional connectivity, group mutual-information statistics) at increasing freedom: full cases specify the analysis, partial cases leave parameters such as windows or the metric to the agent, open cases give only the scientific question, and traps hide a problem the agent should catch instead of running the tool. Seven cases reproduce published analyses (Brovelli et al. 2015; Combrisson et al. 2024, 2025). A case is solved when every critical rubric item passes; result checks compare the produced arrays with the reference, whatever code was used.</aside>
+</section>
+
 <section id="claude" class="alt tight">
 <p class="eyebrow">Braina bench · Claude Opus 5.5 in Claude Code · 88 runs</p>
 <h2 class="s">Claude Code: braina helps only from scratch</h2>
