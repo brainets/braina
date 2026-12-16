@@ -8,8 +8,44 @@ Graded automatically. Data per harness in `opencode/` and `hermes/`:
 `runs.csv` (one row per run), `items.csv` (one row per rubric item),
 `tables.md` (all tables).*
 
+## Starting point: Claude Code with and without braina
+
+*From the 9 December report (Appendix A): Claude Opus 5.5 in Claude Code,
+22 cases × 4 arms, one run each (88 runs), 2026-12-10.*
+
+Before testing open models, the same 22 cases were run with one strong model,
+switching braina on and off in two Python environments: one with Frites and
+HOI already installed, and an empty one (Python and pip only) where each arm
+had to get the libraries itself.
+
+| Python environment | braina | Cases solved | Critical items passed | Mean score | Runs calling a braina tool | Runs installing packages | Median time (min) | Median cost (USD) |
+|---|---|---|---|---|---|---|---|---|
+| empty | with | **21/22** | 98 % | 0.97 | 12/22 | 2/22 | 1.7 | 0.56 |
+| empty | without | 13/22 | 78 % | 0.81 | 0/22 | 17/22 | 1.6 | 0.45 |
+| libraries installed | with | 19/22 | 96 % | 0.95 | 1/22 | 0/22 | 1.2 | 0.45 |
+| libraries installed | without | 18/22 | 94 % | 0.92 | 0/22 | 0/22 | 1.3 | 0.41 |
+
+- **With the libraries installed, braina made no measurable difference for
+  Claude** (19 vs 18, differences in both directions). Claude wrote correct
+  Frites and HOI scripts on its own and called a braina tool in 1 run of 22.
+- **From an empty environment, braina added 8 cases (21 vs 13).** Without
+  braina, Claude often installed only NumPy and SciPy and re-implemented the
+  estimators by hand (GCMI, interaction information, covariance-based Granger
+  causality, O-information), failing the items that ask for the library call:
+  method items fell from 100 % to 69 %, statistics items from 100 % to 73 %.
+  A leak through `~/.local` gave 6 runs without braina access to Frites, so
+  this gap is if anything understated (since fixed in the runner).
+- **Reading.** For a strong model, braina's value is a working, correct
+  toolchain, not the methods themselves. The question for this report follows
+  from it: **with the libraries installed in both arms, does braina still help
+  open models?** The answer below is yes, by a wide margin.
+
 ## Summary
 
+- **For Claude, braina mattered only when the libraries were missing** (21
+  vs 13 cases from an empty environment, 19 vs 18 with Frites and HOI
+  installed; see the first section). For open models it helps even with the
+  libraries installed.
 - **braina more than doubles the cases solved.** Over 170 paired cases (same
   model, same case, one run with braina and one without), 125 were solved with
   braina vs 58 without. 76 cases were solved only with braina, 9 only without
@@ -36,6 +72,10 @@ Graded automatically. Data per harness in `opencode/` and `hermes/`:
   the right quantities but names the wrong peak pair.
 - **braina runs are faster but read more.** Median 8.5 min per run with braina
   vs 12.8 without; median input tokens 239 k vs 173 k (tool and skill text).
+- **Ranking with braina.** Most accurate: Qwen3.8-27B (20/22), then
+  DeepSeek V4 Flash (19/22) and DeepSeek V4.1 Flash (18/22), the three within
+  noise of Claude (19/22). Fastest: gpt-oss-120b (1.8 min) and DeepSeek V4
+  Flash (3.2 min). Best trade-off: DeepSeek V4 Flash on Albert.
 - **The effect holds in a second harness.** DeepSeek V4 Flash in Hermes Agent
   solved 18/22 with braina vs 13/22 without (OpenCode: 19 vs 11). On the
   partial and open cases both harnesses give the same result: 7/7 with braina,
@@ -162,6 +202,43 @@ braina tool.
 braina runs are shorter (median 8.5 vs 12.8 min) because the agent does not
 write and debug estimators, but read more input (median 239 k vs 173 k
 tokens), mainly tool descriptions and skill text.
+
+## Ranking: which open model to use with braina
+
+Ranked on the arm that matters in practice, **with braina**, OpenCode,
+Frites and HOI installed. Accuracy is ranked by cases solved (ties broken by
+mean rubric score); speed by median wall time per run. With one run per case,
+differences of 1–3 cases are within noise, so models are also grouped into
+accuracy tiers. Claude Code is shown as a reference, not ranked.
+
+| Model | Harness · provider | Cases solved | Critical items | Mean score | Accuracy rank (tier) | Median min per run | Runs at 1 h cap | Speed rank | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| *Claude Opus 5.5 (reference)* | *Claude Code · Anthropic* | *19/22* | *96 %* | *0.95* | – | *1.2* | *0* | – | *Reference* |
+| DeepSeek V4 Flash | OpenCode · Albert | 19/22 | 96 % | 0.91 | 2 (A) | 3.2 | 0 | 2 | **Best overall**: top tier at 3 min per case, no daily quota hit |
+| Qwen3.8-27B | OpenCode · Blablador | 20/22 | 98 % | 0.94 | 1 (A) | 5.8 | 0 | 4 | **Most accurate**; about 2× slower; served through an alias |
+| DeepSeek V4.1 Flash | OpenCode · Blablador | 18/22 | 94 % | 0.90 | 3 (A) | 22.3 | 1 | 7 | Accurate but slow |
+| GLM 5.3 Flash (4-bit) | OpenCode · Blablador | 17/22 | 90 % | 0.86 | 4 (B) | 15.2 | 2 | 6 | Good, slow; quantised build |
+| Mistral Large (unverified) | OpenCode · Blablador | 15/22 | 74 % | 0.74 | 5 (B) | 11.5 | 0 | 5 | Middle; weak method items, identity unverified |
+| Gemma 4 31B | OpenCode · Albert | 14/22 | 88 % | 0.82 | 6 (B) | 3.9 | 0 | 3 | Fast, middle accuracy; weak statistics and reports; daily quota |
+| Kimi K3.1 Pro | OpenCode · Blablador | 13/22 | 82 % | 0.78 | 7 (B) | 47.1 | 6 | 8 | Too slow: 6 of 22 runs hit the 1 h cap |
+| gpt-oss-120b | OpenCode · Albert | 9/16 | 77 % | 0.67 | 8 (C) | 1.8 | 0 | 1 | Fastest, least accurate; 16 pairs only; daily quota |
+
+Tiers: A = 18–20 of 22 solved, within noise of each other and of Claude;
+B = 13–17; C = gpt-oss (56 % of its 16 cases, which exclude the six hardest).
+
+- **Accuracy.** Qwen3.8-27B, DeepSeek V4 Flash and DeepSeek V4.1 Flash form
+  the top tier and match Claude (19/22). The order inside the tier is not
+  reliable with one run per case.
+- **Speed.** The provider sets the pace: Albert's models answer in 2–4 min
+  per case, Blablador's in 6–47 min. The fastest model, gpt-oss-120b, is also
+  the least accurate.
+- **Best trade-off.** DeepSeek V4 Flash on Albert is the only model in both
+  the top accuracy tier and the top two for speed, and it never hit Albert's
+  daily quota in these runs. Qwen3.8-27B is the choice when accuracy matters
+  most and a few more minutes per case are acceptable.
+- **Without braina** the order would change (DeepSeek V4.1 Flash first with
+  12/22, and every model far lower); the ranking above assumes braina is
+  installed.
 
 ## Second harness: Hermes Agent
 

@@ -1,0 +1,37 @@
+# Speaker notes: Does braina help open models?
+
+## 1. Claude Code: braina helps only from scratch
+
+From the 9 December report, Appendix A. Without braina in an empty environment, Claude often installed only NumPy and SciPy and re-implemented the estimators by hand. With Frites and HOI installed, it writes correct scripts itself and barely uses braina. Hence the question for open models: with the libraries installed in both arms, does braina still help?
+
+## 2. All models compared, with and without braina
+
+Open models ran in OpenCode 2.5.1, Claude in Claude Code; both with Frites 0.4.6 and HOI 0.0.7 installed, so this is the comparable condition. Sorted by cases solved with braina. gpt-oss stopped at 16 pairs (no P1b to P3b). The best open models with braina (Qwen3.8-27B 20/22, DeepSeek V4 Flash 19/22) match Claude; without braina they solve about half. Claude was graded on 9-10 December with the same rubrics and judge.
+
+## 3. Open models: braina doubles the cases solved
+
+Models: Qwen3.8-27B, DeepSeek V4.1 Flash, GLM 5.3 Flash (4-bit), Kimi K3.1 Pro, Mistral Large (unverified) on Blablador; DeepSeek V4 Flash, Gemma 4 31B, gpt-oss-120b (16 pairs) on Albert. Each at its highest reasoning setting. Result checks compare the produced arrays with the reference, whatever code was used. Pooled p-values treat pairs sharing the same cases as independent.
+
+## 4. Every OpenCode run, case by case
+
+Left eight columns: with braina; right eight: without. ✓ = every critical item passed; the number is the weighted share of rubric items passed. gpt-oss has no runs on P1b to P3b. Partial cases (A2, B2, C2, D2) are solved with braina by almost every model and by none without.
+
+## 5. Gains where the prompt leaves choices open
+
+Partial: parameters left to the agent; open: method left to the agent; trap: a hidden problem the agent should catch. Most of the 9 cases solved only without braina are traps: a ready-made tool let the agent run an analysis it should have questioned.
+
+## 6. With braina, runs are faster for every model
+
+Without braina, models spend their steps writing and debugging estimators by hand. Kimi K3.1 Pro without braina hits the 1 h cap in 15 of 22 runs. Times include provider latency, which differs a lot between Albert and Blablador.
+
+## 7. Provider and harness set the pace
+
+Median wall time per run in minutes; "1 h cap" counts runs stopped at the 1-hour limit (22 runs per arm, 16 for gpt-oss). Input tokens are the median per run, in thousands, summed over all steps. braina runs often read more (tool descriptions and skill text) but finish sooner. For a lab, a model on Albert with braina gives most of the accuracy at a few minutes per analysis.
+
+## 8. Same braina effect in OpenCode and Hermes
+
+Hermes Agent v1.0.2 with memory and skill learning off. One model only. Limits of the whole study: one run per case and arm; pooled p-values treat pairs sharing cases as independent; a Claude model grades. Full report: bench/reports/2026-12-15/report.pdf.
+
+## 9. Which open model to use with braina
+
+Accuracy ranked by cases solved with braina, ties broken by mean rubric score; speed by median wall time per run. With one run per case, differences of 1 to 3 cases are noise, hence the tiers. Best overall: DeepSeek V4 Flash on Albert is the only model in the top accuracy tier and the top two for speed, and it never hit Albert daily quota. Qwen3.8-27B when accuracy matters most. Gemma and gpt-oss have a daily quota on Albert. Without braina the order changes and every model is far lower.

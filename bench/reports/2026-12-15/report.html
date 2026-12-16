@@ -42,8 +42,96 @@ cases × with/without braina, 44 runs (<code>bench/results/hfull-*-2026-12-14</c
 Graded automatically. Data per harness in <code>opencode/</code> and <code>hermes/</code>:
 <code>runs.csv</code> (one row per run), <code>items.csv</code> (one row per rubric item),
 <code>tables.md</code> (all tables).</em></p>
+<h2>Starting point: Claude Code with and without braina</h2>
+<p><em>From the 9 December report (Appendix A): Claude Opus 5.5 in Claude Code,
+22 cases × 4 arms, one run each (88 runs), 2026-12-10.</em></p>
+<p>Before testing open models, the same 22 cases were run with one strong model,
+switching braina on and off in two Python environments: one with Frites and
+HOI already installed, and an empty one (Python and pip only) where each arm
+had to get the libraries itself.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Python environment</th>
+<th>braina</th>
+<th>Cases solved</th>
+<th>Critical items passed</th>
+<th>Mean score</th>
+<th>Runs calling a braina tool</th>
+<th>Runs installing packages</th>
+<th>Median time (min)</th>
+<th>Median cost (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty</td>
+<td>with</td>
+<td><strong>21/22</strong></td>
+<td class="num">98 %</td>
+<td class="num">0.97</td>
+<td class="num">12/22</td>
+<td class="num">2/22</td>
+<td class="num">1.7</td>
+<td class="num">0.56</td>
+</tr>
+<tr>
+<td>empty</td>
+<td>without</td>
+<td class="num">13/22</td>
+<td class="num">78 %</td>
+<td class="num">0.81</td>
+<td class="num">0/22</td>
+<td class="num">17/22</td>
+<td class="num">1.6</td>
+<td class="num">0.45</td>
+</tr>
+<tr>
+<td>libraries installed</td>
+<td>with</td>
+<td class="num">19/22</td>
+<td class="num">96 %</td>
+<td class="num">0.95</td>
+<td class="num">1/22</td>
+<td class="num">0/22</td>
+<td class="num">1.2</td>
+<td class="num">0.45</td>
+</tr>
+<tr>
+<td>libraries installed</td>
+<td>without</td>
+<td class="num">18/22</td>
+<td class="num">94 %</td>
+<td class="num">0.92</td>
+<td class="num">0/22</td>
+<td class="num">0/22</td>
+<td class="num">1.3</td>
+<td class="num">0.41</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>With the libraries installed, braina made no measurable difference for
+  Claude</strong> (19 vs 18, differences in both directions). Claude wrote correct
+  Frites and HOI scripts on its own and called a braina tool in 1 run of 22.</li>
+<li><strong>From an empty environment, braina added 8 cases (21 vs 13).</strong> Without
+  braina, Claude often installed only NumPy and SciPy and re-implemented the
+  estimators by hand (GCMI, interaction information, covariance-based Granger
+  causality, O-information), failing the items that ask for the library call:
+  method items fell from 100 % to 69 %, statistics items from 100 % to 73 %.
+  A leak through <code>~/.local</code> gave 6 runs without braina access to Frites, so
+  this gap is if anything understated (since fixed in the runner).</li>
+<li><strong>Reading.</strong> For a strong model, braina's value is a working, correct
+  toolchain, not the methods themselves. The question for this report follows
+  from it: <strong>with the libraries installed in both arms, does braina still help
+  open models?</strong> The answer below is yes, by a wide margin.</li>
+</ul>
 <h2>Summary</h2>
 <ul>
+<li><strong>For Claude, braina mattered only when the libraries were missing</strong> (21
+  vs 13 cases from an empty environment, 19 vs 18 with Frites and HOI
+  installed; see the first section). For open models it helps even with the
+  libraries installed.</li>
 <li><strong>braina more than doubles the cases solved.</strong> Over 170 paired cases (same
   model, same case, one run with braina and one without), 125 were solved with
   braina vs 58 without. 76 cases were solved only with braina, 9 only without
@@ -70,6 +158,10 @@ Graded automatically. Data per harness in <code>opencode/</code> and <code>herme
   the right quantities but names the wrong peak pair.</li>
 <li><strong>braina runs are faster but read more.</strong> Median 8.5 min per run with braina
   vs 12.8 without; median input tokens 239 k vs 173 k (tool and skill text).</li>
+<li><strong>Ranking with braina.</strong> Most accurate: Qwen3.8-27B (20/22), then
+  DeepSeek V4 Flash (19/22) and DeepSeek V4.1 Flash (18/22), the three within
+  noise of Claude (19/22). Fastest: gpt-oss-120b (1.8 min) and DeepSeek V4
+  Flash (3.2 min). Best trade-off: DeepSeek V4 Flash on Albert.</li>
 <li><strong>The effect holds in a second harness.</strong> DeepSeek V4 Flash in Hermes Agent
   solved 18/22 with braina vs 13/22 without (OpenCode: 19 vs 11). On the
   partial and open cases both harnesses give the same result: 7/7 with braina,
@@ -425,6 +517,155 @@ braina tool.</p>
 <p>braina runs are shorter (median 8.5 vs 12.8 min) because the agent does not
 write and debug estimators, but read more input (median 239 k vs 173 k
 tokens), mainly tool descriptions and skill text.</p>
+<h2>Ranking: which open model to use with braina</h2>
+<p>Ranked on the arm that matters in practice, <strong>with braina</strong>, OpenCode,
+Frites and HOI installed. Accuracy is ranked by cases solved (ties broken by
+mean rubric score); speed by median wall time per run. With one run per case,
+differences of 1–3 cases are within noise, so models are also grouped into
+accuracy tiers. Claude Code is shown as a reference, not ranked.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Harness · provider</th>
+<th>Cases solved</th>
+<th>Critical items</th>
+<th>Mean score</th>
+<th>Accuracy rank (tier)</th>
+<th>Median min per run</th>
+<th>Runs at 1 h cap</th>
+<th>Speed rank</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Claude Opus 5.5 (reference)</em></td>
+<td><em>Claude Code · Anthropic</em></td>
+<td><em>19/22</em></td>
+<td><em>96 %</em></td>
+<td><em>0.95</em></td>
+<td>–</td>
+<td><em>1.2</em></td>
+<td><em>0</em></td>
+<td>–</td>
+<td><em>Reference</em></td>
+</tr>
+<tr>
+<td>DeepSeek V4 Flash</td>
+<td>OpenCode · Albert</td>
+<td class="num">19/22</td>
+<td class="num">96 %</td>
+<td class="num">0.91</td>
+<td>2 (A)</td>
+<td class="num">3.2</td>
+<td class="num">0</td>
+<td class="num">2</td>
+<td><strong>Best overall</strong>: top tier at 3 min per case, no daily quota hit</td>
+</tr>
+<tr>
+<td>Qwen3.8-27B</td>
+<td>OpenCode · Blablador</td>
+<td class="num">20/22</td>
+<td class="num">98 %</td>
+<td class="num">0.94</td>
+<td>1 (A)</td>
+<td class="num">5.8</td>
+<td class="num">0</td>
+<td class="num">4</td>
+<td><strong>Most accurate</strong>; about 2× slower; served through an alias</td>
+</tr>
+<tr>
+<td>DeepSeek V4.1 Flash</td>
+<td>OpenCode · Blablador</td>
+<td class="num">18/22</td>
+<td class="num">94 %</td>
+<td class="num">0.90</td>
+<td>3 (A)</td>
+<td class="num">22.3</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Accurate but slow</td>
+</tr>
+<tr>
+<td>GLM 5.3 Flash (4-bit)</td>
+<td>OpenCode · Blablador</td>
+<td class="num">17/22</td>
+<td class="num">90 %</td>
+<td class="num">0.86</td>
+<td>4 (B)</td>
+<td class="num">15.2</td>
+<td class="num">2</td>
+<td class="num">6</td>
+<td>Good, slow; quantised build</td>
+</tr>
+<tr>
+<td>Mistral Large (unverified)</td>
+<td>OpenCode · Blablador</td>
+<td class="num">15/22</td>
+<td class="num">74 %</td>
+<td class="num">0.74</td>
+<td>5 (B)</td>
+<td class="num">11.5</td>
+<td class="num">0</td>
+<td class="num">5</td>
+<td>Middle; weak method items, identity unverified</td>
+</tr>
+<tr>
+<td>Gemma 4 31B</td>
+<td>OpenCode · Albert</td>
+<td class="num">14/22</td>
+<td class="num">88 %</td>
+<td class="num">0.82</td>
+<td>6 (B)</td>
+<td class="num">3.9</td>
+<td class="num">0</td>
+<td class="num">3</td>
+<td>Fast, middle accuracy; weak statistics and reports; daily quota</td>
+</tr>
+<tr>
+<td>Kimi K3.1 Pro</td>
+<td>OpenCode · Blablador</td>
+<td class="num">13/22</td>
+<td class="num">82 %</td>
+<td class="num">0.78</td>
+<td>7 (B)</td>
+<td class="num">47.1</td>
+<td class="num">6</td>
+<td class="num">8</td>
+<td>Too slow: 6 of 22 runs hit the 1 h cap</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>OpenCode · Albert</td>
+<td class="num">9/16</td>
+<td class="num">77 %</td>
+<td class="num">0.67</td>
+<td>8 (C)</td>
+<td class="num">1.8</td>
+<td class="num">0</td>
+<td class="num">1</td>
+<td>Fastest, least accurate; 16 pairs only; daily quota</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tiers: A = 18–20 of 22 solved, within noise of each other and of Claude;
+B = 13–17; C = gpt-oss (56 % of its 16 cases, which exclude the six hardest).</p>
+<ul>
+<li><strong>Accuracy.</strong> Qwen3.8-27B, DeepSeek V4 Flash and DeepSeek V4.1 Flash form
+  the top tier and match Claude (19/22). The order inside the tier is not
+  reliable with one run per case.</li>
+<li><strong>Speed.</strong> The provider sets the pace: Albert's models answer in 2–4 min
+  per case, Blablador's in 6–47 min. The fastest model, gpt-oss-120b, is also
+  the least accurate.</li>
+<li><strong>Best trade-off.</strong> DeepSeek V4 Flash on Albert is the only model in both
+  the top accuracy tier and the top two for speed, and it never hit Albert's
+  daily quota in these runs. Qwen3.8-27B is the choice when accuracy matters
+  most and a few more minutes per case are acceptable.</li>
+<li><strong>Without braina</strong> the order would change (DeepSeek V4.1 Flash first with
+  12/22, and every model far lower); the ranking above assumes braina is
+  installed.</li>
+</ul>
 <h2>Second harness: Hermes Agent</h2>
 <p>To check that the braina effect is not specific to OpenCode, DeepSeek V4 Flash
 (Albert) ran the same 22 cases with and without braina in Hermes Agent v1.0.2,
