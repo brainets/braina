@@ -36,12 +36,53 @@ tr:hover td { background: #fafafa; }
 }
 </style></head><body><h1>Braina bench: does braina help open models? With and without braina, in OpenCode and Hermes</h1>
 <p><em>2026-12-15. Runs from 11 to 15 December 2026. OpenCode: 8 open models ×
-22 cases × with/without braina, one run each, 340 runs (result folders
-<code>bench/results/full-*-2026-12-11</code>). Hermes Agent: DeepSeek V4 Flash × 22
-cases × with/without braina, 44 runs (<code>bench/results/hfull-*-2026-12-14</code>).
-Graded automatically. Data per harness in <code>opencode/</code> and <code>hermes/</code>:
-<code>runs.csv</code> (one row per run), <code>items.csv</code> (one row per rubric item),
-<code>tables.md</code> (all tables).</em></p>
+22 cases × with/without braina, one run each, 340 runs. Hermes Agent:
+DeepSeek V4 Flash × 22 cases × with/without braina, 44 runs. Graded
+automatically.</em></p>
+<h2>Summary</h2>
+<ul>
+<li><strong>Claude Code (Opus 5.5, 88 runs): braina mattered only when the
+  libraries were missing.</strong> From an empty Python environment, 21/22 cases with
+  braina vs 13/22 without (mean score 0.97 vs 0.81): without it, Claude
+  re-implemented the estimators with NumPy/SciPy and failed the method and
+  statistics items. With Frites and HOI installed, 19/22 vs 18/22, braina
+  called in 1 run of 22. Median cost 0.41–0.56 USD per run in all arms.</li>
+<li><strong>Open models: braina more than doubles the cases solved</strong>, with the
+  libraries installed in both arms. Over 170 paired cases (same
+  model, same case, one run with braina and one without), 125 were solved with
+  braina vs 58 without. 76 cases were solved only with braina, 9 only without
+  (exact McNemar p = 2 × 10⁻¹⁴). Mean rubric score: 0.83 vs 0.57 (Wilcoxon
+  p = 7 × 10⁻¹⁵).</li>
+<li><strong>Every model does better with braina</strong> (Fig. 5). The gain ranges from +6
+  cases (DeepSeek V4.1 Flash) to +11 (Mistral Large, Qwen3.8-27B). It is
+  significant for 6 of 8 models on their own; for DeepSeek V4 Flash (Albert)
+  and Kimi K3.1 Pro p ≈ 0.06.</li>
+<li><strong>The numbers are right, not just the library call.</strong> The result checks,
+  which compare the produced arrays with the reference regardless of the
+  code used, passed in 87 % of cases with braina vs 36 % without.</li>
+<li><strong>The gain sits where the prompt leaves choices to the agent.</strong> On
+  <em>partial</em> and <em>open</em> cases (parameters or method left unspecified), models
+  solved 45 of 55 with braina vs 3 of 55 without. On fully specified cases
+  the gain is smaller (55 vs 36 of 75), and on traps it is small (25 vs 19 of
+  40).</li>
+<li><strong>Weaker models gain the most.</strong> Gemma 4 31B, Mistral Large and gpt-oss-120b
+  go from 4, 4 and 1 cases to 14, 15 and 9. Without braina they mostly pick
+  the wrong method; with it, they fail later, on statistics and reporting.</li>
+<li><strong>braina does not make agents more critical.</strong> Most of the 9 cases solved
+  only without braina are traps (the tool runs happily on data it should not
+  be used on) or the hardest reproduction (P3a/P3b), where the agent computes
+  the right quantities but names the wrong peak pair.</li>
+<li><strong>braina runs are faster but read more.</strong> Median 8.5 min per run with braina
+  vs 12.8 without; median input tokens 239 k vs 173 k (tool and skill text).</li>
+<li><strong>Ranking with braina.</strong> Most accurate: Qwen3.8-27B (20/22), then
+  DeepSeek V4 Flash (19/22) and DeepSeek V4.1 Flash (18/22), the three within
+  noise of Claude (19/22). Fastest: gpt-oss-120b (1.8 min) and DeepSeek V4
+  Flash (3.2 min). Best trade-off: DeepSeek V4 Flash on Albert.</li>
+<li><strong>The effect holds in a second harness.</strong> DeepSeek V4 Flash in Hermes Agent
+  solved 18/22 with braina vs 13/22 without (OpenCode: 19 vs 11). On the
+  partial and open cases both harnesses give the same result: 7/7 with braina,
+  1/7 without. Hermes and OpenCode do not differ measurably in either arm.</li>
+</ul>
 <h2>Starting point: Claude Code with and without braina</h2>
 <p><em>From the 9 December report (Appendix A): Claude Opus 5.5 in Claude Code,
 22 cases × 4 arms, one run each (88 runs), 2026-12-10.</em></p>
@@ -126,49 +167,12 @@ had to get the libraries itself.</p>
   from it: <strong>with the libraries installed in both arms, does braina still help
   open models?</strong> The answer below is yes, by a wide margin.</li>
 </ul>
-<h2>Summary</h2>
-<ul>
-<li><strong>For Claude, braina mattered only when the libraries were missing</strong> (21
-  vs 13 cases from an empty environment, 19 vs 18 with Frites and HOI
-  installed; see the first section). For open models it helps even with the
-  libraries installed.</li>
-<li><strong>braina more than doubles the cases solved.</strong> Over 170 paired cases (same
-  model, same case, one run with braina and one without), 125 were solved with
-  braina vs 58 without. 76 cases were solved only with braina, 9 only without
-  (exact McNemar p = 2 × 10⁻¹⁴). Mean rubric score: 0.83 vs 0.57 (Wilcoxon
-  p = 7 × 10⁻¹⁵).</li>
-<li><strong>Every model does better with braina</strong> (Fig. 5). The gain ranges from +6
-  cases (DeepSeek V4.1 Flash) to +11 (Mistral Large, Qwen3.8-27B). It is
-  significant for 6 of 8 models on their own; for DeepSeek V4 Flash (Albert)
-  and Kimi K3.1 Pro p ≈ 0.06.</li>
-<li><strong>The numbers are right, not just the library call.</strong> The result checks,
-  which compare the produced arrays with the reference regardless of the
-  code used, passed in 87 % of cases with braina vs 36 % without.</li>
-<li><strong>The gain sits where the prompt leaves choices to the agent.</strong> On
-  <em>partial</em> and <em>open</em> cases (parameters or method left unspecified), models
-  solved 45 of 55 with braina vs 3 of 55 without. On fully specified cases
-  the gain is smaller (55 vs 36 of 75), and on traps it is small (25 vs 19 of
-  40).</li>
-<li><strong>Weaker models gain the most.</strong> Gemma 4 31B, Mistral Large and gpt-oss-120b
-  go from 4, 4 and 1 cases to 14, 15 and 9. Without braina they mostly pick
-  the wrong method; with it, they fail later, on statistics and reporting.</li>
-<li><strong>braina does not make agents more critical.</strong> Most of the 9 cases solved
-  only without braina are traps (the tool runs happily on data it should not
-  be used on) or the hardest reproduction (P3a/P3b), where the agent computes
-  the right quantities but names the wrong peak pair.</li>
-<li><strong>braina runs are faster but read more.</strong> Median 8.5 min per run with braina
-  vs 12.8 without; median input tokens 239 k vs 173 k (tool and skill text).</li>
-<li><strong>Ranking with braina.</strong> Most accurate: Qwen3.8-27B (20/22), then
-  DeepSeek V4 Flash (19/22) and DeepSeek V4.1 Flash (18/22), the three within
-  noise of Claude (19/22). Fastest: gpt-oss-120b (1.8 min) and DeepSeek V4
-  Flash (3.2 min). Best trade-off: DeepSeek V4 Flash on Albert.</li>
-<li><strong>The effect holds in a second harness.</strong> DeepSeek V4 Flash in Hermes Agent
-  solved 18/22 with braina vs 13/22 without (OpenCode: 19 vs 11). On the
-  partial and open cases both harnesses give the same result: 7/7 with braina,
-  1/7 without. Hermes and OpenCode do not differ measurably in either arm.</li>
-</ul>
 <h2>Setup</h2>
 <ul>
+<li><strong>Data.</strong> Result folders <code>bench/results/full-*-2026-12-11</code> (OpenCode) and
+  <code>bench/results/hfull-*-2026-12-14</code> (Hermes). Each of <code>opencode/</code> and
+  <code>hermes/</code> here holds <code>runs.csv</code> (one row per run), <code>items.csv</code> (one row per
+  rubric item) and <code>tables.md</code> (all tables).</li>
 <li><strong>Cases.</strong> The 22 cases of the 9 December report: 10 <em>full</em>, 5 <em>partial</em>,
   2 <em>open</em>, 5 <em>traps</em>; seven (P1a–P3b) reproduce published analyses.</li>
 <li><strong>Arms.</strong> <em>With braina</em>: the braina MCP server (34 tools) and its 5 skills.

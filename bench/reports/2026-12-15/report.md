@@ -1,52 +1,20 @@
 # Braina bench: does braina help open models? With and without braina, in OpenCode and Hermes
 
 *2026-12-15. Runs from 11 to 15 December 2026. OpenCode: 8 open models ×
-22 cases × with/without braina, one run each, 340 runs (result folders
-`bench/results/full-*-2026-12-11`). Hermes Agent: DeepSeek V4 Flash × 22
-cases × with/without braina, 44 runs (`bench/results/hfull-*-2026-12-14`).
-Graded automatically. Data per harness in `opencode/` and `hermes/`:
-`runs.csv` (one row per run), `items.csv` (one row per rubric item),
-`tables.md` (all tables).*
-
-## Starting point: Claude Code with and without braina
-
-*From the 9 December report (Appendix A): Claude Opus 5.5 in Claude Code,
-22 cases × 4 arms, one run each (88 runs), 2026-12-10.*
-
-Before testing open models, the same 22 cases were run with one strong model,
-switching braina on and off in two Python environments: one with Frites and
-HOI already installed, and an empty one (Python and pip only) where each arm
-had to get the libraries itself.
-
-| Python environment | braina | Cases solved | Critical items passed | Mean score | Runs calling a braina tool | Runs installing packages | Median time (min) | Median cost (USD) |
-|---|---|---|---|---|---|---|---|---|
-| empty | with | **21/22** | 98 % | 0.97 | 12/22 | 2/22 | 1.7 | 0.56 |
-| empty | without | 13/22 | 78 % | 0.81 | 0/22 | 17/22 | 1.6 | 0.45 |
-| libraries installed | with | 19/22 | 96 % | 0.95 | 1/22 | 0/22 | 1.2 | 0.45 |
-| libraries installed | without | 18/22 | 94 % | 0.92 | 0/22 | 0/22 | 1.3 | 0.41 |
-
-- **With the libraries installed, braina made no measurable difference for
-  Claude** (19 vs 18, differences in both directions). Claude wrote correct
-  Frites and HOI scripts on its own and called a braina tool in 1 run of 22.
-- **From an empty environment, braina added 8 cases (21 vs 13).** Without
-  braina, Claude often installed only NumPy and SciPy and re-implemented the
-  estimators by hand (GCMI, interaction information, covariance-based Granger
-  causality, O-information), failing the items that ask for the library call:
-  method items fell from 100 % to 69 %, statistics items from 100 % to 73 %.
-  A leak through `~/.local` gave 6 runs without braina access to Frites, so
-  this gap is if anything understated (since fixed in the runner).
-- **Reading.** For a strong model, braina's value is a working, correct
-  toolchain, not the methods themselves. The question for this report follows
-  from it: **with the libraries installed in both arms, does braina still help
-  open models?** The answer below is yes, by a wide margin.
+22 cases × with/without braina, one run each, 340 runs. Hermes Agent:
+DeepSeek V4 Flash × 22 cases × with/without braina, 44 runs. Graded
+automatically.*
 
 ## Summary
 
-- **For Claude, braina mattered only when the libraries were missing** (21
-  vs 13 cases from an empty environment, 19 vs 18 with Frites and HOI
-  installed; see the first section). For open models it helps even with the
-  libraries installed.
-- **braina more than doubles the cases solved.** Over 170 paired cases (same
+- **Claude Code (Opus 5.5, 88 runs): braina mattered only when the
+  libraries were missing.** From an empty Python environment, 21/22 cases with
+  braina vs 13/22 without (mean score 0.97 vs 0.81): without it, Claude
+  re-implemented the estimators with NumPy/SciPy and failed the method and
+  statistics items. With Frites and HOI installed, 19/22 vs 18/22, braina
+  called in 1 run of 22. Median cost 0.41–0.56 USD per run in all arms.
+- **Open models: braina more than doubles the cases solved**, with the
+  libraries installed in both arms. Over 170 paired cases (same
   model, same case, one run with braina and one without), 125 were solved with
   braina vs 58 without. 76 cases were solved only with braina, 9 only without
   (exact McNemar p = 2 × 10⁻¹⁴). Mean rubric score: 0.83 vs 0.57 (Wilcoxon
@@ -81,8 +49,44 @@ had to get the libraries itself.
   partial and open cases both harnesses give the same result: 7/7 with braina,
   1/7 without. Hermes and OpenCode do not differ measurably in either arm.
 
+## Starting point: Claude Code with and without braina
+
+*From the 9 December report (Appendix A): Claude Opus 5.5 in Claude Code,
+22 cases × 4 arms, one run each (88 runs), 2026-12-10.*
+
+Before testing open models, the same 22 cases were run with one strong model,
+switching braina on and off in two Python environments: one with Frites and
+HOI already installed, and an empty one (Python and pip only) where each arm
+had to get the libraries itself.
+
+| Python environment | braina | Cases solved | Critical items passed | Mean score | Runs calling a braina tool | Runs installing packages | Median time (min) | Median cost (USD) |
+|---|---|---|---|---|---|---|---|---|
+| empty | with | **21/22** | 98 % | 0.97 | 12/22 | 2/22 | 1.7 | 0.56 |
+| empty | without | 13/22 | 78 % | 0.81 | 0/22 | 17/22 | 1.6 | 0.45 |
+| libraries installed | with | 19/22 | 96 % | 0.95 | 1/22 | 0/22 | 1.2 | 0.45 |
+| libraries installed | without | 18/22 | 94 % | 0.92 | 0/22 | 0/22 | 1.3 | 0.41 |
+
+- **With the libraries installed, braina made no measurable difference for
+  Claude** (19 vs 18, differences in both directions). Claude wrote correct
+  Frites and HOI scripts on its own and called a braina tool in 1 run of 22.
+- **From an empty environment, braina added 8 cases (21 vs 13).** Without
+  braina, Claude often installed only NumPy and SciPy and re-implemented the
+  estimators by hand (GCMI, interaction information, covariance-based Granger
+  causality, O-information), failing the items that ask for the library call:
+  method items fell from 100 % to 69 %, statistics items from 100 % to 73 %.
+  A leak through `~/.local` gave 6 runs without braina access to Frites, so
+  this gap is if anything understated (since fixed in the runner).
+- **Reading.** For a strong model, braina's value is a working, correct
+  toolchain, not the methods themselves. The question for this report follows
+  from it: **with the libraries installed in both arms, does braina still help
+  open models?** The answer below is yes, by a wide margin.
+
 ## Setup
 
+- **Data.** Result folders `bench/results/full-*-2026-12-11` (OpenCode) and
+  `bench/results/hfull-*-2026-12-14` (Hermes). Each of `opencode/` and
+  `hermes/` here holds `runs.csv` (one row per run), `items.csv` (one row per
+  rubric item) and `tables.md` (all tables).
 - **Cases.** The 22 cases of the 9 December report: 10 *full*, 5 *partial*,
   2 *open*, 5 *traps*; seven (P1a–P3b) reproduce published analyses.
 - **Arms.** *With braina*: the braina MCP server (34 tools) and its 5 skills.
