@@ -52,12 +52,37 @@ table.t.cases td.na{color:var(--muted)}
 table.t.cases{table-layout:fixed}
 table.t.cases th:nth-child(1){width:19%}table.t.cases th:nth-child(2){width:22%}table.t.cases th:nth-child(3){width:19%}table.t.cases th:nth-child(4){width:14%}
 
+ul.sum{margin:0;padding:0 0 0 28px;display:flex;flex-direction:column;gap:18px}
+ul.sum li{font-size:25px;line-height:1.35;color:var(--body)}
+ul.sum li b{color:var(--ink)}
+.kpi .lab{font-size:20px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
 @page{size:1920px 1080px;margin:0}
 html,body{margin:0;background:#CBD5E1}
 section{width:1920px;height:1080px;box-sizing:border-box;position:relative;overflow:hidden;margin:0 auto 24px;break-after:page}
 aside{display:none}
 @media print{html,body{background:none} section{margin:0}}
 </style></head><body>
+<section id="summary" class="tight">
+<p class="eyebrow">Braina bench · summary · Claude Code and 8 open models · 22 cases</p>
+<h2 class="s">Summary: braina is a toolchain for Claude, a method guide for open models</h2>
+<div class="row" style="gap:48px;align-items:stretch;flex:1">
+<div style="flex:0 0 640px;display:flex;flex-direction:column;gap:28px">
+<div class="kpi" style="flex:1;justify-content:center"><p class="lab">Claude Code · Opus 5.5 · 88 runs</p><p class="big">21 vs 13</p><p>cases solved with vs without braina from an empty Python environment; <b>19 vs 18</b> with Frites and HOI installed</p></div>
+<div class="kpi" style="flex:1;justify-content:center"><p class="lab">8 open models · OpenCode · 170 pairs</p><p class="big">125 vs 58</p><p>cases solved with vs without braina, libraries installed in both arms (McNemar p = 2 × 10⁻¹⁴)</p></div>
+</div>
+<div class="kpi" style="flex:1;justify-content:center;padding:36px 44px">
+<ul class="sum">
+<li><b>Claude needs braina only when the libraries are missing.</b> Without it, Claude re-implemented the estimators with NumPy/SciPy and failed the method and statistics items; with them installed, it called braina in 1 run of 22.</li>
+<li><b>Every open model does better with braina</b>, by +6 to +11 cases; the numbers are right too: result checks 87 % vs 36 %.</li>
+<li><b>The gain sits where the prompt leaves choices open:</b> partial and open cases 45/55 with vs 3/55 without; small on traps (25 vs 19 of 40).</li>
+<li><b>The best open models with braina match Claude:</b> Qwen3.8-27B 20/22, DeepSeek V4 Flash 19/22 (Claude 19/22). Runs are faster: 8.5 vs 12.8 min median.</li>
+<li><b>Same effect in a second harness:</b> DeepSeek V4 Flash in Hermes Agent, 18/22 vs 13/22.</li>
+</ul>
+</div>
+</div>
+<aside>The summary of the 15 December report. Claude Opus 5.5 in Claude Code (9 December report, Appendix A): 22 cases in four arms, braina on or off, in an empty Python environment or with Frites and HOI installed. From an empty environment braina added 8 cases; with the libraries installed it made no measurable difference, and the median cost per run was 0.41 to 0.56 USD in all arms. So for a strong model braina's value is a working toolchain. For open models, tested with the libraries installed in both arms, braina more than doubles the cases solved: 76 cases solved only with braina, 9 only without, mostly traps. Weaker models gain the most (Gemma 4 31B, Mistral Large, gpt-oss-120b).</aside>
+</section>
+
 <section id="cases" class="tight">
 <p class="eyebrow">Braina bench · 22 cases · seeded synthetic data with a reference analysis</p>
 <h2 class="s">What the bench tests: 22 analysis cases</h2>
